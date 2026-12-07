@@ -1,0 +1,137 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:08.556598+00:00",
+  "endpoint": "coingecko_coin_detail",
+  "http_status": 200,
+  "payload": {
+    "additional_notices": [],
+    "asset_platform_id": "solana",
+    "block_time_in_minutes": 0,
+    "categories": [
+      "Stablecoins",
+      "USD Stablecoin",
+      "Solana Ecosystem",
+      "Arbitrum Ecosystem",
+      "Ethereum Ecosystem",
+      "Mantle Ecosystem",
+      "X Layer Ecosystem",
+      "Fiat-backed Stablecoin",
+      "Ink Ecosystem",
+      "Paxos Ecosystem",
+      "Robinhood Ecosystem"
+    ],
+    "contract_address": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+    "country_origin": "",
+    "description": {
+      "en": "Global Dollar (USDG) is a single-currency stablecoin pegged to the US dollar. USDG is fully redeemable from Paxos on a one-to-one basis for US dollars. \n\nGlobal Dollar (USDG) is issued by Paxos Digital Singapore (PDS), which is a Major Payments Institution supervised by the Monetary Authority of Singapore. USDG is issued in the EU by Paxos Issuance Europe Oy (PIE), an Electronic Money Institution regulated by the Finnish Financial Supervisory Authority (FIN-FSA). USDG is fully compliant with the EU\u2019s Markets in Crypto Assets Regulation (MiCA).\n\nUSDG combines the stability and reach of US dollars with the added security and efficiency of blockchain technology. USDG is always available and accessible, offering high transfer speeds and programmability. USDG is always available for 1:1 redemption for US dollars, 24/7.\n\nUSDG's issuance will adhere to strict regulatory standards, including requirements for value stability, capital adequacy, redemption and par and comprehensive disclosure. Specific regulatory obligations include substantial capital reserve requirements, frequent regulatory examinations, monthly independent attestations of reserve assets, monitoring of operating procedures and annual audits of reserve assets. It also provides protection from bankruptcy by holding stablecoin reserve assets in segregated accounts held on trust by PDS for the benefit of USDG holders.  \n\nUSDG represents the pinnacle of regulated stablecoins, offering unparalleled stability, security and compliance in the rapidly evolving world of digital finance."
+    },
+    "detail_platforms": {
+      "arbitrum-one": {
+        "contract_address": "0x004b506865409877c9fa29bfb1eba929984b9bbc",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/arbitrum/tokens/0x004b506865409877c9fa29bfb1eba929984b9bbc"
+      },
+      "ethereum": {
+        "contract_address": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/eth/tokens/0xe343167631d89b6ffc58b88d6b7fb0228795491d"
+      },
+      "ink": {
+        "contract_address": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/ink/tokens/0xe343167631d89b6ffc58b88d6b7fb0228795491d"
+      },
+      "mantle": {
+        "contract_address": "0x063c1d1ef6e9099ce3e8e9ad5c6173d12c49c086",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/mantle/tokens/0x063c1d1ef6e9099ce3e8e9ad5c6173d12c49c086"
+      },
+      "robinhood": {
+        "contract_address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/robinhood/tokens/0x5fc5360d0400a0fd4f2af552add042d716f1d168"
+      },
+      "solana": {
+        "contract_address": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/solana/tokens/2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH"
+      },
+      "x-layer": {
+        "contract_address": "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/x-layer/tokens/0x4ae46a509f6b1d9056937ba4500cb143933d2dc8"
+      }
+    },
+    "genesis_date": null,
+    "has_supply_breakdown": false,
+    "hashing_algorithm": null,
+    "id": "global-dollar",
+    "image": {
+      "large": "https://coin-images.coingecko.com/coins/images/51281/large/GDN_USDG_Token_200x200.png?1730484111",
+      "small": "https://coin-images.coingecko.com/coins/images/51281/small/GDN_USDG_Token_200x200.png?1730484111",
+      "thumb": "https://coin-images.coingecko.com/coins/images/51281/thumb/GDN_USDG_Token_200x200.png?1730484111"
+    },
+    "last_updated": "2026-12-07T15:55:56.000Z",
+    "links": {
+      "announcement_url": [],
+      "bitcointalk_thread_identifier": null,
+      "blockchain_site": [
+        "https://etherscan.io/token/0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+        "https://intel.arkm.com/explorer/token/global-dollar",
+        "https://solscan.io/token/2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "https://explorer.inkonchain.com/token/0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+        "https://ethplorer.io/address/0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+        "https://web3.okx.com/explorer/x-layer/token/0x4ae46a509f6b1d9056937ba4500cb143933d2dc8",
+        "https://www.okx.com/explorer/xlayer/address/0x4ae46a509f6b1d9056937ba4500cb143933d2dc8",
+        "https://robinhoodchain.blockscout.com/token/0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "https://mantlescan.xyz/token/0x063C1d1ef6e9099Ce3E8e9AD5C6173d12C49C086",
+        "https://robin.etherscan.io/token/0x5fc5360d0400a0fd4f2af552add042d716f1d168"
+      ],
+      "chat_url": [],
+      "facebook_username": "",
+      "homepage": [
+        "https://globaldollar.com"
+      ],
+      "official_forum_url": [
+        "https://www.linkedin.com/company/globaldollar"
+      ],
+      "repos_url": {
+        "bitbucket": [],
+        "github": [
+          "https://github.com/paxosglobal/usdg-contract"
+        ]
+      },
+      "snapshot_url": null,
+      "subreddit_url": null,
+      "telegram_channel_identifier": "",
+      "twitter_screen_name": "global_dollar",
+      "whitepaper": "https://424565.fs1.hubspotusercontent-na1.net/hubfs/424565/USDGWhitePaper.pdf"
+    },
+    "listing_currency": "",
+    "listing_price": null,
+    "listing_source": "",
+    "listing_source_url": "",
+    "listing_timestamp": null,
+    "market_cap_rank": 29,
+    "market_cap_rank_with_rehypothecated": 40,
+    "name": "Global Dollar",
+    "platforms": {
+      "arbitrum-one": "0x004b506865409877c9fa29bfb1eba929984b9bbc",
+      "ethereum": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+      "ink": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+      "mantle": "0x063c1d1ef6e9099ce3e8e9ad5c6173d12c49c086",
+      "robinhood": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "solana": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+      "x-layer": "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8"
+    },
+    "preview_listing": false,
+    "public_notice": null,
+    "sentiment_votes_down_percentage": 100.0,
+    "sentiment_votes_up_percentage": 0.0,
+    "status_updates": [],
+    "symbol": "usdg",
+    "watchlist_portfolio_users": 5230,
+    "web_slug": "global-dollar"
+  },
+  "symbol": "USDG"
+}

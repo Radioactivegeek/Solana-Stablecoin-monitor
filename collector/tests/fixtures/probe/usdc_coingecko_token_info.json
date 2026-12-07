@@ -1,0 +1,63 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:51.453001+00:00",
+  "endpoint": "coingecko_token_info",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "banner_image_url": null,
+        "categories": [],
+        "coingecko_coin_id": "usd-coin",
+        "decimals": 6,
+        "description": "USDC is a fully collateralized US dollar stablecoin. USDC is the bridge between dollars and trading on cryptocurrency exchanges. The technology behind CENTRE makes it possible to exchange value between people, businesses and financial institutions just like email between mail services and texts between SMS providers. We believe by removing artificial economic borders, we can create a more inclusive global economy.",
+        "developer_address": null,
+        "developer_holding_percentage": null,
+        "discord_url": "https://discord.com/invite/buildoncircle",
+        "farcaster_url": null,
+        "freeze_authority": "yes",
+        "gt_category_ids": [],
+        "gt_score": 79.22077922077922,
+        "gt_score_details": {
+          "creation": 0.0,
+          "holders": 87.5,
+          "info": 100.0,
+          "pool": 57.143,
+          "transaction": 100.0
+        },
+        "gt_verified": true,
+        "holders": {
+          "count": 9675689,
+          "distribution_percentage": {
+            "11_20": "5.4184",
+            "21_40": "4.9065",
+            "rest": "47.9605",
+            "top_10": "41.7146"
+          },
+          "last_updated": "2026-12-07T15:47:51Z"
+        },
+        "image": {
+          "large": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+          "small": "https://coin-images.coingecko.com/coins/images/6319/small/USDC.png?1769615602",
+          "thumb": "https://coin-images.coingecko.com/coins/images/6319/thumb/USDC.png?1769615602"
+        },
+        "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "mint_authority": "yes",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "telegram_handle": null,
+        "twitter_handle": null,
+        "websites": [
+          "https://www.circle.com/en/usdc"
+        ],
+        "zora_url": null
+      },
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+    }
+  },
+  "symbol": "USDC"
+}

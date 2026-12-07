@@ -1,0 +1,18 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:11.032687+00:00",
+  "endpoint": "coingecko_token_price",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "token_prices": {
+          "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH": "0.999894440964700689662992400848203797796717"
+        }
+      },
+      "id": "2b0de05d-f692-4e30-adbd-7984fbebafb7",
+      "type": "simple_token_price"
+    }
+  },
+  "symbol": "USDG"
+}

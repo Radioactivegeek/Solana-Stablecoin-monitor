@@ -1,0 +1,61 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:18.157045+00:00",
+  "endpoint": "coingecko_coin_search",
+  "http_status": 200,
+  "payload": {
+    "categories": [],
+    "coins": [
+      {
+        "api_symbol": "usd1-wlfi",
+        "id": "usd1-wlfi",
+        "large": "https://coin-images.coingecko.com/coins/images/54977/large/USD1_1000x1000_transparent.png",
+        "market_cap_rank": 38,
+        "name": "USD1",
+        "symbol": "USD1",
+        "thumb": "https://coin-images.coingecko.com/coins/images/54977/thumb/USD1_1000x1000_transparent.png"
+      },
+      {
+        "api_symbol": "usd1doge",
+        "id": "usd1doge",
+        "large": "https://coin-images.coingecko.com/coins/images/55975/large/71e95ad1-ee67-4427-9050-ceaca8713d2c18056700683897353050.jpg",
+        "market_cap_rank": 9659,
+        "name": "USD1DOGE",
+        "symbol": "USD1DOGE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/55975/thumb/71e95ad1-ee67-4427-9050-ceaca8713d2c18056700683897353050.jpg"
+      },
+      {
+        "api_symbol": "launch-on-usd1",
+        "id": "launch-on-usd1",
+        "large": "https://coin-images.coingecko.com/coins/images/56058/large/gecko-200x200.png",
+        "market_cap_rank": 10689,
+        "name": "Launch On USD1",
+        "symbol": "L",
+        "thumb": "https://coin-images.coingecko.com/coins/images/56058/thumb/gecko-200x200.png"
+      },
+      {
+        "api_symbol": "usd100",
+        "id": "usd100",
+        "large": "https://coin-images.coingecko.com/coins/images/71701/large/USD100_Transparent.png",
+        "market_cap_rank": 12143,
+        "name": "USD100",
+        "symbol": "USD100",
+        "thumb": "https://coin-images.coingecko.com/coins/images/71701/thumb/USD100_Transparent.png"
+      },
+      {
+        "api_symbol": "staked-usd1",
+        "id": "staked-usd1",
+        "large": "https://coin-images.coingecko.com/coins/images/67933/large/sUSD1_.png",
+        "market_cap_rank": null,
+        "name": "staked USD1+",
+        "symbol": "SUSD1+",
+        "thumb": "https://coin-images.coingecko.com/coins/images/67933/thumb/sUSD1_.png"
+      }
+    ],
+    "exchanges": [],
+    "icos": [],
+    "nfts": [],
+    "rwas": []
+  },
+  "symbol": "USD1"
+}

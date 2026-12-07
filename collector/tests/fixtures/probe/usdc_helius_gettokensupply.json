@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-07T15:56:53.859336+00:00",
+  "endpoint": "helius_gettokensupply",
+  "http_status": 200,
+  "payload": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "apiVersion": "4.5.0-rc.1",
+        "slot": 478645581
+      },
+      "value": {
+        "amount": "8684571048766623",
+        "decimals": 6,
+        "uiAmount": 8684571048.766623,
+        "uiAmountString": "8684571048.766623"
+      }
+    }
+  },
+  "symbol": "USDC"
+}

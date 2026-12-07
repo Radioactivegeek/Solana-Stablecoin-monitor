@@ -1,0 +1,246 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:48.896533+00:00",
+  "endpoint": "coingecko_coin_search",
+  "http_status": 200,
+  "payload": {
+    "categories": [
+      {
+        "id": "bridged-usdc",
+        "name": "Bridged USDC"
+      }
+    ],
+    "coins": [
+      {
+        "api_symbol": "usd-coin",
+        "id": "usd-coin",
+        "large": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png",
+        "market_cap_rank": 4,
+        "name": "USDC",
+        "symbol": "USDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/6319/thumb/USDC.png"
+      },
+      {
+        "api_symbol": "wintermute-usdc-select",
+        "id": "wintermute-usdc-select",
+        "large": "https://coin-images.coingecko.com/coins/images/102179947/large/true.png",
+        "market_cap_rank": 641,
+        "name": "Wintermute USDC Select",
+        "symbol": "ARMUSDCS",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102179947/thumb/true.png"
+      },
+      {
+        "api_symbol": "steakhouse-confidential-prime-usdc",
+        "id": "steakhouse-confidential-prime-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/102174379/large/csteak.png",
+        "market_cap_rank": 719,
+        "name": "Steakhouse Confidential Prime USDC",
+        "symbol": "STEAKCUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102174379/thumb/csteak.png"
+      },
+      {
+        "api_symbol": "3f-x-steakhouse-usdc-morpho-vault",
+        "id": "3f-x-steakhouse-usdc-morpho-vault",
+        "large": "https://coin-images.coingecko.com/coins/images/102175380/large/logo_3F_white.png",
+        "market_cap_rank": 804,
+        "name": "3F x Steakhouse USDC Morpho Vault",
+        "symbol": "3F-STEAKUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102175380/thumb/logo_3F_white.png"
+      },
+      {
+        "api_symbol": "usd-coinvertible",
+        "id": "usd-coinvertible",
+        "large": "https://coin-images.coingecko.com/coins/images/69726/large/usd-coinvertible.png",
+        "market_cap_rank": 935,
+        "name": "USD CoinVertible",
+        "symbol": "USDCV",
+        "thumb": "https://coin-images.coingecko.com/coins/images/69726/thumb/usd-coinvertible.png"
+      },
+      {
+        "api_symbol": "galaxy-usdc-quality",
+        "id": "galaxy-usdc-quality",
+        "large": "https://coin-images.coingecko.com/coins/images/102173704/large/USDC.png",
+        "market_cap_rank": 1110,
+        "name": "Galaxy USDC Quality (Ethereum)",
+        "symbol": "ETH:GUSDCQ",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173704/thumb/USDC.png"
+      },
+      {
+        "api_symbol": "evausdc",
+        "id": "evausdc",
+        "large": "https://coin-images.coingecko.com/coins/images/102173288/large/token-evaUSDC.png",
+        "market_cap_rank": 2015,
+        "name": "evaUSDC",
+        "symbol": "EVAUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173288/thumb/token-evaUSDC.png"
+      },
+      {
+        "api_symbol": "galaxy-usdc-quality-base",
+        "id": "galaxy-usdc-quality-base",
+        "large": "https://coin-images.coingecko.com/coins/images/102173707/large/USDC.png",
+        "market_cap_rank": 2053,
+        "name": "Galaxy USDC Quality (Base)",
+        "symbol": "BASEETH:GUSDCQ",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173707/thumb/USDC.png"
+      },
+      {
+        "api_symbol": "curve-fi-frax-usdc",
+        "id": "curve-fi-frax-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/26829/large/W1sQNVWo_400x400.jpeg",
+        "market_cap_rank": 2363,
+        "name": "Curve.fi FRAX/USDC",
+        "symbol": "CRVFRAX",
+        "thumb": "https://coin-images.coingecko.com/coins/images/26829/thumb/W1sQNVWo_400x400.jpeg"
+      },
+      {
+        "api_symbol": "pyth-usdc",
+        "id": "pyth-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/51550/large/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png",
+        "market_cap_rank": 2837,
+        "name": "Pyth USDC",
+        "symbol": "PYTHUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/51550/thumb/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png"
+      },
+      {
+        "api_symbol": "universal-usdc",
+        "id": "universal-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/51563/large/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png",
+        "market_cap_rank": 2976,
+        "name": "Universal USDC",
+        "symbol": "UUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/51563/thumb/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png"
+      },
+      {
+        "api_symbol": "aquabank-bcircle",
+        "id": "aquabank-bcircle",
+        "large": "https://coin-images.coingecko.com/coins/images/102173606/large/busdc.png",
+        "market_cap_rank": 4373,
+        "name": "Aquabank bCircle",
+        "symbol": "BUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173606/thumb/busdc.png"
+      },
+      {
+        "api_symbol": "upsidedowncat-3",
+        "id": "upsidedowncat-3",
+        "large": "https://coin-images.coingecko.com/coins/images/102178431/large/upsidedowncat.jpg",
+        "market_cap_rank": 4975,
+        "name": "UpSideDownCat",
+        "symbol": "USDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102178431/thumb/upsidedowncat.jpg"
+      },
+      {
+        "api_symbol": "upsidedowncat-2",
+        "id": "upsidedowncat-2",
+        "large": "https://coin-images.coingecko.com/coins/images/39144/large/upsidedowncat_blue_OG.png",
+        "market_cap_rank": 8987,
+        "name": "upsidedowncat",
+        "symbol": "USDCAT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/39144/thumb/upsidedowncat_blue_OG.png"
+      },
+      {
+        "api_symbol": "relend-usdc",
+        "id": "relend-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/52077/large/Relend_Network_Primary_Logo.png",
+        "market_cap_rank": 9527,
+        "name": "Relend USDC",
+        "symbol": "REUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/52077/thumb/Relend_Network_Primary_Logo.png"
+      },
+      {
+        "api_symbol": "fat-cat-bat-rat-wif-hat",
+        "id": "fat-cat-bat-rat-wif-hat",
+        "large": "https://coin-images.coingecko.com/coins/images/102178579/large/1000118393.webp",
+        "market_cap_rank": 9672,
+        "name": "Fat Cat Bat Rat Wif Hat",
+        "symbol": "USDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102178579/thumb/1000118393.webp"
+      },
+      {
+        "api_symbol": "instadapp-usdc",
+        "id": "instadapp-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/25820/large/iUSDC_100x100.png",
+        "market_cap_rank": 11832,
+        "name": "Instadapp USDC",
+        "symbol": "IUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/25820/thumb/iUSDC_100x100.png"
+      },
+      {
+        "api_symbol": "magic-usdc-generator",
+        "id": "magic-usdc-generator",
+        "large": "https://coin-images.coingecko.com/coins/images/54789/large/Token_Logo_%28512_x_512_px%29.png",
+        "market_cap_rank": 13177,
+        "name": "Magic USDC Generator",
+        "symbol": "MUG",
+        "thumb": "https://coin-images.coingecko.com/coins/images/54789/thumb/Token_Logo_%28512_x_512_px%29.png"
+      },
+      {
+        "api_symbol": "upside-down-cat",
+        "id": "upside-down-cat",
+        "large": "https://coin-images.coingecko.com/coins/images/102173263/large/IMG_2246.jpeg",
+        "market_cap_rank": 13310,
+        "name": "UpSide Down Cat",
+        "symbol": "USDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173263/thumb/IMG_2246.jpeg"
+      },
+      {
+        "api_symbol": "degen-usdc",
+        "id": "degen-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/51553/large/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png",
+        "market_cap_rank": 14655,
+        "name": "Degen USDC",
+        "symbol": "DEGENUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/51553/thumb/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png"
+      },
+      {
+        "api_symbol": "re7-usdc",
+        "id": "re7-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/51506/large/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png",
+        "market_cap_rank": 15030,
+        "name": "Re7 USDC",
+        "symbol": "RE7USDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/51506/thumb/pngtree-usd-coin-usdc-digital-stablecoin-icon-technology-pay-web-vector-png-image_37843734.png"
+      },
+      {
+        "api_symbol": "usdcx",
+        "id": "usdcx",
+        "large": "https://coin-images.coingecko.com/coins/images/102171865/large/USDC_Token__192w.png",
+        "market_cap_rank": null,
+        "name": "USDCx",
+        "symbol": "USDCX",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102171865/thumb/USDC_Token__192w.png"
+      },
+      {
+        "api_symbol": "prime-usdc",
+        "id": "prime-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/102175547/large/prime-usdc.png",
+        "market_cap_rank": null,
+        "name": "jvhhVault",
+        "symbol": "JVHHUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102175547/thumb/prime-usdc.png"
+      },
+      {
+        "api_symbol": "hela-usdc",
+        "id": "hela-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/54463/large/hlusd.jpg",
+        "market_cap_rank": null,
+        "name": "Hela USDC",
+        "symbol": "HUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/54463/thumb/hlusd.jpg"
+      },
+      {
+        "api_symbol": "gami-usdc",
+        "id": "gami-usdc",
+        "large": "https://coin-images.coingecko.com/coins/images/102173360/large/PFP2-circle.png",
+        "market_cap_rank": null,
+        "name": "Gami USDC",
+        "symbol": "GAMIUSDC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173360/thumb/PFP2-circle.png"
+      }
+    ],
+    "exchanges": [],
+    "icos": [],
+    "nfts": [],
+    "rwas": []
+  },
+  "symbol": "USDC"
+}

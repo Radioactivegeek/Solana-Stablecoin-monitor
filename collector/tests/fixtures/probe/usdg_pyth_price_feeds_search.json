@@ -1,0 +1,42 @@
+{
+  "captured_at": "2026-12-07T15:57:13.589878+00:00",
+  "endpoint": "pyth_price_feeds_search",
+  "http_status": 200,
+  "payload": [
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "GLOBAL DOLLAR / US DOLLAR",
+        "display_symbol": "USDGUSD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.USDG/USD"
+      },
+      "id": "daa58c6a3ce7d4b9c46c32a6e646012c17c4a2b24c08dd8c5e476118b855a7da",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "USDGO / US DOLLAR",
+        "display_symbol": "USDGOUSD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.USDGO/USD"
+      },
+      "id": "132bd4124c09eda25aede536670eb9788b03cfb8493fe0fe517bfa0c7376ca5e",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    }
+  ],
+  "symbol": "USDG"
+}

@@ -1,0 +1,79 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:59.354660+00:00",
+  "endpoint": "coingecko_coin_search",
+  "http_status": 200,
+  "payload": {
+    "categories": [],
+    "coins": [
+      {
+        "api_symbol": "paypal-usd",
+        "id": "paypal-usd",
+        "large": "https://coin-images.coingecko.com/coins/images/31212/large/PYUSD_Token_Logo_2x.png",
+        "market_cap_rank": 33,
+        "name": "PayPal USD",
+        "symbol": "PYUSD",
+        "thumb": "https://coin-images.coingecko.com/coins/images/31212/thumb/PYUSD_Token_Logo_2x.png"
+      },
+      {
+        "api_symbol": "apyusd",
+        "id": "apyusd",
+        "large": "https://coin-images.coingecko.com/coins/images/102172527/large/apyUSD.png",
+        "market_cap_rank": 196,
+        "name": "apyUSD",
+        "symbol": "APYUSD",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102172527/thumb/apyUSD.png"
+      },
+      {
+        "api_symbol": "steakhouse-pyusd",
+        "id": "steakhouse-pyusd",
+        "large": "https://coin-images.coingecko.com/coins/images/71232/large/steakhouse.png",
+        "market_cap_rank": null,
+        "name": "Steakhouse PYUSD V2",
+        "symbol": "STEAKPYUSD",
+        "thumb": "https://coin-images.coingecko.com/coins/images/71232/thumb/steakhouse.png"
+      },
+      {
+        "api_symbol": "flow-bridged-pyusd-flow",
+        "id": "flow-bridged-pyusd-flow",
+        "large": "https://coin-images.coingecko.com/coins/images/54418/large/USDF_Logo_200x200.png",
+        "market_cap_rank": null,
+        "name": "Flow Bridged PYUSD (Flow)",
+        "symbol": "USDF",
+        "thumb": "https://coin-images.coingecko.com/coins/images/54418/thumb/USDF_Logo_200x200.png"
+      },
+      {
+        "api_symbol": "wrapped-aave-ethereum-pyusd",
+        "id": "wrapped-aave-ethereum-pyusd",
+        "large": "https://coin-images.coingecko.com/coins/images/102176849/large/wrapped_aave.png",
+        "market_cap_rank": null,
+        "name": "Wrapped Aave Ethereum PYUSD",
+        "symbol": "WAETHPYUSD",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102176849/thumb/wrapped_aave.png"
+      },
+      {
+        "api_symbol": "steakhouse-pyusd-morpho-vault",
+        "id": "steakhouse-pyusd-morpho-vault",
+        "large": "https://coin-images.coingecko.com/coins/images/52402/large/steak-pyusd.png",
+        "market_cap_rank": null,
+        "name": "Steakhouse PYUSD Morpho Vault",
+        "symbol": "STEAKPYUSD",
+        "thumb": "https://coin-images.coingecko.com/coins/images/52402/thumb/steak-pyusd.png"
+      },
+      {
+        "api_symbol": "layerzero-bridged-pyusd0",
+        "id": "layerzero-bridged-pyusd0",
+        "large": "https://coin-images.coingecko.com/coins/images/102172280/large/pyusd.png",
+        "market_cap_rank": null,
+        "name": "LayerZero Bridged PYUSD0 (Flow EVM)",
+        "symbol": "PYUSD0",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102172280/thumb/pyusd.png"
+      }
+    ],
+    "exchanges": [],
+    "icos": [],
+    "nfts": [],
+    "rwas": []
+  },
+  "symbol": "PYUSD"
+}

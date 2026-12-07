@@ -1,0 +1,246 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:54.679511+00:00",
+  "endpoint": "coingecko_coin_search",
+  "http_status": 200,
+  "payload": {
+    "categories": [
+      {
+        "id": "bridged-usdt",
+        "name": "Bridged USDT"
+      }
+    ],
+    "coins": [
+      {
+        "api_symbol": "tether",
+        "id": "tether",
+        "large": "https://coin-images.coingecko.com/coins/images/325/large/Tether.png",
+        "market_cap_rank": 3,
+        "name": "Tether",
+        "symbol": "USDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/325/thumb/Tether.png"
+      },
+      {
+        "api_symbol": "galaxy-usdt-quality",
+        "id": "galaxy-usdt-quality",
+        "large": "https://coin-images.coingecko.com/coins/images/102173705/large/image_%285%29.png",
+        "market_cap_rank": 1109,
+        "name": "Galaxy USDT Quality",
+        "symbol": "ETH:GUSDTQ",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173705/thumb/image_%285%29.png"
+      },
+      {
+        "api_symbol": "evausdt",
+        "id": "evausdt",
+        "large": "https://coin-images.coingecko.com/coins/images/102173286/large/token-usdt.png",
+        "market_cap_rank": 2091,
+        "name": "evaUSDT",
+        "symbol": "EVAUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173286/thumb/token-usdt.png"
+      },
+      {
+        "api_symbol": "usdtez",
+        "id": "usdtez",
+        "large": "https://coin-images.coingecko.com/coins/images/19467/large/usdtz.png",
+        "market_cap_rank": 4435,
+        "name": "USDtez",
+        "symbol": "USDTZ",
+        "thumb": "https://coin-images.coingecko.com/coins/images/19467/thumb/usdtz.png"
+      },
+      {
+        "api_symbol": "aquabank-btether",
+        "id": "aquabank-btether",
+        "large": "https://coin-images.coingecko.com/coins/images/102173605/large/busdt.png",
+        "market_cap_rank": 5149,
+        "name": "Aquabank bTether",
+        "symbol": "BUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173605/thumb/busdt.png"
+      },
+      {
+        "api_symbol": "fxarbusdtry",
+        "id": "fxarbusdtry",
+        "large": "https://coin-images.coingecko.com/coins/images/102173636/large/BMMF.png",
+        "market_cap_rank": 5264,
+        "name": "FXArbUSDTRY",
+        "symbol": "FXARBUSDTRY",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173636/thumb/BMMF.png"
+      },
+      {
+        "api_symbol": "usdtb",
+        "id": "usdtb",
+        "large": "https://coin-images.coingecko.com/coins/images/52804/large/76357aa8-4ef7-446c-bad3-a3f944eeec7a.jpeg",
+        "market_cap_rank": null,
+        "name": "USDtb",
+        "symbol": "USDTB",
+        "thumb": "https://coin-images.coingecko.com/coins/images/52804/thumb/76357aa8-4ef7-446c-bad3-a3f944eeec7a.jpeg"
+      },
+      {
+        "api_symbol": "usdt0",
+        "id": "usdt0",
+        "large": "https://coin-images.coingecko.com/coins/images/53705/large/usdt0.jpg",
+        "market_cap_rank": null,
+        "name": "USDT0",
+        "symbol": "USDT0",
+        "thumb": "https://coin-images.coingecko.com/coins/images/53705/thumb/usdt0.jpg"
+      },
+      {
+        "api_symbol": "openusdt",
+        "id": "openusdt",
+        "large": "https://coin-images.coingecko.com/coins/images/54815/large/ousdt.jpg",
+        "market_cap_rank": null,
+        "name": "OpenUSDT",
+        "symbol": "OUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/54815/thumb/ousdt.jpg"
+      },
+      {
+        "api_symbol": "syrupusdt",
+        "id": "syrupusdt",
+        "large": "https://coin-images.coingecko.com/coins/images/69514/large/syrupUSDT.png",
+        "market_cap_rank": null,
+        "name": "syrupUSDT",
+        "symbol": "SYRUPUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/69514/thumb/syrupUSDT.png"
+      },
+      {
+        "api_symbol": "aave-usdt",
+        "id": "aave-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/14243/large/aUSDT.78f5faae.png",
+        "market_cap_rank": null,
+        "name": "Aave USDT",
+        "symbol": "AUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/14243/thumb/aUSDT.78f5faae.png"
+      },
+      {
+        "api_symbol": "venus-usdt",
+        "id": "venus-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/13901/large/venus_usdt.png",
+        "market_cap_rank": null,
+        "name": "Venus USDT",
+        "symbol": "VUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/13901/thumb/venus_usdt.png"
+      },
+      {
+        "api_symbol": "geist-fusdt",
+        "id": "geist-fusdt",
+        "large": "https://coin-images.coingecko.com/coins/images/19000/large/preview-gallery-gUSDTgecko_%281%29.png",
+        "market_cap_rank": null,
+        "name": "Geist fUSDT",
+        "symbol": "GFUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/19000/thumb/preview-gallery-gUSDTgecko_%281%29.png"
+      },
+      {
+        "api_symbol": "usdt-yvault",
+        "id": "usdt-yvault",
+        "large": "https://coin-images.coingecko.com/coins/images/28780/large/yvUSDT-128-0x7Da96a3891Add058AdA2E826306D812C638D87a7.png",
+        "market_cap_rank": null,
+        "name": "USDT yVault",
+        "symbol": "YVUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/28780/thumb/yvUSDT-128-0x7Da96a3891Add058AdA2E826306D812C638D87a7.png"
+      },
+      {
+        "api_symbol": "enosys-usdt",
+        "id": "enosys-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/32168/large/SR3Avwlt_400x400.png",
+        "market_cap_rank": null,
+        "name": "Enosys USDT",
+        "symbol": "EUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/32168/thumb/SR3Avwlt_400x400.png"
+      },
+      {
+        "api_symbol": "aave-usdt-v1",
+        "id": "aave-usdt-v1",
+        "large": "https://coin-images.coingecko.com/coins/images/11725/large/aUSDT.png",
+        "market_cap_rank": null,
+        "name": "Aave USDT v1",
+        "symbol": "AUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/11725/thumb/aUSDT.png"
+      },
+      {
+        "api_symbol": "aave-v3-usdt",
+        "id": "aave-v3-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/32884/large/USDT.PNG",
+        "market_cap_rank": null,
+        "name": "Aave v3 USDT",
+        "symbol": "AUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/32884/thumb/USDT.PNG"
+      },
+      {
+        "api_symbol": "bridged-usdt",
+        "id": "bridged-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/35001/large/logo.png",
+        "market_cap_rank": null,
+        "name": "Bridged USDT",
+        "symbol": "USDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/35001/thumb/logo.png"
+      },
+      {
+        "api_symbol": "skytrade-pro",
+        "id": "skytrade-pro",
+        "large": "https://coin-images.coingecko.com/coins/images/102173173/large/Logo.jpg",
+        "market_cap_rank": null,
+        "name": "SkyTrade Pro",
+        "symbol": "SUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173173/thumb/Logo.jpg"
+      },
+      {
+        "api_symbol": "aave-amm-usdt",
+        "id": "aave-amm-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/17200/large/aAMMUSDT_2x.png",
+        "market_cap_rank": null,
+        "name": "Aave AMM USDT",
+        "symbol": "AAMMUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/17200/thumb/aAMMUSDT_2x.png"
+      },
+      {
+        "api_symbol": "hyperbeat-usdt",
+        "id": "hyperbeat-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/67161/large/hyperbeat_usdt.jpg",
+        "market_cap_rank": null,
+        "name": "Hyperbeat USDT",
+        "symbol": "HBUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/67161/thumb/hyperbeat_usdt.jpg"
+      },
+      {
+        "api_symbol": "chain-key-usdt",
+        "id": "chain-key-usdt",
+        "large": "https://coin-images.coingecko.com/coins/images/39797/large/Untitled_drawing.png",
+        "market_cap_rank": null,
+        "name": "Chain-key USDT",
+        "symbol": "CKUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/39797/thumb/Untitled_drawing.png"
+      },
+      {
+        "api_symbol": "osmosis-allusdt",
+        "id": "osmosis-allusdt",
+        "large": "https://coin-images.coingecko.com/coins/images/50160/large/allUSDT.png",
+        "market_cap_rank": null,
+        "name": "Osmosis allUSDT",
+        "symbol": "USDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/50160/thumb/allUSDT.png"
+      },
+      {
+        "api_symbol": "ionic-tether-usd",
+        "id": "ionic-tether-usd",
+        "large": "https://coin-images.coingecko.com/coins/images/39225/large/ionUSDT.png",
+        "market_cap_rank": null,
+        "name": "Ionic Tether USD",
+        "symbol": "IONUSDT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/39225/thumb/ionUSDT.png"
+      },
+      {
+        "api_symbol": "idle-usdt-yield",
+        "id": "idle-usdt-yield",
+        "large": "https://coin-images.coingecko.com/coins/images/11933/large/idleusdtv3maxyield_32.png",
+        "market_cap_rank": null,
+        "name": "IdleUSDT (Yield)",
+        "symbol": "IDLEUSDTYIELD",
+        "thumb": "https://coin-images.coingecko.com/coins/images/11933/thumb/idleusdtv3maxyield_32.png"
+      }
+    ],
+    "exchanges": [],
+    "icos": [],
+    "nfts": [],
+    "rwas": []
+  },
+  "symbol": "USDT"
+}

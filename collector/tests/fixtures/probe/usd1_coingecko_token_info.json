@@ -1,0 +1,63 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:19.708174+00:00",
+  "endpoint": "coingecko_token_info",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "address": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "banner_image_url": null,
+        "categories": [],
+        "coingecko_coin_id": "usd1-wlfi",
+        "decimals": 6,
+        "description": "",
+        "developer_address": "Box9BAX65nU2B3GE4n4FEnmurDQhmqraQzPjbMSDZMKz",
+        "developer_holding_percentage": "0.0",
+        "discord_url": null,
+        "farcaster_url": null,
+        "freeze_authority": "yes",
+        "gt_category_ids": [],
+        "gt_score": 79.22077922077922,
+        "gt_score_details": {
+          "creation": 100.0,
+          "holders": 87.5,
+          "info": 100.0,
+          "pool": 57.143,
+          "transaction": 100.0
+        },
+        "gt_verified": true,
+        "holders": {
+          "count": 37479,
+          "distribution_percentage": {
+            "11_20": "1.0107",
+            "21_40": "0.483",
+            "rest": "0.3447",
+            "top_10": "98.1616"
+          },
+          "last_updated": "2026-12-07T15:56:46Z"
+        },
+        "image": {
+          "large": "https://coin-images.coingecko.com/coins/images/54977/large/USD1_1000x1000_transparent.png?1749297002",
+          "small": "https://coin-images.coingecko.com/coins/images/54977/small/USD1_1000x1000_transparent.png?1749297002",
+          "thumb": "https://coin-images.coingecko.com/coins/images/54977/thumb/USD1_1000x1000_transparent.png?1749297002"
+        },
+        "image_url": "https://coin-images.coingecko.com/coins/images/54977/large/USD1_1000x1000_transparent.png?1749297002",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "mint_authority": "yes",
+        "name": "World Liberty Financial USD",
+        "symbol": "USD1",
+        "telegram_handle": "defiant1s",
+        "twitter_handle": "worldlibertyfi",
+        "websites": [
+          "https://www.worldlibertyfinancial.com"
+        ],
+        "zora_url": null
+      },
+      "id": "solana_USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "type": "token"
+    }
+  },
+  "symbol": "USD1"
+}

@@ -1,0 +1,107 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:04.242882+00:00",
+  "endpoint": "coingecko_coin_detail",
+  "http_status": 200,
+  "payload": {
+    "additional_notices": [],
+    "asset_platform_id": "ethereum",
+    "block_time_in_minutes": 0,
+    "categories": [
+      "Stablecoins",
+      "USD Stablecoin",
+      "Solana Ecosystem",
+      "Arbitrum Ecosystem",
+      "Ethereum Ecosystem",
+      "Fiat-backed Stablecoin",
+      "Base Native"
+    ],
+    "contract_address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+    "country_origin": "",
+    "description": {
+      "en": "USDS is the stablecoin of the decentralized Sky ecosystem, designed to maintain a soft peg (a value intended to stay close) to the U.S. dollar. It functions as a versatile tool for&nbsp;decentralized finance (DeFi), allowing value to move through the system via peer-to-peer lending and saving without a middleman. The token is 'put to work' by being supplied to various protocol modules; for example, users can convert USDS into sUSDS to earn interest from protocol revenue or lock it to receive&nbsp;SKY governance tokens. As the ecosystem grows, this scales through \"Sky Stars,\" which are semi-autonomous projects that expand the stablecoin\u2019s utility into specialized areas like institutional credit and advanced lending."
+    },
+    "detail_platforms": {
+      "arbitrum-one": {
+        "contract_address": "0x6491c05a82219b8d1479057361ff1654749b876b",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/arbitrum/tokens/0x6491c05a82219b8d1479057361ff1654749b876b"
+      },
+      "base": {
+        "contract_address": "0x820c137fa70c8691f0e44dc420a5e53c168921dc",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/base/tokens/0x820c137fa70c8691f0e44dc420a5e53c168921dc"
+      },
+      "ethereum": {
+        "contract_address": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/eth/tokens/0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+      },
+      "solana": {
+        "contract_address": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/solana/tokens/USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA"
+      }
+    },
+    "genesis_date": null,
+    "has_supply_breakdown": false,
+    "hashing_algorithm": null,
+    "id": "usds",
+    "image": {
+      "large": "https://coin-images.coingecko.com/coins/images/39926/large/usds.webp?1726666683",
+      "small": "https://coin-images.coingecko.com/coins/images/39926/small/usds.webp?1726666683",
+      "thumb": "https://coin-images.coingecko.com/coins/images/39926/thumb/usds.webp?1726666683"
+    },
+    "last_updated": "2026-12-07T15:55:56.000Z",
+    "links": {
+      "announcement_url": [],
+      "bitcointalk_thread_identifier": null,
+      "blockchain_site": [
+        "https://etherscan.io/token/0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "https://intel.arkm.com/explorer/token/usds",
+        "https://ethplorer.io/address/0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+        "https://solscan.io/token/USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "https://basescan.org/token/0x820c137fa70c8691f0e44dc420a5e53c168921dc",
+        "https://arbiscan.io/token/0x6491c05a82219b8d1479057361ff1654749b876b"
+      ],
+      "chat_url": [],
+      "facebook_username": "",
+      "homepage": [
+        "https://sky.money/"
+      ],
+      "official_forum_url": [],
+      "repos_url": {
+        "bitbucket": [],
+        "github": []
+      },
+      "snapshot_url": null,
+      "subreddit_url": null,
+      "telegram_channel_identifier": "",
+      "twitter_screen_name": "SkyEcosystem",
+      "whitepaper": "https://developers.sky.money/"
+    },
+    "listing_currency": null,
+    "listing_price": null,
+    "listing_source": null,
+    "listing_source_url": null,
+    "listing_timestamp": null,
+    "market_cap_rank": 14,
+    "market_cap_rank_with_rehypothecated": 16,
+    "name": "USDS",
+    "platforms": {
+      "arbitrum-one": "0x6491c05a82219b8d1479057361ff1654749b876b",
+      "base": "0x820c137fa70c8691f0e44dc420a5e53c168921dc",
+      "ethereum": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+      "solana": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA"
+    },
+    "preview_listing": false,
+    "public_notice": "<a href=\"https://www.coingecko.com/en/coins/dai\"target=\"_blank\">Dai (DAI)</a> has been rebranded to <a href=\"https://www.coingecko.com/en/coins/usds\"target=\"_blank\">USDS (USDS)</a>. For more information, please visit this <a href=\"https://x.com/SkyEcosystem/status/1828405625828843710\"target=\"_blank\">post</a>.<br><br>USDS is now tracking the circulating supply of USDS along with the amount of wrappers such as DAI.",
+    "sentiment_votes_down_percentage": 100.0,
+    "sentiment_votes_up_percentage": 0.0,
+    "status_updates": [],
+    "symbol": "usds",
+    "watchlist_portfolio_users": 24360,
+    "web_slug": "usds"
+  },
+  "symbol": "USDS"
+}

@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-07T15:57:07.668065+00:00",
+  "endpoint": "helius_gettokensupply",
+  "http_status": 200,
+  "payload": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "apiVersion": "4.5.0-rc.1",
+        "slot": 478645647
+      },
+      "value": {
+        "amount": "3911844780048",
+        "decimals": 6,
+        "uiAmount": 3911844.780048,
+        "uiAmountString": "3911844.780048"
+      }
+    }
+  },
+  "symbol": "USDS"
+}

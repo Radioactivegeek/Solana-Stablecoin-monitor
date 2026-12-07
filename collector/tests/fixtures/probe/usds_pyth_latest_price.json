@@ -1,0 +1,9 @@
+{
+  "captured_at": "2026-12-07T15:57:07.911511+00:00",
+  "endpoint": "pyth_latest_price",
+  "http_status": null,
+  "payload": {
+    "error": "PYTH_API_KEY_missing"
+  },
+  "symbol": "USDS"
+}

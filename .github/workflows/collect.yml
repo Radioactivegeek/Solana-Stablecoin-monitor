@@ -1,0 +1,35 @@
+name: Collect Solana stablecoin observations
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: collector/requirements.txt
+
+      - name: Install collector dependencies
+        run: python -m pip install -r collector/requirements.txt
+
+      - name: Run collector
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          DATABASE_URL_SESSION: ${{ secrets.DATABASE_URL_SESSION }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          PYTH_API_KEY: ${{ secrets.PYTH_API_KEY }}
+        run: python collector/src/collect.py

@@ -1,0 +1,52 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:08.214381+00:00",
+  "endpoint": "coingecko_coin_search",
+  "http_status": 200,
+  "payload": {
+    "categories": [],
+    "coins": [
+      {
+        "api_symbol": "global-dollar",
+        "id": "global-dollar",
+        "large": "https://coin-images.coingecko.com/coins/images/51281/large/GDN_USDG_Token_200x200.png",
+        "market_cap_rank": 29,
+        "name": "Global Dollar",
+        "symbol": "USDG",
+        "thumb": "https://coin-images.coingecko.com/coins/images/51281/thumb/GDN_USDG_Token_200x200.png"
+      },
+      {
+        "api_symbol": "usdgo",
+        "id": "usdgo",
+        "large": "https://coin-images.coingecko.com/coins/images/102172077/large/USDGO_Primary_Icon.png",
+        "market_cap_rank": 65,
+        "name": "USDGO",
+        "symbol": "USDGO",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102172077/thumb/USDGO_Primary_Icon.png"
+      },
+      {
+        "api_symbol": "glo-dollar",
+        "id": "glo-dollar",
+        "large": "https://coin-images.coingecko.com/coins/images/29319/large/GLO_logo_pine_on_cyan_1_3.png",
+        "market_cap_rank": 2867,
+        "name": "Glo Dollar",
+        "symbol": "USDGLO",
+        "thumb": "https://coin-images.coingecko.com/coins/images/29319/thumb/GLO_logo_pine_on_cyan_1_3.png"
+      },
+      {
+        "api_symbol": "syrup-usdg",
+        "id": "syrup-usdg",
+        "large": "https://coin-images.coingecko.com/coins/images/102174289/large/syrupUSDG.png",
+        "market_cap_rank": null,
+        "name": "syrupUSDG",
+        "symbol": "SYRUPUSDG",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102174289/thumb/syrupUSDG.png"
+      }
+    ],
+    "exchanges": [],
+    "icos": [],
+    "nfts": [],
+    "rwas": []
+  },
+  "symbol": "USDG"
+}

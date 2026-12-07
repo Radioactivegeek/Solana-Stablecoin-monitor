@@ -1,0 +1,185 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:13.904207+00:00",
+  "endpoint": "coingecko_coin_search",
+  "http_status": 200,
+  "payload": {
+    "categories": [],
+    "coins": [
+      {
+        "api_symbol": "ethena-usde",
+        "id": "ethena-usde",
+        "large": "https://coin-images.coingecko.com/coins/images/33613/large/usde.png",
+        "market_cap_rank": 19,
+        "name": "Ethena USDe",
+        "symbol": "USDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/33613/thumb/usde.png"
+      },
+      {
+        "api_symbol": "re-protocol-reusde",
+        "id": "re-protocol-reusde",
+        "large": "https://coin-images.coingecko.com/coins/images/55173/large/Points_Program_Group_87.png",
+        "market_cap_rank": 530,
+        "name": "Re Protocol reUSDe",
+        "symbol": "REUSDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/55173/thumb/Points_Program_Group_87.png"
+      },
+      {
+        "api_symbol": "esui-dollar",
+        "id": "esui-dollar",
+        "large": "https://coin-images.coingecko.com/coins/images/102172002/large/suiusdecorrect.png",
+        "market_cap_rank": 992,
+        "name": "eSui Dollar",
+        "symbol": "SUIUSDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102172002/thumb/suiusdecorrect.png"
+      },
+      {
+        "api_symbol": "yield-optimizer-usd-edge",
+        "id": "yield-optimizer-usd-edge",
+        "large": "https://coin-images.coingecko.com/coins/images/102173273/large/yoUSD_Edge.png",
+        "market_cap_rank": 1689,
+        "name": "Yield Optimizer USD Edge",
+        "symbol": "YOUSDEDGE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173273/thumb/yoUSD_Edge.png"
+      },
+      {
+        "api_symbol": "flowdesk-ausd-rwa-strategy",
+        "id": "flowdesk-ausd-rwa-strategy",
+        "large": "https://coin-images.coingecko.com/coins/images/102179950/large/Name_ausd__Confidential_false.png",
+        "market_cap_rank": 3657,
+        "name": "Flowdesk AUSD RWA Strategy",
+        "symbol": "FAUSDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102179950/thumb/Name_ausd__Confidential_false.png"
+      },
+      {
+        "api_symbol": "stablecoinx-bstocks-tokenized-stock",
+        "id": "stablecoinx-bstocks-tokenized-stock",
+        "large": "https://coin-images.coingecko.com/coins/images/102179334/large/usdeb.png",
+        "market_cap_rank": 3781,
+        "name": "StablecoinX (bStocks Tokenized Stock)",
+        "symbol": "USDEB",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102179334/thumb/usdeb.png"
+      },
+      {
+        "api_symbol": "usdebt",
+        "id": "usdebt",
+        "large": "https://coin-images.coingecko.com/coins/images/31448/large/ELIKON_200X200.png",
+        "market_cap_rank": 8403,
+        "name": "USDEBT",
+        "symbol": "USDEBT",
+        "thumb": "https://coin-images.coingecko.com/coins/images/31448/thumb/ELIKON_200X200.png"
+      },
+      {
+        "api_symbol": "usde-3",
+        "id": "usde-3",
+        "large": "https://coin-images.coingecko.com/coins/images/102173161/large/logo_coingecko_v2_1.png",
+        "market_cap_rank": null,
+        "name": "USDE",
+        "symbol": "USDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173161/thumb/logo_coingecko_v2_1.png"
+      },
+      {
+        "api_symbol": "usdex-8136b88a-eceb-4eaf-b910-9578cbc70136",
+        "id": "usdex-8136b88a-eceb-4eaf-b910-9578cbc70136",
+        "large": "https://coin-images.coingecko.com/coins/images/30670/large/USDEX_-icon-200x200.png",
+        "market_cap_rank": null,
+        "name": "USDEX+",
+        "symbol": "USDEX+",
+        "thumb": "https://coin-images.coingecko.com/coins/images/30670/thumb/USDEX_-icon-200x200.png"
+      },
+      {
+        "api_symbol": "usde-2",
+        "id": "usde-2",
+        "large": "https://coin-images.coingecko.com/coins/images/33470/large/usde.jpeg",
+        "market_cap_rank": null,
+        "name": "USDE (ERD)",
+        "symbol": "USDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/33470/thumb/usde.jpeg"
+      },
+      {
+        "api_symbol": "ethena-staked-usde",
+        "id": "ethena-staked-usde",
+        "large": "https://coin-images.coingecko.com/coins/images/33669/large/sUSDe-Symbol-Color.png",
+        "market_cap_rank": null,
+        "name": "Ethena Staked USDe",
+        "symbol": "SUSDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/33669/thumb/sUSDe-Symbol-Color.png"
+      },
+      {
+        "api_symbol": "usde-arm-lp-token",
+        "id": "usde-arm-lp-token",
+        "large": "https://coin-images.coingecko.com/coins/images/71073/large/arm-susde-usde-512x512.png",
+        "market_cap_rank": null,
+        "name": "sUSDe ARM LP Token",
+        "symbol": "ARM-SUSDE-USDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/71073/thumb/arm-susde-usde-512x512.png"
+      },
+      {
+        "api_symbol": "strata-senior-usde",
+        "id": "strata-senior-usde",
+        "large": "https://coin-images.coingecko.com/coins/images/71272/large/sr_new_3232.png",
+        "market_cap_rank": null,
+        "name": "Strata Senior USDe",
+        "symbol": "SRUSDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/71272/thumb/sr_new_3232.png"
+      },
+      {
+        "api_symbol": "strata-junior-usde",
+        "id": "strata-junior-usde",
+        "large": "https://coin-images.coingecko.com/coins/images/71283/large/jr_new_3232.png",
+        "market_cap_rank": null,
+        "name": "Strata Junior USDe",
+        "symbol": "JRUSDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/71283/thumb/jr_new_3232.png"
+      },
+      {
+        "api_symbol": "wrapped-aave-ethereum-usde",
+        "id": "wrapped-aave-ethereum-usde",
+        "large": "https://coin-images.coingecko.com/coins/images/102179022/large/waEthUSDe.png",
+        "market_cap_rank": null,
+        "name": "Wrapped Aave Ethereum USDe",
+        "symbol": "WAETHUSDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102179022/thumb/waEthUSDe.png"
+      },
+      {
+        "api_symbol": "hydra-bridged-susde-hydra",
+        "id": "hydra-bridged-susde-hydra",
+        "large": "https://coin-images.coingecko.com/coins/images/102172066/large/hyUSD_logo_200x200.png",
+        "market_cap_rank": null,
+        "name": "Hydra Bridged sUSDe (Hydra)",
+        "symbol": "HYUSD",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102172066/thumb/hyUSD_logo_200x200.png"
+      },
+      {
+        "api_symbol": "ethereum-reserve-dollar-usde",
+        "id": "ethereum-reserve-dollar-usde",
+        "large": "https://coin-images.coingecko.com/coins/images/33542/large/USDE_200*200.png",
+        "market_cap_rank": null,
+        "name": "Ethereum Reserve Dollar USDE",
+        "symbol": "USDE",
+        "thumb": "https://coin-images.coingecko.com/coins/images/33542/thumb/USDE_200*200.png"
+      },
+      {
+        "api_symbol": "stablecoinx-inc-coinbase-tokenized-stock",
+        "id": "stablecoinx-inc-coinbase-tokenized-stock",
+        "large": "https://coin-images.coingecko.com/coins/images/102179262/large/USDEc-icon-200.png",
+        "market_cap_rank": null,
+        "name": "StablecoinX Inc. (Coinbase Tokenized Stock)",
+        "symbol": "USDEC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102179262/thumb/USDEc-icon-200.png"
+      }
+    ],
+    "exchanges": [],
+    "icos": [],
+    "nfts": [],
+    "rwas": [
+      {
+        "asset_type": "stock",
+        "id": "stablecoinx",
+        "name": "Stablecoinx",
+        "symbol": "USDE"
+      }
+    ]
+  },
+  "symbol": "USDe"
+}

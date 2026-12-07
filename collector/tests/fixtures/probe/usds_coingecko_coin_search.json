@@ -1,0 +1,106 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:03.880907+00:00",
+  "endpoint": "coingecko_coin_search",
+  "http_status": 200,
+  "payload": {
+    "categories": [],
+    "coins": [
+      {
+        "api_symbol": "usds",
+        "id": "usds",
+        "large": "https://coin-images.coingecko.com/coins/images/39926/large/usds.webp",
+        "market_cap_rank": 14,
+        "name": "USDS",
+        "symbol": "USDS",
+        "thumb": "https://coin-images.coingecko.com/coins/images/39926/thumb/usds.webp"
+      },
+      {
+        "api_symbol": "usdsui",
+        "id": "usdsui",
+        "large": "https://coin-images.coingecko.com/coins/images/70675/large/usdsui.png",
+        "market_cap_rank": 296,
+        "name": "USDsui",
+        "symbol": "USDSUI",
+        "thumb": "https://coin-images.coingecko.com/coins/images/70675/thumb/usdsui.png"
+      },
+      {
+        "api_symbol": "stable-mint-usd",
+        "id": "stable-mint-usd",
+        "large": "https://coin-images.coingecko.com/coins/images/102173681/large/USDSM-logo-2.png",
+        "market_cap_rank": 803,
+        "name": "Stable Mint USD",
+        "symbol": "USDSM",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102173681/thumb/USDSM-logo-2.png"
+      },
+      {
+        "api_symbol": "startale-usd",
+        "id": "startale-usd",
+        "large": "https://coin-images.coingecko.com/coins/images/70883/large/stataleusd_2x.png",
+        "market_cap_rank": 1543,
+        "name": "Startale USD",
+        "symbol": "USDSC",
+        "thumb": "https://coin-images.coingecko.com/coins/images/70883/thumb/stataleusd_2x.png"
+      },
+      {
+        "api_symbol": "usd-somnia",
+        "id": "usd-somnia",
+        "large": "https://coin-images.coingecko.com/coins/images/102174086/large/coingecko.png",
+        "market_cap_rank": 1880,
+        "name": "USD Somnia",
+        "symbol": "USDSO",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102174086/thumb/coingecko.png"
+      },
+      {
+        "api_symbol": "sperax-usd",
+        "id": "sperax-usd",
+        "large": "https://coin-images.coingecko.com/coins/images/21973/large/USDs_logo_1000X1000.png",
+        "market_cap_rank": 3439,
+        "name": "Sperax USD",
+        "symbol": "USDS",
+        "thumb": "https://coin-images.coingecko.com/coins/images/21973/thumb/USDs_logo_1000X1000.png"
+      },
+      {
+        "api_symbol": "strato-usdst",
+        "id": "strato-usdst",
+        "large": "https://coin-images.coingecko.com/coins/images/102172791/large/usdst.png",
+        "market_cap_rank": 7886,
+        "name": "USDST",
+        "symbol": "USDST",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102172791/thumb/usdst.png"
+      },
+      {
+        "api_symbol": "susds",
+        "id": "susds",
+        "large": "https://coin-images.coingecko.com/coins/images/52721/large/sUSDS_Coin.png",
+        "market_cap_rank": null,
+        "name": "sUSDS",
+        "symbol": "SUSDS",
+        "thumb": "https://coin-images.coingecko.com/coins/images/52721/thumb/sUSDS_Coin.png"
+      },
+      {
+        "api_symbol": "usd-slash",
+        "id": "usd-slash",
+        "large": "https://coin-images.coingecko.com/coins/images/102172960/large/USDSL.png",
+        "market_cap_rank": null,
+        "name": "USD Slash",
+        "symbol": "USDSL",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102172960/thumb/USDSL.png"
+      },
+      {
+        "api_symbol": "sky-staked-usds",
+        "id": "sky-staked-usds",
+        "large": "https://coin-images.coingecko.com/coins/images/102180365/large/stusds.png",
+        "market_cap_rank": null,
+        "name": "Sky Staked USDS",
+        "symbol": "STUSDS",
+        "thumb": "https://coin-images.coingecko.com/coins/images/102180365/thumb/stusds.png"
+      }
+    ],
+    "exchanges": [],
+    "icos": [],
+    "nfts": [],
+    "rwas": []
+  },
+  "symbol": "USDS"
+}

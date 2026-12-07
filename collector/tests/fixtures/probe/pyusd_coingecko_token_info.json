@@ -1,0 +1,63 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:00.505426+00:00",
+  "endpoint": "coingecko_token_info",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "banner_image_url": null,
+        "categories": [],
+        "coingecko_coin_id": "paypal-usd",
+        "decimals": 6,
+        "description": "PayPal USD is designed to contribute to the opportunity stablecoins offer for payments and is 100% backed by U.S. dollar deposits, short-term U.S Treasuries and similar cash equivalents. PayPal USD is redeemable 1:1 for U.S. dollars and is issued by Paxos Trust Company.",
+        "developer_address": null,
+        "developer_holding_percentage": null,
+        "discord_url": null,
+        "farcaster_url": null,
+        "freeze_authority": null,
+        "gt_category_ids": [],
+        "gt_score": 79.22077922077922,
+        "gt_score_details": {
+          "creation": 100.0,
+          "holders": 87.5,
+          "info": 100.0,
+          "pool": 57.143,
+          "transaction": 100.0
+        },
+        "gt_verified": true,
+        "holders": {
+          "count": 59229,
+          "distribution_percentage": {
+            "11_20": "8.4657",
+            "21_40": "3.3647",
+            "rest": "2.6218",
+            "top_10": "85.5478"
+          },
+          "last_updated": "2026-12-07T15:54:57Z"
+        },
+        "image": {
+          "large": "https://coin-images.coingecko.com/coins/images/31212/large/PYUSD_Token_Logo_2x.png?1765987788",
+          "small": "https://coin-images.coingecko.com/coins/images/31212/small/PYUSD_Token_Logo_2x.png?1765987788",
+          "thumb": "https://coin-images.coingecko.com/coins/images/31212/thumb/PYUSD_Token_Logo_2x.png?1765987788"
+        },
+        "image_url": "https://coin-images.coingecko.com/coins/images/31212/large/PYUSD_Token_Logo_2x.png?1765987788",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "mint_authority": null,
+        "name": "PayPal USD",
+        "symbol": "PYUSD",
+        "telegram_handle": null,
+        "twitter_handle": "PayPal",
+        "websites": [
+          "https://www.paypal.com/us/digital-wallet/manage-money/crypto/pyusd"
+        ],
+        "zora_url": null
+      },
+      "id": "solana_2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "type": "token"
+    }
+  },
+  "symbol": "PYUSD"
+}

@@ -1,0 +1,55 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:53.501153+00:00",
+  "endpoint": "coingecko_ohlcv_day",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "ohlcv_list": [
+          [
+            1796601600,
+            281.3450791124905,
+            283.75927115500707,
+            280.75632969852387,
+            282.63368828547226,
+            627081.168886811
+          ],
+          [
+            1796515200,
+            282.0240428074379,
+            283.591848316406,
+            280.353319978415,
+            281.3450791124905,
+            931531.4241944349
+          ],
+          [
+            1796428800,
+            280.8855106598186,
+            284.659834287064,
+            280.3521504460181,
+            282.0240428074379,
+            713519.9256179706
+          ]
+        ]
+      },
+      "id": "44c88909-5161-41e6-863d-99170f3a5607",
+      "type": "ohlcv_request_response"
+    },
+    "meta": {
+      "base": {
+        "address": "HmQttuEy8HNbhtyf6dGNHSMN43hdwsEQUMgGwGcBx9Mm",
+        "coingecko_coin_id": null,
+        "name": "XMR",
+        "symbol": "MONERO"
+      },
+      "quote": {
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "coingecko_coin_id": "usd-coin",
+        "name": "USD Coin",
+        "symbol": "USDC"
+      }
+    }
+  },
+  "symbol": "USDC"
+}

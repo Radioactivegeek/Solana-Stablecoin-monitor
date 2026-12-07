@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-07T15:57:03.351603+00:00",
+  "endpoint": "helius_gettokensupply",
+  "http_status": 200,
+  "payload": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "apiVersion": "4.5.0-rc.1",
+        "slot": 478645628
+      },
+      "value": {
+        "amount": "741552877391909",
+        "decimals": 6,
+        "uiAmount": 741552877.391909,
+        "uiAmountString": "741552877.391909"
+      }
+    }
+  },
+  "symbol": "PYUSD"
+}

@@ -1,0 +1,63 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:05.156193+00:00",
+  "endpoint": "coingecko_token_info",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "address": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "banner_image_url": null,
+        "categories": [],
+        "coingecko_coin_id": "usds",
+        "decimals": 6,
+        "description": "USDS is the stablecoin of the decentralized Sky ecosystem, designed to maintain a soft peg (a value intended to stay close) to the U.S. dollar. It functions as a versatile tool for&nbsp;decentralized finance (DeFi), allowing value to move through the system via peer-to-peer lending and saving without a middleman. The token is 'put to work' by being supplied to various protocol modules; for example, users can convert USDS into sUSDS to earn interest from protocol revenue or lock it to receive&nbsp;SKY governance tokens. As the ecosystem grows, this scales through \"Sky Stars,\" which are semi-autonomous projects that expand the stablecoin\u2019s utility into specialized areas like institutional credit and advanced lending.",
+        "developer_address": null,
+        "developer_holding_percentage": null,
+        "discord_url": null,
+        "farcaster_url": null,
+        "freeze_authority": null,
+        "gt_category_ids": [],
+        "gt_score": 69.45454545454545,
+        "gt_score_details": {
+          "creation": 100.0,
+          "holders": 87.5,
+          "info": 100.0,
+          "pool": 45.714,
+          "transaction": 64.0
+        },
+        "gt_verified": true,
+        "holders": {
+          "count": 11709,
+          "distribution_percentage": {
+            "11_20": "10.2764",
+            "21_40": "9.1172",
+            "rest": "13.8091",
+            "top_10": "66.7973"
+          },
+          "last_updated": "2026-12-07T15:51:08Z"
+        },
+        "image": {
+          "large": "https://coin-images.coingecko.com/coins/images/39926/large/usds.webp?1726666683",
+          "small": "https://coin-images.coingecko.com/coins/images/39926/small/usds.webp?1726666683",
+          "thumb": "https://coin-images.coingecko.com/coins/images/39926/thumb/usds.webp?1726666683"
+        },
+        "image_url": "https://coin-images.coingecko.com/coins/images/39926/large/usds.webp?1726666683",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "mint_authority": null,
+        "name": "USDS",
+        "symbol": "USDS",
+        "telegram_handle": null,
+        "twitter_handle": "SkyEcosystem",
+        "websites": [
+          "https://sky.money"
+        ],
+        "zora_url": null
+      },
+      "id": "solana_USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+      "type": "token"
+    }
+  },
+  "symbol": "USDS"
+}

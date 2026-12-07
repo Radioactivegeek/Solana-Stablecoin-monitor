@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-07T15:57:13.069743+00:00",
+  "endpoint": "helius_gettokensupply",
+  "http_status": 200,
+  "payload": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "apiVersion": "4.5.0-rc.1",
+        "slot": 478645672
+      },
+      "value": {
+        "amount": "339941675308408",
+        "decimals": 6,
+        "uiAmount": 339941675.308408,
+        "uiAmountString": "339941675.308408"
+      }
+    }
+  },
+  "symbol": "USDG"
+}

@@ -1,0 +1,147 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:18.485983+00:00",
+  "endpoint": "coingecko_coin_detail",
+  "http_status": 200,
+  "payload": {
+    "additional_notices": [],
+    "asset_platform_id": "binance-smart-chain",
+    "block_time_in_minutes": 0,
+    "categories": [
+      "Stablecoins",
+      "USD Stablecoin",
+      "BNB Chain Ecosystem",
+      "Solana Ecosystem",
+      "Ethereum Ecosystem",
+      "Aptos Ecosystem",
+      "Mantle Ecosystem",
+      "Tron Ecosystem",
+      "Morph L2 Ecosystem",
+      "World Liberty Financial Portfolio",
+      "Plume Network Ecosystem",
+      "Trump-Affiliated",
+      "Monad Ecosystem"
+    ],
+    "contract_address": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+    "country_origin": "",
+    "description": {
+      "en": ""
+    },
+    "detail_platforms": {
+      "aptos": {
+        "contract_address": "0x05fabd1b12e39967a3c24e91b7b8f67719a6dacee74f3c8b9fb7d93e855437d2",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/aptos/tokens/0x05fabd1b12e39967a3c24e91b7b8f67719a6dacee74f3c8b9fb7d93e855437d2"
+      },
+      "binance-smart-chain": {
+        "contract_address": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/bsc/tokens/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+      },
+      "ethereum": {
+        "contract_address": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/eth/tokens/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d"
+      },
+      "mantle": {
+        "contract_address": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/mantle/tokens/0x111111d2bf19e43c34263401e0cad979ed1cdb61"
+      },
+      "monad": {
+        "contract_address": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/monad/tokens/0x111111d2bf19e43c34263401e0cad979ed1cdb61"
+      },
+      "morph-l2": {
+        "contract_address": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/morph-l2/tokens/0x111111d2bf19e43c34263401e0cad979ed1cdb61"
+      },
+      "plume-network": {
+        "contract_address": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/plume-network/tokens/0x111111d2bf19e43c34263401e0cad979ed1cdb61"
+      },
+      "solana": {
+        "contract_address": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/solana/tokens/USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB"
+      },
+      "tron": {
+        "contract_address": "TPFqcBAaaUMCSVRCqPaQ9QnzKhmuoLR6Rc",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/tron/tokens/TPFqcBAaaUMCSVRCqPaQ9QnzKhmuoLR6Rc"
+      }
+    },
+    "genesis_date": null,
+    "has_supply_breakdown": false,
+    "hashing_algorithm": null,
+    "id": "usd1-wlfi",
+    "image": {
+      "large": "https://coin-images.coingecko.com/coins/images/54977/large/USD1_1000x1000_transparent.png?1749297002",
+      "small": "https://coin-images.coingecko.com/coins/images/54977/small/USD1_1000x1000_transparent.png?1749297002",
+      "thumb": "https://coin-images.coingecko.com/coins/images/54977/thumb/USD1_1000x1000_transparent.png?1749297002"
+    },
+    "last_updated": "2026-12-07T15:56:58.000Z",
+    "links": {
+      "announcement_url": [],
+      "bitcointalk_thread_identifier": null,
+      "blockchain_site": [
+        "https://bscscan.com/token/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "https://intel.arkm.com/explorer/token/usd1-wlfi ",
+        "https://binplorer.com/address/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "https://etherscan.io/token/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "https://ethplorer.io/address/0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "https://tronscan.org/#/token20/TPFqcBAaaUMCSVRCqPaQ9QnzKhmuoLR6Rc",
+        "https://solscan.io/token/USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "https://explorer.plume.org/token/0x111111d2bf19e43C34263401e0CAd979eD1cdb61",
+        "https://intel.arkm.com/explorer/token/usd1-wlfi",
+        "https://monadscan.com/token/0x111111d2bf19e43C34263401e0CAd979eD1cdb61"
+      ],
+      "chat_url": [],
+      "facebook_username": "",
+      "homepage": [
+        "https://www.worldlibertyfinancial.com/"
+      ],
+      "official_forum_url": [],
+      "repos_url": {
+        "bitbucket": [],
+        "github": []
+      },
+      "snapshot_url": null,
+      "subreddit_url": null,
+      "telegram_channel_identifier": "defiant1s",
+      "twitter_screen_name": "worldlibertyfi",
+      "whitepaper": ""
+    },
+    "listing_currency": null,
+    "listing_price": null,
+    "listing_source": null,
+    "listing_source_url": null,
+    "listing_timestamp": null,
+    "market_cap_rank": 38,
+    "market_cap_rank_with_rehypothecated": 50,
+    "name": "USD1",
+    "platforms": {
+      "aptos": "0x05fabd1b12e39967a3c24e91b7b8f67719a6dacee74f3c8b9fb7d93e855437d2",
+      "binance-smart-chain": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+      "ethereum": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+      "mantle": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+      "monad": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+      "morph-l2": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+      "plume-network": "0x111111d2bf19e43c34263401e0cad979ed1cdb61",
+      "solana": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "tron": "TPFqcBAaaUMCSVRCqPaQ9QnzKhmuoLR6Rc"
+    },
+    "preview_listing": false,
+    "public_notice": null,
+    "sentiment_votes_down_percentage": 0.0,
+    "sentiment_votes_up_percentage": 100.0,
+    "status_updates": [],
+    "symbol": "usd1",
+    "watchlist_portfolio_users": 15003,
+    "web_slug": "usd1-wlfi"
+  },
+  "symbol": "USD1"
+}

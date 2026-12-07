@@ -1,0 +1,18 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:51.864535+00:00",
+  "endpoint": "coingecko_token_price",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "token_prices": {
+          "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "1.0022493814219670651452546668921337517112895"
+        }
+      },
+      "id": "40a06c1e-bdfe-4d80-9e03-1ac967caa7fd",
+      "type": "simple_token_price"
+    }
+  },
+  "symbol": "USDC"
+}

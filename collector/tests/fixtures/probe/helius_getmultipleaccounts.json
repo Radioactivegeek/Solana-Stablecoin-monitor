@@ -1,0 +1,51 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "context": {
+      "slot": 300000000
+    },
+    "value": [
+      {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": {
+          "program": "spl-token",
+          "parsed": {
+            "type": "account",
+            "info": {
+              "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+              "owner": "11111111111111111111111111111111",
+              "tokenAmount": {
+                "amount": "123456789",
+                "decimals": 6,
+                "uiAmount": 123.456789,
+                "uiAmountString": "123.456789"
+              }
+            }
+          },
+          "space": 165
+        }
+      },
+      {
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "data": {
+          "program": "spl-token",
+          "parsed": {
+            "type": "account",
+            "info": {
+              "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "owner": "11111111111111111111111111111111",
+              "tokenAmount": {
+                "amount": "50000000",
+                "decimals": 6,
+                "uiAmount": 50,
+                "uiAmountString": "50"
+              }
+            }
+          },
+          "space": 182
+        }
+      }
+    ]
+  }
+}

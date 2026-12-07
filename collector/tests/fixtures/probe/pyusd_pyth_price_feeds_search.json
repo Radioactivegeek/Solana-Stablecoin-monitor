@@ -1,0 +1,25 @@
+{
+  "captured_at": "2026-12-07T15:57:03.586997+00:00",
+  "endpoint": "pyth_price_feeds_search",
+  "http_status": 200,
+  "payload": [
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "PAYPAL USD / US DOLLAR",
+        "display_symbol": "PYUSDUSD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.PYUSD/USD"
+      },
+      "id": "c1da1b73d7f01e7ddd54b3766cf7fcd644395ad14f70aa706ec5384c59e76692",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    }
+  ],
+  "symbol": "PYUSD"
+}

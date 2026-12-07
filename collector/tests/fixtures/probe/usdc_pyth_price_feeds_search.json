@@ -1,0 +1,263 @@
+{
+  "captured_at": "2026-12-07T15:56:54.426817+00:00",
+  "endpoint": "pyth_price_feeds_search",
+  "http_status": 200,
+  "payload": [
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "USD COIN / US DOLLAR",
+        "display_symbol": "USDCUSD",
+        "min_channel": "real_time",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.USDC/USD"
+      },
+      "id": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Funding Rate",
+        "description": "Deribit SOL / USDC Funding Rate",
+        "display_symbol": "SOLUSDC",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "FundingRate.Deribit.8h.SOL/USDC"
+      },
+      "id": "56a42454ab3cb4d68b5eb6a6b6f7caeb6ae9000c2e242b320bf1292f22c4d5bd",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Funding Rate",
+        "description": "Deribit SOL / USDC Funding Rate",
+        "display_symbol": "SOLUSDC",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "FundingRate.Deribit.1h.SOL/USDC"
+      },
+      "id": "ab4569be1ac0231c0b6e2a47692397eb9f6a6259b6b3ea957b5a5e5b2bd8e643",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto Redemption Rate",
+        "description": "SYRUP USDC / USD COIN REDEMPTION RATE",
+        "display_symbol": "SYRUPUSDCUSDC",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.SYRUPUSDC/USDC.RR"
+      },
+      "id": "2ad31d1c4a85fbf2156ce57fab4104124c5ef76a6386375ecfc8da1ed5ce1486",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto Redemption Rate",
+        "description": "PAYFI STRATEGY TOKEN / USD COIN REDEMPTION RATE",
+        "display_symbol": "PSTUSDC",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.PST/USDC.RR"
+      },
+      "id": "675e36f84a6be779ed793c71eb5c03151e1866c125767f46933626e0610af84d",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "SYRUPUSDC / US DOLLAR",
+        "display_symbol": "SYRUPUSDCUSD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.SYRUPUSDC/USD"
+      },
+      "id": "e616297dab48626eaacf6d030717b25823b13ae6520b83f4735bf8deec8e2c9a",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "SOCIETE GENERALE USD COINVERTIBLE / US DOLLAR",
+        "display_symbol": "USDCV",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.USDCV/USD"
+      },
+      "id": "dc761374fbd99a013c094824457f951cf8dc43f5b8a1a4808745bba43a5fe379",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto Redemption Rate",
+        "description": "DEEPBOOK USD COIN / USD COIN REDEMPTION RATE",
+        "display_symbol": "DBUSDCUSDC",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.DBUSDC/USDC.RR"
+      },
+      "id": "a5783fe023390e62b8a95d625c717e0274f37588f0d0fd45e9335dc359a729cc",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "ETHEREUM / USDC",
+        "display_symbol": "ETHUSDC",
+        "min_channel": "fixed_rate@50ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.ETH/USDC"
+      },
+      "id": "f2f8317e3bd7d4afb5a613030cdcae7e4196c3cf46d440317b0c0fa18316e749",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto NAV",
+        "description": "LIMINAL XLEND / USD COIN",
+        "display_symbol": "XLENDUSDC",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.NAV.XLEND/USDC"
+      },
+      "id": "96eff99ebb34fb15339a3d3d01818bb8b0fc13648ed0735690c72fa776f453e3",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto Index",
+        "description": "EMBER GAMMA USD COIN / US DOLLAR INDEX",
+        "display_symbol": "EGUSDCUSD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.Index.EGUSDC/USD"
+      },
+      "id": "b1ee80415e32e0fc42aa4acd78088e8e71de1f7c4307d99192867671f413e06e",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto Redemption Rate",
+        "description": "LIMINAL US DOLLAR / USD COIN REDEMPTION RATE",
+        "display_symbol": "LIMUSD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.LIMUSD/USDC.RR"
+      },
+      "id": "2e8a8a3f69c0fb56b778ac79a6dc13a42d51cd8920a12ac2f9ffddce8cc13dac",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto NAV",
+        "description": "LIMINAL HYPE NAV / USD COIN",
+        "display_symbol": "XHYPE",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.NAV.XHYPE/USDC"
+      },
+      "id": "4e3352e8f55536e85d7d9fcb4aa3393326ede1961f36c0bceb75fbb2f36d9b1f",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto NAV",
+        "description": "LIMINAL BTC NAV / USD COIN",
+        "display_symbol": "XBTC",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.NAV.XBTC/USDC"
+      },
+      "id": "c20c5b9471f838968ce3f71113dfadd7be6bed76bc52db13862e38c497f17cf9",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Equity",
+        "description": "PYTH HL SPCX / USDC",
+        "display_symbol": "PYTH HL SPCX",
+        "min_channel": "real_time",
+        "quote_currency": "USDC",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Pyth.HL.SPCX/USDC"
+      },
+      "id": "422fafda1ec60e0ea7a0e123699b05a41f0ac3cb4609c6c69fa47aafda71d78b",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    }
+  ],
+  "symbol": "USDC"
+}

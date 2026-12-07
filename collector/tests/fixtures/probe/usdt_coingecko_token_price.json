@@ -1,0 +1,18 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:56.844462+00:00",
+  "endpoint": "coingecko_token_price",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "token_prices": {
+          "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB": "0.9973609421593703109058870501405047806630592"
+        }
+      },
+      "id": "3420afa0-5ede-435d-9e72-97fb5ee9cd28",
+      "type": "simple_token_price"
+    }
+  },
+  "symbol": "USDT"
+}

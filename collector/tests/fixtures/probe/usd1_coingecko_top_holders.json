@@ -1,0 +1,88 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:21.061543+00:00",
+  "endpoint": "coingecko_top_holders",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "holders": [
+          {
+            "amount": "500000000.0",
+            "label": "Wallet 3",
+            "percentage": "88.2621",
+            "rank": 1,
+            "value": "498352790.12"
+          },
+          {
+            "amount": "19046026.644",
+            "label": null,
+            "percentage": "3.3621",
+            "rank": 2,
+            "value": "18983281.04"
+          },
+          {
+            "amount": "9653808.64161",
+            "label": null,
+            "percentage": "1.7041",
+            "rank": 3,
+            "value": "9622004.94"
+          },
+          {
+            "amount": "7755277.230284",
+            "label": "LP",
+            "percentage": "1.369",
+            "rank": 4,
+            "value": "7729728.09"
+          },
+          {
+            "amount": "6647037.892155",
+            "label": null,
+            "percentage": "1.1734",
+            "rank": 5,
+            "value": "6625139.76"
+          },
+          {
+            "amount": "4239347.834705",
+            "label": null,
+            "percentage": "0.7483",
+            "rank": 6,
+            "value": "4225381.64"
+          },
+          {
+            "amount": "3570697.450831",
+            "label": null,
+            "percentage": "0.6303",
+            "rank": 7,
+            "value": "3558934.07"
+          },
+          {
+            "amount": "2626826.99767",
+            "label": null,
+            "percentage": "0.4637",
+            "rank": 8,
+            "value": "2618173.13"
+          },
+          {
+            "amount": "1378621.0022",
+            "label": null,
+            "percentage": "0.2434",
+            "rank": 9,
+            "value": "1374079.25"
+          },
+          {
+            "amount": "1162218.939734",
+            "label": null,
+            "percentage": "0.2052",
+            "rank": 10,
+            "value": "1158390.1"
+          }
+        ],
+        "last_updated_at": "2026-12-07T15:56:46.142Z"
+      },
+      "id": "solana_USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "type": "top_holder"
+    }
+  },
+  "symbol": "USD1"
+}

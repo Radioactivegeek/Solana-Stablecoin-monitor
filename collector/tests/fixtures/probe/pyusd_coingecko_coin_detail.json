@@ -1,0 +1,143 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:59.733809+00:00",
+  "endpoint": "coingecko_coin_detail",
+  "http_status": 200,
+  "payload": {
+    "additional_notices": [],
+    "asset_platform_id": "ethereum",
+    "block_time_in_minutes": 0,
+    "categories": [
+      "Stablecoins",
+      "USD Stablecoin",
+      "Solana Ecosystem",
+      "Polygon Ecosystem",
+      "Arbitrum Ecosystem",
+      "Ethereum Ecosystem",
+      "Starknet Ecosystem",
+      "Stellar Ecosystem",
+      "X Layer Ecosystem",
+      "Fiat-backed Stablecoin",
+      "Ink Ecosystem",
+      "Made in USA",
+      "Stable Ecosystem",
+      "Paxos Ecosystem",
+      "GENIUS Act Compliant Stablecoin"
+    ],
+    "contract_address": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+    "country_origin": "",
+    "description": {
+      "en": "PayPal USD is designed to contribute to the opportunity stablecoins offer for payments and is 100% backed by U.S. dollar deposits, short-term U.S Treasuries and similar cash equivalents. PayPal USD is redeemable 1:1 for U.S. dollars and is issued by Paxos Trust Company."
+    },
+    "detail_platforms": {
+      "arbitrum-one": {
+        "contract_address": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/arbitrum/tokens/0x46850ad61c2b7d64d08c9c754f45254596696984"
+      },
+      "ethereum": {
+        "contract_address": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/eth/tokens/0x6c3ea9036406852006290770bedfcaba0e23a0e8"
+      },
+      "ink": {
+        "contract_address": "0x142cdc44890978b506e745bb3bd11607b7f7faef",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/ink/tokens/0x142cdc44890978b506e745bb3bd11607b7f7faef"
+      },
+      "polygon-pos": {
+        "contract_address": "0x99af3eea856556646c98c8b9b2548fe815240750",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/polygon_pos/tokens/0x99af3eea856556646c98c8b9b2548fe815240750"
+      },
+      "solana": {
+        "contract_address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/solana/tokens/2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"
+      },
+      "stable": {
+        "contract_address": "0x28f1f38a9f7db1f769a71af0a13e8bace2ab0e9f",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/stable/tokens/0x28f1f38a9f7db1f769a71af0a13e8bace2ab0e9f"
+      },
+      "stellar": {
+        "contract_address": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+        "decimal_place": 7,
+        "geckoterminal_url": "https://www.geckoterminal.com/stellar/tokens/CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2"
+      },
+      "x-layer": {
+        "contract_address": "0x87b4a8176b3df6b71e26cc095edcaf4db07506b4",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/x-layer/tokens/0x87b4a8176b3df6b71e26cc095edcaf4db07506b4"
+      }
+    },
+    "genesis_date": null,
+    "has_supply_breakdown": false,
+    "hashing_algorithm": null,
+    "id": "paypal-usd",
+    "image": {
+      "large": "https://coin-images.coingecko.com/coins/images/31212/large/PYUSD_Token_Logo_2x.png?1765987788",
+      "small": "https://coin-images.coingecko.com/coins/images/31212/small/PYUSD_Token_Logo_2x.png?1765987788",
+      "thumb": "https://coin-images.coingecko.com/coins/images/31212/thumb/PYUSD_Token_Logo_2x.png?1765987788"
+    },
+    "last_updated": "2026-12-07T15:55:56.000Z",
+    "links": {
+      "announcement_url": [],
+      "bitcointalk_thread_identifier": null,
+      "blockchain_site": [
+        "https://etherscan.io/token/0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+        "https://intel.arkm.com/explorer/token/paypal-usd",
+        "https://ethplorer.io/address/0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+        "https://stablecoin.tokenview.io/en/pyusd",
+        "https://solscan.io/token/2b1kv6dkpanxd5ixfnxcpjxmkwqjjaymczfhsfu24gxo",
+        "https://arbiscan.io/token/0x46850ad61c2b7d64d08c9c754f45254596696984",
+        "https://stellar.expert/explorer/public/asset/PYUSD-GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5",
+        "https://stellar.expert/explorer/public/contract/PYUSD-GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5",
+        "https://stellar.expert/explorer/public/asset/CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+        "https://polygonscan.com/token/0x99af3eea856556646c98c8b9b2548fe815240750"
+      ],
+      "chat_url": [],
+      "facebook_username": "",
+      "homepage": [
+        "https://www.paypal.com/us/digital-wallet/manage-money/crypto/pyusd"
+      ],
+      "official_forum_url": [],
+      "repos_url": {
+        "bitbucket": [],
+        "github": []
+      },
+      "snapshot_url": null,
+      "subreddit_url": null,
+      "telegram_channel_identifier": "",
+      "twitter_screen_name": "PayPal",
+      "whitepaper": "https://developer.paypal.com/dev-center/pyusd/"
+    },
+    "listing_currency": "",
+    "listing_price": null,
+    "listing_source": "",
+    "listing_source_url": "",
+    "listing_timestamp": null,
+    "market_cap_rank": 33,
+    "market_cap_rank_with_rehypothecated": 45,
+    "name": "PayPal USD",
+    "platforms": {
+      "arbitrum-one": "0x46850ad61c2b7d64d08c9c754f45254596696984",
+      "ethereum": "0x6c3ea9036406852006290770bedfcaba0e23a0e8",
+      "ink": "0x142cdc44890978b506e745bb3bd11607b7f7faef",
+      "polygon-pos": "0x99af3eea856556646c98c8b9b2548fe815240750",
+      "solana": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "stable": "0x28f1f38a9f7db1f769a71af0a13e8bace2ab0e9f",
+      "stellar": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+      "x-layer": "0x87b4a8176b3df6b71e26cc095edcaf4db07506b4"
+    },
+    "preview_listing": false,
+    "public_notice": null,
+    "sentiment_votes_down_percentage": 100.0,
+    "sentiment_votes_up_percentage": 0.0,
+    "status_updates": [],
+    "symbol": "pyusd",
+    "watchlist_portfolio_users": 17243,
+    "web_slug": "paypal-usd"
+  },
+  "symbol": "PYUSD"
+}

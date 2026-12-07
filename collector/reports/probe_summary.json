@@ -1,0 +1,642 @@
+{
+  "assets": [
+    {
+      "coingecko_authority_flags_present": {
+        "freeze": true,
+        "mint": true
+      },
+      "coingecko_id": "usd-coin",
+      "decimals": 6,
+      "freeze_authority_active": true,
+      "holders_status": "OK",
+      "is_active": true,
+      "liquidity_assessment_threshold_usd": 10000.0,
+      "mint_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "mint_authority_active": true,
+      "mint_resolution": "verified_against_coingecko_coin_mapping_and_helius",
+      "mint_verified": true,
+      "name": "USD Coin",
+      "near_zero_verifiable_solana_liquidity": false,
+      "ohlcv": {
+        "day": {
+          "candles": 3,
+          "http_status": 200,
+          "observed_span_days": 2.0
+        },
+        "hour": {
+          "candles": 59,
+          "http_status": 200,
+          "observed_span_days": 2.417
+        }
+      },
+      "pool_reserves_returned_by_coingecko": false,
+      "pools": [
+        {
+          "base_symbol": "MONERO",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": true,
+          "liquidity_usd": 5880967638.1542,
+          "name": "MONERO / USDC",
+          "pool_address": "6nZfZE76wXYCSnRwmpQs1Dvz9QqyYNEzffDRUccHKvQy",
+          "price_usd": 1.002249381421967,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 811026.916150208
+        },
+        {
+          "base_symbol": "STELLAR",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": false,
+          "liquidity_usd": 1189012269.3232,
+          "name": "STELLAR / USDC",
+          "pool_address": "87nZScxSU4ZDrWBpztvv3UaUnJzNxigHzAmFgBUXm5qh",
+          "price_usd": 1.0016318041517203,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 2359917.46173054
+        },
+        {
+          "base_symbol": "MONERO",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": false,
+          "liquidity_usd": 799054382.1977,
+          "name": "MONERO / USDC",
+          "pool_address": "27d39pGpojuUEVaV25YNdr2uJQymWyBDy1JSy9gs6a2L",
+          "price_usd": 0.9970806446026151,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 2589627.44887179
+        }
+      ],
+      "pyth": {
+        "feed_found": true,
+        "feed_id": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
+        "http_status": 200,
+        "latest": null,
+        "latest_error": "PYTH_API_KEY_missing"
+      },
+      "pyth_feed_id": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
+      "symbol": "USDC",
+      "token_price_usd": 1.002249381421967,
+      "verification": {
+        "coin_detail_http_status": 200,
+        "coin_search_http_status": 200,
+        "helius_account_info_http_status": 200,
+        "helius_token_supply_http_status": 200,
+        "holders_http_status": 200,
+        "mint_identity_conflict": false,
+        "onchain_search_http_status": 200,
+        "token_info_http_status": 200,
+        "token_price_http_status": 200,
+        "top_pools_http_status": 200
+      }
+    },
+    {
+      "coingecko_authority_flags_present": {
+        "freeze": true,
+        "mint": true
+      },
+      "coingecko_id": "tether",
+      "decimals": 6,
+      "freeze_authority_active": true,
+      "holders_status": "OK",
+      "is_active": true,
+      "liquidity_assessment_threshold_usd": 10000.0,
+      "mint_address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "mint_authority_active": true,
+      "mint_resolution": "verified_against_coingecko_coin_mapping_and_helius",
+      "mint_verified": true,
+      "name": "Tether",
+      "near_zero_verifiable_solana_liquidity": false,
+      "ohlcv": {
+        "day": {
+          "candles": 183,
+          "http_status": 200,
+          "observed_span_days": 182.0
+        },
+        "hour": {
+          "candles": 1000,
+          "http_status": 200,
+          "observed_span_days": 41.792
+        }
+      },
+      "pool_reserves_returned_by_coingecko": false,
+      "pools": [
+        {
+          "base_symbol": "USDT",
+          "dex_name": "Byreal",
+          "is_canary_pool": true,
+          "liquidity_usd": 1088100.9735,
+          "name": "USDT / USDC",
+          "pool_address": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+          "price_usd": 0.9976497935,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 17557531.5535735
+        },
+        {
+          "base_symbol": "USDC",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": false,
+          "liquidity_usd": 1739551.2391,
+          "name": "USDC / USDT 0.01%",
+          "pool_address": "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU",
+          "price_usd": 0.9998358186397124,
+          "quote_symbol": "USDT",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 2780740.26144024
+        },
+        {
+          "base_symbol": "USDT",
+          "dex_name": "Jup Lend AMM",
+          "is_canary_pool": false,
+          "liquidity_usd": 3065055.1879,
+          "name": "USDT / USDC",
+          "pool_address": "FfEJYz4hLLFe4KyNyKYCjvfhMfbtpLH3CXpcPe8nhmfy",
+          "price_usd": 0.9995717786,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 872760.081110363
+        }
+      ],
+      "pyth": {
+        "feed_found": true,
+        "feed_id": "2b89b9dc8fdf9f34709a5b106b472f0f39bb6ca9ce04b0fd7f2e971688e2e53b",
+        "http_status": 200,
+        "latest": null,
+        "latest_error": "PYTH_API_KEY_missing"
+      },
+      "pyth_feed_id": "2b89b9dc8fdf9f34709a5b106b472f0f39bb6ca9ce04b0fd7f2e971688e2e53b",
+      "symbol": "USDT",
+      "token_price_usd": 0.9973609421593703,
+      "verification": {
+        "coin_detail_http_status": 200,
+        "coin_search_http_status": 200,
+        "helius_account_info_http_status": 200,
+        "helius_token_supply_http_status": 200,
+        "holders_http_status": 200,
+        "mint_identity_conflict": false,
+        "onchain_search_http_status": 200,
+        "token_info_http_status": 200,
+        "token_price_http_status": 200,
+        "top_pools_http_status": 200
+      }
+    },
+    {
+      "coingecko_authority_flags_present": {
+        "freeze": true,
+        "mint": true
+      },
+      "coingecko_id": "paypal-usd",
+      "decimals": 6,
+      "freeze_authority_active": true,
+      "holders_status": "OK",
+      "is_active": true,
+      "liquidity_assessment_threshold_usd": 10000.0,
+      "mint_address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "mint_authority_active": true,
+      "mint_resolution": "verified_against_coingecko_coin_mapping_and_helius",
+      "mint_verified": true,
+      "name": "PayPal USD",
+      "near_zero_verifiable_solana_liquidity": false,
+      "ohlcv": {
+        "day": {
+          "candles": 183,
+          "http_status": 200,
+          "observed_span_days": 182.0
+        },
+        "hour": {
+          "candles": 1000,
+          "http_status": 200,
+          "observed_span_days": 41.667
+        }
+      },
+      "pool_reserves_returned_by_coingecko": false,
+      "pools": [
+        {
+          "base_symbol": "PYUSD",
+          "dex_name": "Orca",
+          "is_canary_pool": true,
+          "liquidity_usd": 16845827.1467,
+          "name": "PYUSD / USDC",
+          "pool_address": "9tXiuRRw7kbejLhZXtxDxYs2REe43uH2e7k1kocgdM9B",
+          "price_usd": 0.9994133037,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 2401461.11549803
+        },
+        {
+          "base_symbol": "USDE",
+          "dex_name": "Orca",
+          "is_canary_pool": false,
+          "liquidity_usd": 2167665.2318,
+          "name": "USDe / PYUSD",
+          "pool_address": "FXPopoKVLHeXonysHMEonZZJ4nsUdFqr4RpFuAvLUvFB",
+          "price_usd": 0.98920477709255,
+          "quote_symbol": "PYUSD",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 524465.233094208
+        },
+        {
+          "base_symbol": "PYUSD",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": false,
+          "liquidity_usd": 28578.9311,
+          "name": "PYUSD / USDT",
+          "pool_address": "E1m2emUUjz3AQEVKfwzohFqyxyJeXDG2ybimsuhNQnmx",
+          "price_usd": 0.9950191832,
+          "quote_symbol": "USDT",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 26282.6519018835
+        }
+      ],
+      "pyth": {
+        "feed_found": true,
+        "feed_id": "c1da1b73d7f01e7ddd54b3766cf7fcd644395ad14f70aa706ec5384c59e76692",
+        "http_status": 200,
+        "latest": null,
+        "latest_error": "PYTH_API_KEY_missing"
+      },
+      "pyth_feed_id": "c1da1b73d7f01e7ddd54b3766cf7fcd644395ad14f70aa706ec5384c59e76692",
+      "symbol": "PYUSD",
+      "token_price_usd": 0.998592040586123,
+      "verification": {
+        "coin_detail_http_status": 200,
+        "coin_search_http_status": 200,
+        "helius_account_info_http_status": 200,
+        "helius_token_supply_http_status": 200,
+        "holders_http_status": 200,
+        "mint_identity_conflict": false,
+        "onchain_search_http_status": 200,
+        "token_info_http_status": 200,
+        "token_price_http_status": 200,
+        "top_pools_http_status": 200
+      }
+    },
+    {
+      "coingecko_authority_flags_present": {
+        "freeze": true,
+        "mint": true
+      },
+      "coingecko_id": "usds",
+      "decimals": 6,
+      "freeze_authority_active": true,
+      "holders_status": "OK",
+      "is_active": true,
+      "liquidity_assessment_threshold_usd": 10000.0,
+      "mint_address": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+      "mint_authority_active": true,
+      "mint_resolution": "verified_against_coingecko_coin_mapping_and_helius",
+      "mint_verified": true,
+      "name": "Sky Dollar",
+      "near_zero_verifiable_solana_liquidity": false,
+      "ohlcv": {
+        "day": {
+          "candles": 183,
+          "http_status": 200,
+          "observed_span_days": 182.0
+        },
+        "hour": {
+          "candles": 967,
+          "http_status": 200,
+          "observed_span_days": 56.667
+        }
+      },
+      "pool_reserves_returned_by_coingecko": false,
+      "pools": [
+        {
+          "base_symbol": "USDS",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": true,
+          "liquidity_usd": 680990.2037,
+          "name": "USDS / USDC",
+          "pool_address": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "price_usd": 1.0017037503,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 113769.550526683
+        },
+        {
+          "base_symbol": "USDS",
+          "dex_name": "Orca",
+          "is_canary_pool": false,
+          "liquidity_usd": 26834.4854,
+          "name": "USDS / USDC",
+          "pool_address": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+          "price_usd": 1.0042344396,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 28656.4258763432
+        },
+        {
+          "base_symbol": "USDS",
+          "dex_name": "Saros DLMM",
+          "is_canary_pool": false,
+          "liquidity_usd": 16895.9118,
+          "name": "USDS / USDC",
+          "pool_address": "DHXKB9fSff4LjubMFieKxaBrvNY6AzXVwaRLk5N2vs87",
+          "price_usd": 1.0017803613,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 1167.3009783631
+        }
+      ],
+      "pyth": {
+        "feed_found": true,
+        "feed_id": "77f0971af11cc8bac224917275c1bf55f2319ed5c654a1ca955c82fa2d297ea1",
+        "http_status": 200,
+        "latest": null,
+        "latest_error": "PYTH_API_KEY_missing"
+      },
+      "pyth_feed_id": "77f0971af11cc8bac224917275c1bf55f2319ed5c654a1ca955c82fa2d297ea1",
+      "symbol": "USDS",
+      "token_price_usd": 1.0017037502625743,
+      "verification": {
+        "coin_detail_http_status": 200,
+        "coin_search_http_status": 200,
+        "helius_account_info_http_status": 200,
+        "helius_token_supply_http_status": 200,
+        "holders_http_status": 200,
+        "mint_identity_conflict": false,
+        "onchain_search_http_status": 200,
+        "token_info_http_status": 200,
+        "token_price_http_status": 200,
+        "top_pools_http_status": 200
+      }
+    },
+    {
+      "coingecko_authority_flags_present": {
+        "freeze": true,
+        "mint": true
+      },
+      "coingecko_id": "global-dollar",
+      "decimals": 6,
+      "freeze_authority_active": true,
+      "holders_status": "OK",
+      "is_active": true,
+      "liquidity_assessment_threshold_usd": 10000.0,
+      "mint_address": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+      "mint_authority_active": true,
+      "mint_resolution": "verified_against_coingecko_coin_mapping_and_helius",
+      "mint_verified": true,
+      "name": "Global Dollar",
+      "near_zero_verifiable_solana_liquidity": false,
+      "ohlcv": {
+        "day": {
+          "candles": 183,
+          "http_status": 200,
+          "observed_span_days": 182.0
+        },
+        "hour": {
+          "candles": 1000,
+          "http_status": 200,
+          "observed_span_days": 41.833
+        }
+      },
+      "pool_reserves_returned_by_coingecko": false,
+      "pools": [
+        {
+          "base_symbol": "USDG",
+          "dex_name": "Orca",
+          "is_canary_pool": true,
+          "liquidity_usd": 18621012.4269,
+          "name": "USDG / USDC",
+          "pool_address": "9RqDTfwCx2SgxsvKpspQHc38HUo3B6hRd3oR9JR966Ps",
+          "price_usd": 0.999894441,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 1561253.55718142
+        },
+        {
+          "base_symbol": "USDG",
+          "dex_name": "Orca",
+          "is_canary_pool": false,
+          "liquidity_usd": 1363696.9857,
+          "name": "USDG / USDe",
+          "pool_address": "5p58XYzEUuvceAb4momaQ943rTPLgigdBXtJNdnZTDJ9",
+          "price_usd": 1.0024063243,
+          "quote_symbol": "USDE",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 246868.016579317
+        },
+        {
+          "base_symbol": "USDE",
+          "dex_name": "Meteora",
+          "is_canary_pool": false,
+          "liquidity_usd": 1531436.2027,
+          "name": "USDe / USDG",
+          "pool_address": "2QE3DepmF4kye9Y9Yh6AXEYUarRsoUFGzdoJhAa9BBQ6",
+          "price_usd": 1.0017743570747506,
+          "quote_symbol": "USDG",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 158701.029176461
+        }
+      ],
+      "pyth": {
+        "feed_found": true,
+        "feed_id": "daa58c6a3ce7d4b9c46c32a6e646012c17c4a2b24c08dd8c5e476118b855a7da",
+        "http_status": 200,
+        "latest": null,
+        "latest_error": "PYTH_API_KEY_missing"
+      },
+      "pyth_feed_id": "daa58c6a3ce7d4b9c46c32a6e646012c17c4a2b24c08dd8c5e476118b855a7da",
+      "symbol": "USDG",
+      "token_price_usd": 0.9998944409647007,
+      "verification": {
+        "coin_detail_http_status": 200,
+        "coin_search_http_status": 200,
+        "helius_account_info_http_status": 200,
+        "helius_token_supply_http_status": 200,
+        "holders_http_status": 200,
+        "mint_identity_conflict": false,
+        "onchain_search_http_status": 200,
+        "token_info_http_status": 200,
+        "token_price_http_status": 200,
+        "top_pools_http_status": 200
+      }
+    },
+    {
+      "coingecko_authority_flags_present": {
+        "freeze": true,
+        "mint": true
+      },
+      "coingecko_id": "ethena-usde",
+      "decimals": 9,
+      "freeze_authority_active": false,
+      "holders_status": "OK",
+      "is_active": true,
+      "liquidity_assessment_threshold_usd": 10000.0,
+      "mint_address": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+      "mint_authority_active": true,
+      "mint_resolution": "verified_against_coingecko_coin_mapping_and_helius",
+      "mint_verified": true,
+      "name": "Ethena USDe",
+      "near_zero_verifiable_solana_liquidity": false,
+      "ohlcv": {
+        "day": {
+          "candles": 183,
+          "http_status": 200,
+          "observed_span_days": 182.0
+        },
+        "hour": {
+          "candles": 1000,
+          "http_status": 200,
+          "observed_span_days": 48.375
+        }
+      },
+      "pool_reserves_returned_by_coingecko": false,
+      "pools": [
+        {
+          "base_symbol": "USDE",
+          "dex_name": "Orca",
+          "is_canary_pool": true,
+          "liquidity_usd": 2167665.2318,
+          "name": "USDe / PYUSD",
+          "pool_address": "FXPopoKVLHeXonysHMEonZZJ4nsUdFqr4RpFuAvLUvFB",
+          "price_usd": 0.9977225882,
+          "quote_symbol": "PYUSD",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 524465.233094208
+        },
+        {
+          "base_symbol": "USDG",
+          "dex_name": "Orca",
+          "is_canary_pool": false,
+          "liquidity_usd": 1368236.1617,
+          "name": "USDG / USDe",
+          "pool_address": "5p58XYzEUuvceAb4momaQ943rTPLgigdBXtJNdnZTDJ9",
+          "price_usd": 0.9981772631124042,
+          "quote_symbol": "USDE",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 246873.96947097
+        },
+        {
+          "base_symbol": "USDE",
+          "dex_name": "Meteora",
+          "is_canary_pool": false,
+          "liquidity_usd": 1531436.2027,
+          "name": "USDe / USDG",
+          "pool_address": "2QE3DepmF4kye9Y9Yh6AXEYUarRsoUFGzdoJhAa9BBQ6",
+          "price_usd": 1.0015216578,
+          "quote_symbol": "USDG",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 158701.029176461
+        }
+      ],
+      "pyth": {
+        "feed_found": false,
+        "feed_id": null,
+        "http_status": 200,
+        "latest": null
+      },
+      "pyth_feed_id": null,
+      "symbol": "USDe",
+      "token_price_usd": 0.997722588212989,
+      "verification": {
+        "coin_detail_http_status": 200,
+        "coin_search_http_status": 200,
+        "helius_account_info_http_status": 200,
+        "helius_token_supply_http_status": 200,
+        "holders_http_status": 200,
+        "mint_identity_conflict": false,
+        "onchain_search_http_status": 200,
+        "token_info_http_status": 200,
+        "token_price_http_status": 200,
+        "top_pools_http_status": 200
+      }
+    },
+    {
+      "coingecko_authority_flags_present": {
+        "freeze": true,
+        "mint": true
+      },
+      "coingecko_id": "usd1-wlfi",
+      "decimals": 6,
+      "freeze_authority_active": true,
+      "holders_status": "OK",
+      "is_active": true,
+      "liquidity_assessment_threshold_usd": 10000.0,
+      "mint_address": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+      "mint_authority_active": true,
+      "mint_resolution": "verified_against_coingecko_coin_mapping_and_helius",
+      "mint_verified": true,
+      "name": "World Liberty Financial USD",
+      "near_zero_verifiable_solana_liquidity": false,
+      "ohlcv": {
+        "day": {
+          "candles": 183,
+          "http_status": 200,
+          "observed_span_days": 182.0
+        },
+        "hour": {
+          "candles": 1000,
+          "http_status": 200,
+          "observed_span_days": 41.667
+        }
+      },
+      "pool_reserves_returned_by_coingecko": false,
+      "pools": [
+        {
+          "base_symbol": "USD1",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": true,
+          "liquidity_usd": 9919429.145,
+          "name": "USD1 / USDC",
+          "pool_address": "BCDdHonby65iduz3Ev3c9v5XjNkzyu5e56KRFHpBM4T9",
+          "price_usd": 0.9967055802,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 2471148.75190064
+        },
+        {
+          "base_symbol": "USD1",
+          "dex_name": "Byreal",
+          "is_canary_pool": false,
+          "liquidity_usd": 203692.547,
+          "name": "USD1 / USDC",
+          "pool_address": "HrWp3QR3hNeVy6tEZtcpsjwEiGgKJuL1NDP84EaaU2Nh",
+          "price_usd": 0.9967055802,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 880184.544465735
+        },
+        {
+          "base_symbol": "USD1",
+          "dex_name": "Meteora",
+          "is_canary_pool": false,
+          "liquidity_usd": 2609.9568,
+          "name": "USD1 / USDT",
+          "pool_address": "HepjpdsDHzcKEKazUruDkMLmPYVsBhr1ZLTQCaa9EAH9",
+          "price_usd": 1.0006876289,
+          "quote_symbol": "USDT",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 4282.0101626098
+        }
+      ],
+      "pyth": {
+        "feed_found": true,
+        "feed_id": "0a2425d43486780990d8b63543029e20556be51fd756cca584212f4d539611d4",
+        "http_status": 200,
+        "latest": null,
+        "latest_error": "PYTH_API_KEY_missing"
+      },
+      "pyth_feed_id": "0a2425d43486780990d8b63543029e20556be51fd756cca584212f4d539611d4",
+      "symbol": "USD1",
+      "token_price_usd": 0.9967055802312936,
+      "verification": {
+        "coin_detail_http_status": 200,
+        "coin_search_http_status": 200,
+        "helius_account_info_http_status": 200,
+        "helius_token_supply_http_status": 200,
+        "holders_http_status": 200,
+        "mint_identity_conflict": false,
+        "onchain_search_http_status": 200,
+        "token_info_http_status": 200,
+        "token_price_http_status": 200,
+        "top_pools_http_status": 200
+      }
+    }
+  ],
+  "attribution": "Data by CoinGecko API",
+  "generated_at": "2026-12-07T15:57:22.406169+00:00"
+}

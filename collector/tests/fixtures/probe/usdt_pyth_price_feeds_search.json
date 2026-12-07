@@ -1,0 +1,127 @@
+{
+  "captured_at": "2026-12-07T15:56:59.098878+00:00",
+  "endpoint": "pyth_price_feeds_search",
+  "http_status": 200,
+  "payload": [
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "TETHER / US DOLLAR",
+        "display_symbol": "USDTUSD",
+        "min_channel": "real_time",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.USDT/USD"
+      },
+      "id": "2b89b9dc8fdf9f34709a5b106b472f0f39bb6ca9ce04b0fd7f2e971688e2e53b",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Funding Rate",
+        "description": "Binance BTC / USDT Funding Rate",
+        "display_symbol": "BTCUSDT",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDT",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "FundingRate.Binance.BTC/USDT"
+      },
+      "id": "d569cddfc798522f095c35f4c3b3a6f555230db086bfba54e49586c4d41e44a6",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Funding Rate",
+        "description": "Binance ETH / USDT Funding Rate",
+        "display_symbol": "ETHUSDT",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDT",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "FundingRate.Binance.ETH/USDT"
+      },
+      "id": "ae29c577d7c260a954dc6d82f5edeb3e8f514d123d969e01bae55e31e4d3685d",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Funding Rate",
+        "description": "Binance SOL / USDT Funding Rate",
+        "display_symbol": "SOLUSDT",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDT",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "FundingRate.Binance.SOL/USDT"
+      },
+      "id": "1c11fab7ad418386d2fb208354830db6811ab779e4307f9b152c0a56b54a30de",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "USDT0 / US DOLLAR",
+        "display_symbol": "USDT0USD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.USDT0/USD"
+      },
+      "id": "cfc1303ea9f083b1b4f99e1369fb9d2611f3230d5ea33a6abf2f86071c089fdc",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto",
+        "description": "ETHENA USDTB / US DOLLAR",
+        "display_symbol": "USDTBUSD",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USD",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.USDTB/USD"
+      },
+      "id": "e4731214382d8ed70a766930a7722c68064fc7ed4e6d70dbce3c84d4be81bc92",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    },
+    {
+      "attributes": {
+        "asset_type": "Crypto Redemption Rate",
+        "description": "SYRUP TETHER / TETHER REDEMPTION RATE",
+        "display_symbol": "SYRUPUSDTUSDT",
+        "min_channel": "fixed_rate@200ms",
+        "quote_currency": "USDT",
+        "schedule": "America/New_York;O,O,O,O,O,O,O;",
+        "symbol": "Crypto.SYRUPUSDT/USDT.RR"
+      },
+      "id": "7e10170c23d7df62d301b2ade26854200ee584f3f3b84cb2e5195adf35c5b97f",
+      "market_hours": {
+        "is_open": true,
+        "next_close": null,
+        "next_open": null
+      }
+    }
+  ],
+  "symbol": "USDT"
+}

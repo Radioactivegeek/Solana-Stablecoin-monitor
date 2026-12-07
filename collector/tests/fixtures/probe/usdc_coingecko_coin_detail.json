@@ -1,0 +1,340 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:56:49.380868+00:00",
+  "endpoint": "coingecko_coin_detail",
+  "http_status": 200,
+  "payload": {
+    "additional_notices": [],
+    "asset_platform_id": "ethereum",
+    "block_time_in_minutes": 0,
+    "categories": [
+      "Stablecoins",
+      "USD Stablecoin",
+      "Solana Ecosystem",
+      "Avalanche Ecosystem",
+      "Polygon Ecosystem",
+      "Near Protocol Ecosystem",
+      "Arbitrum Ecosystem",
+      "Celo Ecosystem",
+      "Ethereum Ecosystem",
+      "XDC Ecosystem",
+      "Cronos Ecosystem",
+      "Algorand Ecosystem",
+      "Optimism Ecosystem",
+      "Aptos Ecosystem",
+      "ZkSync Ecosystem",
+      "Sui Ecosystem",
+      "Base Ecosystem",
+      "Injective Ecosystem",
+      "Starknet Ecosystem",
+      "Hedera Ecosystem",
+      "Stellar Ecosystem",
+      "XRP Ledger Ecosystem",
+      "X Layer Ecosystem",
+      "Hyperliquid Ecosystem",
+      "Sonic Ecosystem",
+      "Fiat-backed Stablecoin",
+      "Sei Network Ecosystem",
+      "World Chain Ecosystem",
+      "Morph L2 Ecosystem",
+      "World Liberty Financial Portfolio",
+      "Ink Ecosystem",
+      "Made in USA",
+      "Unichain Ecosystem",
+      "HyperEVM Ecosystem",
+      "Plume Network Ecosystem",
+      "Plasma Ecosystem",
+      "Monad Ecosystem",
+      "Base Native",
+      "MiCA-Compliant Stablecoin",
+      "Arc Ecosystem",
+      "GENIUS Act Compliant Stablecoin",
+      "Pharos Ecosystem",
+      "Elysium (Kinetiq) Ecosystem"
+    ],
+    "contract_address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "country_origin": "US",
+    "description": {
+      "en": "USDC is a fully collateralized US dollar stablecoin. USDC is the bridge between dollars and trading on cryptocurrency exchanges. The technology behind CENTRE makes it possible to exchange value between people, businesses and financial institutions just like email between mail services and texts between SMS providers. We believe by removing artificial economic borders, we can create a more inclusive global economy."
+    },
+    "detail_platforms": {
+      "algorand": {
+        "contract_address": "31566704",
+        "decimal_place": 5
+      },
+      "aptos": {
+        "contract_address": "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/aptos/tokens/0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"
+      },
+      "arbitrum-one": {
+        "contract_address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/arbitrum/tokens/0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      },
+      "arc": {
+        "contract_address": "0x3600000000000000000000000000000000000000",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/arc/tokens/0x3600000000000000000000000000000000000000"
+      },
+      "avalanche": {
+        "contract_address": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/avax/tokens/0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e"
+      },
+      "base": {
+        "contract_address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/base/tokens/0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+      },
+      "celo": {
+        "contract_address": "0xceba9300f2b948710d2653dd7b07f33a8b32118c",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/celo/tokens/0xceba9300f2b948710d2653dd7b07f33a8b32118c"
+      },
+      "cronos": {
+        "contract_address": "0x3d7f2c478aafdb65542bcb44bceec05849999d2d",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/cro/tokens/0x3d7f2c478aafdb65542bcb44bceec05849999d2d"
+      },
+      "elysium-kinetiq": {
+        "contract_address": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/elysium/tokens/0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65"
+      },
+      "ethereum": {
+        "contract_address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/eth/tokens/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+      },
+      "hedera-hashgraph": {
+        "contract_address": "0.0.456858",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/hedera-hashgraph/tokens/0.0.456858"
+      },
+      "hyperevm": {
+        "contract_address": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/hyperevm/tokens/0xb88339cb7199b77e23db6e890353e22632ba630f"
+      },
+      "hyperliquid": {
+        "contract_address": "0x6d1e7cde53ba9467b783cb7c530ce054",
+        "decimal_place": 8
+      },
+      "injective": {
+        "contract_address": "0xa00c59ff5a080d2b954d0c75e46e22a0c371235a",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/injective/tokens/0xa00c59ff5a080d2b954d0c75e46e22a0c371235a"
+      },
+      "ink": {
+        "contract_address": "0x2d270e6886d130d724215a266106e6832161eaed",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/ink/tokens/0x2d270e6886d130d724215a266106e6832161eaed"
+      },
+      "monad": {
+        "contract_address": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/monad/tokens/0x754704bc059f8c67012fed69bc8a327a5aafb603"
+      },
+      "morph-l2": {
+        "contract_address": "0xcfb1186f4e93d60e60a8bdd997427d1f33bc372b",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/morph-l2/tokens/0xcfb1186f4e93d60e60a8bdd997427d1f33bc372b"
+      },
+      "near-protocol": {
+        "contract_address": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/near/tokens/17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1"
+      },
+      "optimistic-ethereum": {
+        "contract_address": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/optimism/tokens/0x0b2c639c533813f4aa9d7837caf62653d097ff85"
+      },
+      "pharos": {
+        "contract_address": "0xc879c018db60520f4355c26ed1a6d572cdac1815",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/pharos/tokens/0xc879c018db60520f4355c26ed1a6d572cdac1815"
+      },
+      "plasma": {
+        "contract_address": "0x2d661c89d812261039af9764eceaaee884f5f67f",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/plasma/tokens/0x2d661c89d812261039af9764eceaaee884f5f67f"
+      },
+      "plume-network": {
+        "contract_address": "0x222365ef19f7947e5484218551b56bb3965aa7af",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/plume-network/tokens/0x222365ef19f7947e5484218551b56bb3965aa7af"
+      },
+      "polkadot": {
+        "contract_address": "1337",
+        "decimal_place": 6
+      },
+      "polygon-pos": {
+        "contract_address": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/polygon_pos/tokens/0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"
+      },
+      "sei-v2": {
+        "contract_address": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/sei-evm/tokens/0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392"
+      },
+      "solana": {
+        "contract_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      },
+      "sonic": {
+        "contract_address": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/sonic/tokens/0x29219dd400f2bf60e5a23d13be72b486d4038894"
+      },
+      "starknet": {
+        "contract_address": "0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/starknet-alpha/tokens/0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb"
+      },
+      "stellar": {
+        "contract_address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+        "decimal_place": 7,
+        "geckoterminal_url": "https://www.geckoterminal.com/stellar/tokens/CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+      },
+      "sui": {
+        "contract_address": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/sui-network/tokens/0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC"
+      },
+      "unichain": {
+        "contract_address": "0x078d782b760474a361dda0af3839290b0ef57ad6",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/unichain/tokens/0x078d782b760474a361dda0af3839290b0ef57ad6"
+      },
+      "world-chain": {
+        "contract_address": "0x79a02482a880bce3f13e09da970dc34db4cd24d1",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/world-chain/tokens/0x79a02482a880bce3f13e09da970dc34db4cd24d1"
+      },
+      "x-layer": {
+        "contract_address": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/x-layer/tokens/0xb6ceceab302e2e4948951ee7843fc24e92933061"
+      },
+      "xdc-network": {
+        "contract_address": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/xdc/tokens/0xfa2958cb79b0491cc627c1557f441ef849ca8eb1"
+      },
+      "xrp": {
+        "contract_address": "5553444300000000000000000000000000000000.rGm7WCVp9gb4jZHWTEtGUr4dd74z2XuWhE",
+        "decimal_place": 0,
+        "geckoterminal_url": "https://www.geckoterminal.com/xrpl/tokens/5553444300000000000000000000000000000000.rGm7WCVp9gb4jZHWTEtGUr4dd74z2XuWhE"
+      },
+      "zksync": {
+        "contract_address": "0x1d17cbcf0d6d143135ae902365d2e5e2a16538d4",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/zksync/tokens/0x1d17cbcf0d6d143135ae902365d2e5e2a16538d4"
+      }
+    },
+    "genesis_date": null,
+    "has_supply_breakdown": false,
+    "hashing_algorithm": null,
+    "id": "usd-coin",
+    "image": {
+      "large": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+      "small": "https://coin-images.coingecko.com/coins/images/6319/small/USDC.png?1769615602",
+      "thumb": "https://coin-images.coingecko.com/coins/images/6319/thumb/USDC.png?1769615602"
+    },
+    "last_updated": "2026-12-07T15:55:56.000Z",
+    "links": {
+      "announcement_url": [],
+      "bitcointalk_thread_identifier": null,
+      "blockchain_site": [
+        "https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "https://bscscan.com/token/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+        "https://nearblocks.io/token/17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+        "https://ethplorer.io/address/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "https://basescan.org/token/0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "https://arbiscan.io/token/0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "https://binplorer.com/address/0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+        "https://explorer.kava.io/token/0xfa9343c3897324496a05fc75abed6bac29f8a40f",
+        "https://ftmscan.com/token/0x04068da6c83afcfa0e13ba15a6696662335d5b75",
+        "https://explorer.energi.network/token/0xffd7510ca0a3279c7a5f50018a26c21d5bc1dbcf"
+      ],
+      "chat_url": [
+        "https://discord.com/invite/buildoncircle"
+      ],
+      "facebook_username": "",
+      "homepage": [
+        "https://www.circle.com/en/usdc"
+      ],
+      "official_forum_url": [],
+      "repos_url": {
+        "bitbucket": [],
+        "github": [
+          "https://github.com/centrehq/centre-tokens"
+        ]
+      },
+      "snapshot_url": null,
+      "subreddit_url": null,
+      "telegram_channel_identifier": "",
+      "twitter_screen_name": "",
+      "whitepaper": "https://www.circle.com/legal/mica-usdc-whitepaper"
+    },
+    "listing_currency": "",
+    "listing_price": null,
+    "listing_source": "",
+    "listing_source_url": "",
+    "listing_timestamp": null,
+    "market_cap_rank": 4,
+    "market_cap_rank_with_rehypothecated": 4,
+    "name": "USDC",
+    "platforms": {
+      "algorand": "31566704",
+      "aptos": "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b",
+      "arbitrum-one": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+      "arc": "0x3600000000000000000000000000000000000000",
+      "avalanche": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+      "base": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "celo": "0xceba9300f2b948710d2653dd7b07f33a8b32118c",
+      "cronos": "0x3d7f2c478aafdb65542bcb44bceec05849999d2d",
+      "elysium-kinetiq": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+      "ethereum": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "hedera-hashgraph": "0.0.456858",
+      "hyperevm": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+      "hyperliquid": "0x6d1e7cde53ba9467b783cb7c530ce054",
+      "injective": "0xa00c59ff5a080d2b954d0c75e46e22a0c371235a",
+      "ink": "0x2d270e6886d130d724215a266106e6832161eaed",
+      "monad": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
+      "morph-l2": "0xcfb1186f4e93d60e60a8bdd997427d1f33bc372b",
+      "near-protocol": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+      "optimistic-ethereum": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+      "pharos": "0xc879c018db60520f4355c26ed1a6d572cdac1815",
+      "plasma": "0x2d661c89d812261039af9764eceaaee884f5f67f",
+      "plume-network": "0x222365ef19f7947e5484218551b56bb3965aa7af",
+      "polkadot": "1337",
+      "polygon-pos": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+      "sei-v2": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "solana": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "sonic": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
+      "starknet": "0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+      "stellar": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "sui": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+      "unichain": "0x078d782b760474a361dda0af3839290b0ef57ad6",
+      "world-chain": "0x79a02482a880bce3f13e09da970dc34db4cd24d1",
+      "x-layer": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+      "xdc-network": "0xfa2958cb79b0491cc627c1557f441ef849ca8eb1",
+      "xrp": "5553444300000000000000000000000000000000.rGm7WCVp9gb4jZHWTEtGUr4dd74z2XuWhE",
+      "zksync": "0x1d17cbcf0d6d143135ae902365d2e5e2a16538d4"
+    },
+    "preview_listing": false,
+    "public_notice": null,
+    "sentiment_votes_down_percentage": 66.67,
+    "sentiment_votes_up_percentage": 33.33,
+    "status_updates": [],
+    "symbol": "usdc",
+    "watchlist_portfolio_users": 263298,
+    "web_slug": "usdc"
+  },
+  "symbol": "USDC"
+}

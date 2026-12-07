@@ -1,0 +1,295 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:14.254678+00:00",
+  "endpoint": "coingecko_coin_detail",
+  "http_status": 200,
+  "payload": {
+    "additional_notices": [],
+    "asset_platform_id": "ethereum",
+    "block_time_in_minutes": 0,
+    "categories": [
+      "Stablecoins",
+      "USD Stablecoin",
+      "BNB Chain Ecosystem",
+      "Solana Ecosystem",
+      "Avalanche Ecosystem",
+      "Arbitrum Ecosystem",
+      "Ethereum Ecosystem",
+      "Metis Ecosystem",
+      "Optimism Ecosystem",
+      "Aptos Ecosystem",
+      "ZkSync Ecosystem",
+      "Mantle Ecosystem",
+      "Linea Ecosystem",
+      "Base Ecosystem",
+      "TON Ecosystem",
+      "Manta Network Ecosystem",
+      "Scroll Ecosystem",
+      "Berachain Ecosystem",
+      "Kava Ecosystem",
+      "Blast Ecosystem",
+      "Mode Ecosystem",
+      "Fraxtal Ecosystem",
+      "X Layer Ecosystem",
+      "Hyperliquid Ecosystem",
+      "Fiat-backed Stablecoin",
+      "Zircuit Ecosystem",
+      "Morph L2 Ecosystem",
+      "Swellchain Ecosystem",
+      "HyperEVM Ecosystem",
+      "Synthetic Dollar",
+      "Plasma Ecosystem",
+      "MegaETH Ecosystem",
+      "Monad Ecosystem",
+      "Base Native",
+      "Robinhood Ecosystem"
+    ],
+    "contract_address": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+    "country_origin": "",
+    "description": {
+      "en": "Ethena is a delta-hedged synthetic dollar with native crypto yield derived from staking and perpetual funding rate"
+    },
+    "detail_platforms": {
+      "aptos": {
+        "contract_address": "0xf37a8864fe737eb8ec2c2931047047cbaed1beed3fb0e5b7c5526dafd3b9c2e9",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/aptos/tokens/0xf37a8864fe737eb8ec2c2931047047cbaed1beed3fb0e5b7c5526dafd3b9c2e9"
+      },
+      "arbitrum-one": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/arbitrum/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "avalanche": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/avax/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "base": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/base/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "berachain": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/berachain/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "binance-smart-chain": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/bsc/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "blast": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/blast/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "ethereum": {
+        "contract_address": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/eth/tokens/0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+      },
+      "fraxtal": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/fraxtal/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "hyperevm": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/hyperevm/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "hyperliquid": {
+        "contract_address": "0x2e6d84f2d7ca82e6581e03523e4389f7",
+        "decimal_place": 8
+      },
+      "kava": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/kava/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "linea": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/linea/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "manta-pacific": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/manta-pacific/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "mantle": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/mantle/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "megaeth": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/megaeth/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "metis-andromeda": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/metis/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "mode": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/mode/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "monad": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/monad/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "morph-l2": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/morph-l2/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "optimistic-ethereum": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/optimism/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "plasma": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/plasma/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "robinhood": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/robinhood/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "scroll": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/scroll/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "solana": {
+        "contract_address": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+        "decimal_place": 9,
+        "geckoterminal_url": "https://www.geckoterminal.com/solana/tokens/DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT"
+      },
+      "swellchain": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/swellchain/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "the-open-network": {
+        "contract_address": "EQAIb6KmdfdDR7CN1GBqVJuP25iCnLKCvBlJ07Evuu2dzP5f",
+        "decimal_place": 6,
+        "geckoterminal_url": "https://www.geckoterminal.com/ton/tokens/EQAIb6KmdfdDR7CN1GBqVJuP25iCnLKCvBlJ07Evuu2dzP5f"
+      },
+      "x-layer": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/x-layer/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "zircuit": {
+        "contract_address": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/zircuit/tokens/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      },
+      "zksync": {
+        "contract_address": "0x39fe7a0dacce31bd90418e3e659fb0b5f0b3db0d",
+        "decimal_place": 18,
+        "geckoterminal_url": "https://www.geckoterminal.com/zksync/tokens/0x39fe7a0dacce31bd90418e3e659fb0b5f0b3db0d"
+      }
+    },
+    "genesis_date": null,
+    "has_supply_breakdown": true,
+    "hashing_algorithm": null,
+    "id": "ethena-usde",
+    "image": {
+      "large": "https://coin-images.coingecko.com/coins/images/33613/large/usde.png?1733810059",
+      "small": "https://coin-images.coingecko.com/coins/images/33613/small/usde.png?1733810059",
+      "thumb": "https://coin-images.coingecko.com/coins/images/33613/thumb/usde.png?1733810059"
+    },
+    "last_updated": "2026-12-07T15:56:58.000Z",
+    "links": {
+      "announcement_url": [],
+      "bitcointalk_thread_identifier": null,
+      "blockchain_site": [
+        "https://etherscan.io/token/0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+        "https://ethplorer.io/address/0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+        "https://solscan.io/token/dekqhypn7gmrj5cartqfawefqbzb33hyf6s5icwjeont",
+        "https://tonscan.org/address/EQAIb6KmdfdDR7CN1GBqVJuP25iCnLKCvBlJ07Evuu2dzP5f",
+        "https://tonviewer.com/EQAIb6KmdfdDR7CN1GBqVJuP25iCnLKCvBlJ07Evuu2dzP5f",
+        "https://explorer.zircuit.com/tokens/0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34",
+        "https://app.hyperliquid.xyz/explorer/token/0x2e6d84f2d7ca82e6581e03523e4389f7",
+        "https://hypurrscan.io/token/0x2e6d84f2d7ca82e6581e03523e4389f7",
+        "https://bscscan.com/token/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+        "https://binplorer.com/address/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+      ],
+      "chat_url": [],
+      "facebook_username": "",
+      "homepage": [
+        "https://app.ethena.fi/",
+        "https://ethena-labs.gitbook.io/"
+      ],
+      "official_forum_url": [],
+      "repos_url": {
+        "bitbucket": [],
+        "github": []
+      },
+      "snapshot_url": null,
+      "subreddit_url": null,
+      "telegram_channel_identifier": "",
+      "twitter_screen_name": "ethena_labs",
+      "whitepaper": "https://ethena-labs.gitbook.io/"
+    },
+    "listing_currency": "",
+    "listing_price": null,
+    "listing_source": "",
+    "listing_source_url": "",
+    "listing_timestamp": null,
+    "market_cap_rank": 19,
+    "market_cap_rank_with_rehypothecated": 25,
+    "name": "Ethena USDe",
+    "platforms": {
+      "aptos": "0xf37a8864fe737eb8ec2c2931047047cbaed1beed3fb0e5b7c5526dafd3b9c2e9",
+      "arbitrum-one": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "avalanche": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "base": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "berachain": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "binance-smart-chain": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "blast": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "ethereum": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+      "fraxtal": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "hyperevm": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "hyperliquid": "0x2e6d84f2d7ca82e6581e03523e4389f7",
+      "kava": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "linea": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "manta-pacific": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "mantle": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "megaeth": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "metis-andromeda": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "mode": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "monad": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "morph-l2": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "optimistic-ethereum": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "plasma": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "robinhood": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "scroll": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "solana": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+      "swellchain": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "the-open-network": "EQAIb6KmdfdDR7CN1GBqVJuP25iCnLKCvBlJ07Evuu2dzP5f",
+      "x-layer": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "zircuit": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+      "zksync": "0x39fe7a0dacce31bd90418e3e659fb0b5f0b3db0d"
+    },
+    "preview_listing": false,
+    "public_notice": null,
+    "sentiment_votes_down_percentage": 80.0,
+    "sentiment_votes_up_percentage": 20.0,
+    "status_updates": [],
+    "symbol": "usde",
+    "watchlist_portfolio_users": 27784,
+    "web_slug": "ethena-usde"
+  },
+  "symbol": "USDe"
+}

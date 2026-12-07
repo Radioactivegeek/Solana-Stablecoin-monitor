@@ -1,0 +1,18 @@
+{
+  "attribution": "Data by CoinGecko API",
+  "captured_at": "2026-12-07T15:57:15.507374+00:00",
+  "endpoint": "coingecko_token_price",
+  "http_status": 200,
+  "payload": {
+    "data": {
+      "attributes": {
+        "token_prices": {
+          "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT": "0.99772258821298894243644"
+        }
+      },
+      "id": "78ee9e32-b0be-4692-9f3d-e69de84857c7",
+      "type": "simple_token_price"
+    }
+  },
+  "symbol": "USDe"
+}
