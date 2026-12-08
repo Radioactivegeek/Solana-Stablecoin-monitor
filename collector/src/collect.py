@@ -17,21 +17,27 @@ from coingecko_client import CoinGeckoClient, price_for_asset_in_pool
 from db import (
     ROOT,
     complete_collector_run,
+    get_latest_asset_snapshot_state,
+    get_pool_dominance_history,
     get_previous_asset_snapshot,
+    get_previous_holder_snapshot,
     insert_asset_snapshot,
     insert_collector_run,
     insert_holder_snapshot,
     insert_pool_snapshot,
     insert_raw_api_logs,
     open_connection,
+    scrub_raw_api_log_endpoints,
 )
+from alerts import process_asset_alert
 from pyth_client import PythClient
 from solana_rpc import (
-    compute_dominance_pct,
+    compute_stable_pair_dominance_pct,
     discover_pool_vaults,
     fetch_vault_balances,
     save_pool_vaults,
 )
+from scoring import score_snapshot
 
 logger = logging.getLogger("collector")
 REGISTRY_PATH = ROOT / "collector" / "config" / "registry.json"
@@ -119,6 +125,7 @@ def _compute_metrics(
     provider_pool_data: dict[str, dict[str, Any] | None],
     vault_map: dict[str, dict[str, Any]],
     balances: dict[str, dict[str, Any] | None],
+    verified_stable_mints: set[str],
     oracle: dict[str, Any],
     holder: dict[str, Any],
     previous_24h: dict[str, Any] | None,
@@ -141,21 +148,39 @@ def _compute_metrics(
             mapping, balances, "vault_b", "mint_b", "decimals_b"
         )
         base_reserve = quote_reserve = dominance = None
+        stable_pair_eligible = False
         if pool and mapping:
-            if mapping.get("mint_a") == pool.get("base_mint_address"):
+            pair_mints = {
+                mapping.get("mint_a"),
+                mapping.get("mint_b"),
+            }
+            provider_mints = {
+                pool.get("base_mint_address"),
+                pool.get("quote_mint_address"),
+            }
+            if pair_mints == provider_mints and mapping.get("mint_a") == pool.get("base_mint_address"):
                 base_reserve, quote_reserve = reserve_a, reserve_b
-            elif mapping.get("mint_b") == pool.get("base_mint_address"):
+            elif pair_mints == provider_mints and mapping.get("mint_b") == pool.get("base_mint_address"):
                 base_reserve, quote_reserve = reserve_b, reserve_a
             if base_reserve is not None and quote_reserve is not None:
-                dominance = compute_dominance_pct(
+                stable_pair_eligible = (
+                    mapping.get("mint_a") in verified_stable_mints
+                    and mapping.get("mint_b") in verified_stable_mints
+                )
+                dominance = compute_stable_pair_dominance_pct(
+                    mapping.get("mint_a"),
+                    mapping.get("mint_b"),
                     base_reserve,
                     quote_reserve,
                     pool.get("base_price_usd"),
                     pool.get("quote_price_usd"),
+                    verified_stable_mints,
                 )
         pool_observation = {
             "price_usd": price,
             "liquidity_usd": liquidity,
+            "dominance_pct": dominance,
+            "stable_pair_eligible": stable_pair_eligible,
         }
         asset_pools.append(pool_observation)
         pool_records.append(
@@ -202,11 +227,29 @@ def _compute_metrics(
     if dex_price is not None and oracle_price is not None and oracle_price != 0:
         spread = abs(dex_price - oracle_price) / abs(oracle_price) * 100
 
-    dominance_values = [
-        data["dominance_pct"]
-        for _, data in pool_records
+    scoring_pools = [
+        (registry_pool, data)
+        for registry_pool, data in pool_records
         if data["dominance_pct"] is not None
+        and _decimal(data["liquidity_usd"]) is not None
+        and _decimal(data["liquidity_usd"]) >= Decimal("100000")
     ]
+    eligible_liquidity = sum(
+        (_decimal(data["liquidity_usd"]) or Decimal(0) for _, data in scoring_pools),
+        Decimal(0),
+    )
+    weighted_stable_pair_dominance = (
+        sum(
+            (
+                data["dominance_pct"] * _decimal(data["liquidity_usd"])
+                for _, data in scoring_pools
+            ),
+            Decimal(0),
+        )
+        / eligible_liquidity
+        if eligible_liquidity > 0
+        else None
+    )
     holder_share = _decimal(holder.get("top10_holder_share_pct"))
     prior_holder_share = (
         _decimal(previous_holder.get("top10_holder_share_pct"))
@@ -228,9 +271,7 @@ def _compute_metrics(
             "dex_oracle_spread_pct": spread,
             "total_liquidity_usd": total_liquidity,
             "liquidity_24h_change_pct": liquidity_change,
-            "worst_pool_dominance_pct": (
-                max(dominance_values) if dominance_values else None
-            ),
+            "worst_pool_dominance_pct": weighted_stable_pair_dominance,
             "worst_pool_zscore": None,
             "top10_holder_share_pct": holder_share,
             "top10_holder_delta_pts": holder_delta,
@@ -246,6 +287,12 @@ def run_collection() -> dict[str, Any]:
     load_dotenv(ROOT / ".env", override=False)
     registry = _load_registry()
     assets = [asset for asset in registry["assets"] if asset.get("is_active")]
+    verified_stable_mints = {
+        asset["mint_address"]
+        for asset in assets
+        if asset.get("mint_verified") is True
+        and isinstance(asset.get("mint_address"), str)
+    }
     pools = [
         pool
         for asset in assets
@@ -260,6 +307,13 @@ def run_collection() -> dict[str, Any]:
     connection = open_connection()
     run_id: int | None = None
     try:
+        scrubbed_endpoints = scrub_raw_api_log_endpoints(connection)
+        if scrubbed_endpoints:
+            logger.warning(
+                "Removed query strings or URL credentials from %s existing raw log endpoints.",
+                scrubbed_endpoints,
+            )
+        connection.commit()
         run_id = insert_collector_run(connection, started_at)
         asset_ids, pool_ids = _fetch_registry_ids(connection)
         connection.commit()
@@ -331,7 +385,7 @@ def run_collection() -> dict[str, Any]:
                 before=captured_at - timedelta(hours=23),
                 after=captured_at - timedelta(hours=25),
             )
-            previous_holder = get_previous_asset_snapshot(
+            previous_holder = get_previous_holder_snapshot(
                 connection,
                 asset_ids[symbol],
                 before=captured_at,
@@ -344,11 +398,56 @@ def run_collection() -> dict[str, Any]:
                 provider_pool_data,
                 vault_map,
                 balances,
+                verified_stable_mints,
                 oracle_data.get(symbol, {}),
                 holder,
                 previous_24h,
                 previous_holder,
                 captured_at,
+            )
+            previous_state = get_latest_asset_snapshot_state(
+                connection, asset_ids[symbol], before=captured_at
+            )
+            asset_pool_ids = [
+                pool_ids.get((symbol, pool["pool_address"]))
+                for pool in asset.get("pools", [])
+            ]
+            pool_history = get_pool_dominance_history(
+                connection,
+                [pool_id for pool_id in asset_pool_ids if pool_id is not None],
+                before=captured_at,
+            )
+            pool_observations = []
+            for registry_pool, pool_data in pool_records:
+                pool_observations.append(
+                    {
+                        "pool_id": pool_ids.get(
+                            (symbol, registry_pool["pool_address"])
+                        ),
+                        "dominance_pct": pool_data["dominance_pct"],
+                        "liquidity_usd": pool_data["liquidity_usd"],
+                        "stable_pair_eligible": (
+                            pool_data["dominance_pct"] is not None
+                        ),
+                    }
+                )
+            score = score_snapshot(
+                {
+                    **snapshot,
+                    "pool_observations": pool_observations,
+                    "pool_history": pool_history,
+                    "oracle_heartbeat_sec": asset.get("pyth_heartbeat_sec"),
+                },
+                now=captured_at,
+                previous=previous_state,
+            )
+            snapshot.update(
+                {
+                    "peg_health_score": score["peg_health_score"],
+                    "status": score["status"],
+                    "worst_pool_zscore": score["worst_pool_zscore"],
+                    "signal_scores_json": score["signal_scores_json"],
+                }
             )
             snapshots.append((asset, asset_ids[symbol], snapshot, pool_records))
 
@@ -417,6 +516,17 @@ def run_collection() -> dict[str, Any]:
                     snapshot=snapshot,
                 )
 
+        alerts_fired: dict[str, int] = {}
+        for asset, stablecoin_id, snapshot, _ in snapshots:
+            fired = process_asset_alert(
+                connection,
+                stablecoin_id=stablecoin_id,
+                symbol=asset["symbol"],
+                snapshot=snapshot,
+                now=captured_at,
+            )
+            alerts_fired[asset["symbol"]] = int(fired)
+
         status = "partial" if errors else "succeeded"
         completed_at = datetime.now(timezone.utc)
         complete_collector_run(
@@ -443,6 +553,7 @@ def run_collection() -> dict[str, Any]:
                 asset["symbol"]: snapshot
                 for asset, _, snapshot, _ in snapshots
             },
+            "alerts_fired": alerts_fired,
             "resolved_vault_pools": sum(
                 1
                 for mapping in vault_map.values()
@@ -481,11 +592,23 @@ def main() -> int:
         logger.exception("Collector execution failed.")
         return 1
     for symbol, snapshot in result["snapshots"].items():
+        signals = snapshot.get("signal_scores_json", {}).get("signals", {})
+        available_signals = sum(
+            signal.get("available") is True for signal in signals.values()
+        )
+        breached_signals = sum(
+            signal.get("available") is True and signal.get("tier") not in {None, "Normal"}
+            for signal in signals.values()
+        )
         logger.info(
-            "%s: dex_price_usd=%s total_liquidity_usd=%s",
+            "%s: dex_price_usd=%s total_liquidity_usd=%s; %s/5 signals available, %s breached; score=%s status=%s",
             symbol,
             snapshot["dex_price_usd"],
             snapshot["total_liquidity_usd"],
+            available_signals,
+            breached_signals,
+            snapshot["peg_health_score"],
+            snapshot["status"],
         )
     logger.info(
         "Resolved pool vaults: %s; final status: %s",

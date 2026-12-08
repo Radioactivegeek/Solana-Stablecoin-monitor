@@ -102,6 +102,147 @@ def open_connection() -> psycopg.Connection[Any]:
     )
 
 
+def sanitize_log_endpoint(endpoint: Any) -> str:
+    """Keep endpoint paths auditable without query, fragment, or URL credentials."""
+    value = str(endpoint or "").strip()
+    parsed = urlsplit(value)
+    if parsed.scheme and parsed.netloc:
+        host = parsed.hostname or ""
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
+        try:
+            port = parsed.port
+        except ValueError:
+            port = None
+        netloc = f"{host}:{port}" if port is not None else host
+        return urlunsplit((parsed.scheme, netloc, parsed.path or "/", "", ""))
+    return value.split("?", 1)[0].split("#", 1)[0]
+
+
+def scrub_raw_api_log_endpoints(
+    connection: psycopg.Connection[Any],
+) -> int:
+    """One-time-safe cleanup of stored endpoint query strings and URL credentials."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT id, endpoint
+            FROM raw_api_logs
+            WHERE endpoint LIKE '%?%'
+               OR endpoint LIKE '%#%'
+               OR endpoint LIKE '%://%@%'
+            """
+        )
+        dirty = cursor.fetchall()
+        if dirty:
+            cursor.executemany(
+                "UPDATE raw_api_logs SET endpoint = %s WHERE id = %s",
+                [
+                    (sanitize_log_endpoint(endpoint), row_id)
+                    for row_id, endpoint in dirty
+                ],
+            )
+    return len(dirty)
+
+
+def get_recent_asset_snapshots(
+    connection: psycopg.Connection[Any],
+    stablecoin_id: int,
+    *,
+    before: datetime,
+    limit: int = 48,
+) -> list[dict[str, Any]]:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT captured_at, status, peg_health_score, signal_scores_json,
+                   dex_price_usd, liquidity_24h_change_pct,
+                   top10_holder_share_pct, top10_holder_delta_pts
+            FROM asset_snapshots
+            WHERE stablecoin_id = %s AND captured_at < %s
+            ORDER BY captured_at DESC
+            LIMIT %s
+            """,
+            (stablecoin_id, before, limit),
+        )
+        rows = cursor.fetchall()
+    return [
+        {
+            "captured_at": row[0],
+            "status": row[1],
+            "peg_health_score": row[2],
+            "signal_scores_json": row[3],
+            "dex_price_usd": row[4],
+            "liquidity_24h_change_pct": row[5],
+            "top10_holder_share_pct": row[6],
+            "top10_holder_delta_pts": row[7],
+        }
+        for row in rows
+    ]
+
+
+def get_latest_asset_snapshot_state(
+    connection: psycopg.Connection[Any],
+    stablecoin_id: int,
+    *,
+    before: datetime,
+) -> dict[str, Any] | None:
+    snapshots = get_recent_asset_snapshots(
+        connection, stablecoin_id, before=before, limit=1
+    )
+    return snapshots[0] if snapshots else None
+
+
+def get_pool_dominance_history(
+    connection: psycopg.Connection[Any],
+    pool_ids: Iterable[int],
+    *,
+    before: datetime,
+    limit: int = 48,
+) -> dict[int, list[dict[str, Any]]]:
+    ids = list(set(pool_ids))
+    if not ids:
+        return {}
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            WITH hourly AS (
+                SELECT pool_id, captured_at, dominance_pct,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY pool_id, DATE_TRUNC('hour', captured_at)
+                           ORDER BY captured_at DESC
+                       ) AS hour_rank
+                FROM pool_snapshots
+                WHERE pool_id = ANY(%s)
+                  AND captured_at < %s
+                  AND dominance_pct IS NOT NULL
+            ),
+            ranked AS (
+                SELECT pool_id, captured_at, dominance_pct,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY pool_id ORDER BY captured_at DESC
+                       ) AS observation_rank
+                FROM hourly
+                WHERE hour_rank = 1
+            )
+            SELECT pool_id, captured_at, dominance_pct
+            FROM ranked
+            WHERE observation_rank <= %s
+            ORDER BY pool_id, captured_at
+            """,
+            (ids, before, limit),
+        )
+        rows = cursor.fetchall()
+    histories: dict[int, list[dict[str, Any]]] = {pool_id: [] for pool_id in ids}
+    for pool_id, captured_at, dominance_pct in rows:
+        history = histories[pool_id]
+        if len(history) < limit:
+            history.append(
+                {"captured_at": captured_at, "dominance_pct": dominance_pct}
+            )
+    return histories
+
+
 def insert_collector_run(
     connection: psycopg.Connection[Any], started_at: datetime
 ) -> int:
@@ -176,6 +317,33 @@ def get_previous_asset_snapshot(
         "total_liquidity_usd": row[1],
         "top10_holder_share_pct": row[2],
     }
+
+
+def get_previous_holder_snapshot(
+    connection: psycopg.Connection[Any],
+    stablecoin_id: int,
+    *,
+    before: datetime,
+    after: datetime,
+) -> dict[str, Any] | None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT captured_at, top10_share_pct
+            FROM holder_snapshots
+            WHERE stablecoin_id = %s
+              AND captured_at <= %s
+              AND captured_at >= %s
+              AND top10_share_pct IS NOT NULL
+            ORDER BY captured_at DESC
+            LIMIT 1
+            """,
+            (stablecoin_id, before, after),
+        )
+        row = cursor.fetchone()
+    if row is None:
+        return None
+    return {"captured_at": row[0], "top10_holder_share_pct": row[1]}
 
 
 def insert_asset_snapshot(
@@ -277,7 +445,7 @@ def insert_raw_api_logs(
             (
                 run_id,
                 record["source"],
-                record["endpoint"],
+                sanitize_log_endpoint(record["endpoint"]),
                 record.get("http_status"),
                 record["fetched_at"],
                 Jsonb(payload) if payload is not None else None,

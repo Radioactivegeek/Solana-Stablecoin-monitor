@@ -70,6 +70,7 @@ Before every push, inspect `git diff --check`, `git diff --cached`, and `git sta
 - Set security headers and avoid unsafe HTML rendering of provider-provided labels or metadata.
 - For GitHub Actions, grant minimal `permissions`, pin third-party actions to reviewed commit SHAs, set job timeouts, and avoid shell execution of untrusted data.
 - Keep raw API logs bounded and sanitized. Define retention before enabling raw payload storage; never log auth headers or wallet inputs.
+- Persist only endpoint paths or query-free `scheme://host/path` values in `raw_api_logs.endpoint`. Never store request query parameters; the collector scrubs existing legacy endpoints before the next collection run.
 
 ## 9. Release checklist
 

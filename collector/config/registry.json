@@ -35,6 +35,17 @@
           "volume_24h_usd": 2359917.46173054
         },
         {
+          "base_symbol": "USDT",
+          "dex_name": "Byreal",
+          "is_canary_pool": true,
+          "liquidity_usd": 1088100.9735,
+          "pool_address": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+          "price_usd": 0.9976497935,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "volume_24h_usd": 17557531.5535735
+        },
+        {
           "base_symbol": "MONERO",
           "dex_name": "Raydium (CLMM)",
           "is_canary_pool": false,

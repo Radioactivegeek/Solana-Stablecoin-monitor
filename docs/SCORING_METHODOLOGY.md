@@ -1,11 +1,11 @@
 # Peg-Health Scoring Methodology
 
-**Methodology version:** `1.0`
+**Methodology version:** `1.1`
 **Score meaning:** 100 = strongest observed health under available evidence; 0 = severe observed stress. It is an analytical indicator, not a probability of solvency, a safety guarantee, or financial advice.
 
 ## 1. Inputs, freshness, and null handling
 
-Compute one snapshot at the collector observation time. Inputs are never interpolated or backfilled. The core evidence is a fresh liquidity-weighted Solana DEX price and sufficient fresh pool observations. If either core price or pool signal is missing, invalid, or stale, the overall result is `Unknown` and score is `null`. Pyth and holder concentration are optional signals; their absence does not itself force Unknown but their weights are renormalized over available signals.
+Compute one snapshot at the collector observation time. Inputs are never interpolated or backfilled. The core evidence is a fresh liquidity-weighted Solana DEX price and at least one fresh, verified stable-to-stable pool observation with tracked liquidity of at least USD 100,000. Pool eligibility is established from the exact provider pool mints and Helius vault mints; both mints must belong to the verified stablecoin-mint registry. Ticker labels alone do not establish eligibility. If either core price or pool signal is missing, invalid, or stale, the overall result is `Unknown` and score is `null`. Pyth and holder concentration are optional signals; their absence does not itself force Unknown but their weights are renormalized over available signals.
 
 Initial freshness defaults (make configurable only through documented policy): DEX/pool observations are stale after 20 minutes; Pyth is stale when older than twice the feed heartbeat or 60 seconds, whichever is stricter for the configured feed; holder data is considered current only for its actual provider observation time and does not reuse an older value as current. Always expose timestamps and staleness.
 
@@ -61,13 +61,29 @@ The weighted price uses only fresh verified pool observations with usable liquid
 
 ### 3.2 Pool Skew (25%)
 
-For each eligible pool, compute its liquidity dominance as a share of eligible monitored liquidity. Let `D` be the maximum observed dominance in percent. For the selected worst pool, compute `z` from its historical dominance compared with the rolling baseline:
+Only verified stable-to-stable pairs can contribute to pool skew. For each pair, Helius SPL token-account amounts are converted to UI token amounts using each mint's verified decimals, then valued in USD using the corresponding CoinGecko token prices:
+
+```text
+side_a_usd = ui_reserve_a * token_price_a_usd
+side_b_usd = ui_reserve_b * token_price_b_usd
+pool_inventory_imbalance_pct = 100 * max(side_a_usd, side_b_usd) / (side_a_usd + side_b_usd)
+```
+
+The value above is a per-pool inventory imbalance, not the pool's share of all market liquidity. The asset-level value `D` is the liquidity-weighted mean of `pool_inventory_imbalance_pct` across eligible stable pools with at least USD 100,000 tracked liquidity:
+
+```text
+D = sum(pool_inventory_imbalance_pct * pool_liquidity_usd) / sum(pool_liquidity_usd)
+```
+
+Volatile pairs (for example SOL/USDC, MONERO/USDC, or STELLAR/USDC) retain their price and liquidity observations but always have `dominance_pct = null` and cannot provide a pool-skew signal or baseline. Stable-pair pools below USD 100,000 remain visible as canary metadata, but cannot influence the top-level score, status, or overrides. If all resolved stable-pair pool evidence is below that minimum (or vault reserves/prices are unavailable), Pool Skew is unavailable and the core evidence gate yields `Unknown`; do not infer a balance from CoinGecko liquidity alone.
+
+For each scoring-eligible pool, compute `z` from that pool's historical dominance compared with its own rolling baseline. Never mix pool identities into one baseline:
 
 ```text
 z = (current_dominance - rolling_mean_dominance) / rolling_sample_stddev
 ```
 
-Use at least **24 valid hourly observations spanning at least 24 hours** before activating z-score interpretation. Require nonzero finite standard deviation. Until then, use the absolute-dominance thresholds and record an explicit `zscore_bootstrap: true` note; null z-score is not z=0. When baseline is active, calculate z-score on a consistent cadence and pool identity; do not combine different pool identities into one baseline.
+Use at least **24 valid hourly observations spanning at least 24 hours** before activating z-score interpretation. Require nonzero finite standard deviation. Until then, use the liquidity-weighted absolute-dominance thresholds and record `bootstrap_mode: true`; null z-score is not z=0. When baseline is active, calculate z-score on a consistent cadence and pool identity; do not combine different pool identities into one baseline. The selected pool for the z-score is the eligible pool with the strongest valid positive z-score; if no baseline is active, select the pool with the greatest current imbalance.
 
 Two independent sub-scores are calculated; signal health is their minimum (the more adverse evidence):
 
@@ -91,7 +107,7 @@ PoolSkewHealth = min(ZHealth, DominanceHealth)  // if z baseline is active
 PoolSkewHealth = DominanceHealth               // during bootstrap
 ```
 
-Operational thresholds: **Watch z ≥ 2.0**; **Warning z ≥ 3.0 OR D ≥ 75%**; **Critical z ≥ 4.0 OR D ≥ 85%**. During bootstrap, z-based tiers are not asserted; dominance tiers still apply and the score is accompanied by a bootstrap note.
+Raw operational thresholds: **Watch z ≥ 2.0**; **Warning z ≥ 3.0 OR D ≥ 75%**; **Critical z ≥ 4.0 OR D ≥ 85%**. Pool-skew severity is capped before it can affect asset status: during bootstrap the pool-only tier cannot exceed **Watch**; with an active baseline, the pool-only tier cannot exceed **Warning**, and an absolute imbalance without `z ≥ 3` cannot elevate beyond **Watch**. A z-score of 4 or an absolute imbalance of 85% remains visible in raw threshold flags and signal health, but is not a unilateral Critical status. Sub-$100,000 pools are reported as canaries only.
 
 ### 3.3 Liquidity Drop (15%)
 
@@ -162,11 +178,13 @@ Base score tier:
 
 Signal tier and overrides are applied after the base score, before alert persistence:
 
-1. If any available signal is Critical, overall status is at least Critical.
-2. Else if any available signal is Warning, overall status is at least Warning.
-3. Else if any available signal is Watch, overall status is at least Watch.
-4. Else use the base score tier.
-5. Required core data missing/stale always yields Unknown and null aggregate score, even if a remaining signal appears calm. Unknown is not Normal and is not assigned a numeric score.
+1. Price Deviation at or above 1.50%, or a confirmed fresh DEX/Pyth spread at or above 1.00%, forces Critical. These are the only unilateral Critical overrides.
+2. A Critical threshold on Pool Skew, Liquidity Drop, or Holder Concentration is retained in that signal's raw flags and health score but contributes at most Warning as an individual status override. A combined aggregate score can still reach Critical if multiple adverse signals jointly lower it below 50.
+3. Else if any effective available signal is Warning, overall status is at least Warning.
+4. Else if any effective available signal is Watch, overall status is at least Watch.
+5. Else use the base score tier.
+6. If price deviation is below 0.25% and Pool Skew is the only elevated signal, cap the overall result at Watch during bootstrap. With an active pool baseline, cap the pool-only result at Warning only when the selected pool has `z ≥ 3`; otherwise cap it at Watch. This prevents a CLMM's naturally changing inventory composition from creating asset-wide Critical on its own.
+7. Required core data missing/stale always yields Unknown and null aggregate score, even if a remaining signal appears calm. Unknown is not Normal and is not assigned a numeric score.
 
 The phrase “at least” means choose the more severe tier in ordering `Normal < Watch < Warning < Critical`. A critical price deviation can therefore never average down to Normal.
 

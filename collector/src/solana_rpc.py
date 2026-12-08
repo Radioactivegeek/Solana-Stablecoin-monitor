@@ -366,3 +366,27 @@ def compute_dominance_pct(
     if total <= 0:
         return None
     return max(side_a, side_b) / total * Decimal(100)
+
+
+def compute_stable_pair_dominance_pct(
+    mint_a: Any,
+    mint_b: Any,
+    reserve_a: Any,
+    reserve_b: Any,
+    price_a_usd: Any,
+    price_b_usd: Any,
+    verified_stable_mints: set[str],
+) -> Decimal | None:
+    if (
+        not isinstance(mint_a, str)
+        or not isinstance(mint_b, str)
+        or mint_a not in verified_stable_mints
+        or mint_b not in verified_stable_mints
+    ):
+        return None
+    return compute_dominance_pct(
+        reserve_a,
+        reserve_b,
+        price_a_usd,
+        price_b_usd,
+    )
