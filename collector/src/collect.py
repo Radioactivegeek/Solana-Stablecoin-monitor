@@ -141,6 +141,17 @@ def _compute_metrics(
         liquidity = _decimal(pool.get("liquidity_usd")) if pool else None
         volume = _decimal(pool.get("volume_24h_usd")) if pool else None
         mapping = vault_map.get(address)
+        provider_pair_mints = {
+            pool.get("base_mint_address"),
+            pool.get("quote_mint_address"),
+        } if pool else set()
+        verified_stable_pair = (
+            pool is not None
+            and None not in provider_pair_mints
+            and len(provider_pair_mints) == 2
+            and provider_pair_mints.issubset(verified_stable_mints)
+            and asset.get("mint_address") in provider_pair_mints
+        )
         reserve_a = _reserve_for(
             mapping, balances, "vault_a", "mint_a", "decimals_a"
         )
@@ -148,7 +159,6 @@ def _compute_metrics(
             mapping, balances, "vault_b", "mint_b", "decimals_b"
         )
         base_reserve = quote_reserve = dominance = None
-        stable_pair_eligible = False
         if pool and mapping:
             pair_mints = {
                 mapping.get("mint_a"),
@@ -163,10 +173,6 @@ def _compute_metrics(
             elif pair_mints == provider_mints and mapping.get("mint_b") == pool.get("base_mint_address"):
                 base_reserve, quote_reserve = reserve_b, reserve_a
             if base_reserve is not None and quote_reserve is not None:
-                stable_pair_eligible = (
-                    mapping.get("mint_a") in verified_stable_mints
-                    and mapping.get("mint_b") in verified_stable_mints
-                )
                 dominance = compute_stable_pair_dominance_pct(
                     mapping.get("mint_a"),
                     mapping.get("mint_b"),
@@ -180,7 +186,8 @@ def _compute_metrics(
             "price_usd": price,
             "liquidity_usd": liquidity,
             "dominance_pct": dominance,
-            "stable_pair_eligible": stable_pair_eligible,
+            "stable_pair_eligible": verified_stable_pair,
+            "verified_stable_pair": verified_stable_pair,
         }
         asset_pools.append(pool_observation)
         pool_records.append(
@@ -193,6 +200,8 @@ def _compute_metrics(
                     "liquidity_usd": liquidity,
                     "volume_24h_usd": volume,
                     "price_usd": price,
+                    "verified_stable_pair": verified_stable_pair,
+                    "is_canary_pool": registry_pool.get("is_canary_pool") is True,
                     "source": (
                         "coingecko_onchain+helius_rpc"
                         if base_reserve is not None and quote_reserve is not None
@@ -202,10 +211,13 @@ def _compute_metrics(
             )
         )
 
-    dex_price = liquidity_weighted_dex_price(asset_pools)
+    verified_stable_pools = [
+        pool for pool in asset_pools if pool["verified_stable_pair"]
+    ]
+    dex_price = liquidity_weighted_dex_price(verified_stable_pools)
     known_liquidities = [
         _decimal(pool.get("liquidity_usd"))
-        for pool in asset_pools
+        for pool in verified_stable_pools
         if _decimal(pool.get("liquidity_usd")) is not None
     ]
     total_liquidity = sum(known_liquidities, Decimal(0)) if known_liquidities else None
@@ -426,9 +438,8 @@ def run_collection() -> dict[str, Any]:
                         ),
                         "dominance_pct": pool_data["dominance_pct"],
                         "liquidity_usd": pool_data["liquidity_usd"],
-                        "stable_pair_eligible": (
-                            pool_data["dominance_pct"] is not None
-                        ),
+                        "is_canary_pool": pool_data["is_canary_pool"],
+                        "stable_pair_eligible": pool_data["verified_stable_pair"],
                     }
                 )
             score = score_snapshot(
@@ -440,6 +451,12 @@ def run_collection() -> dict[str, Any]:
                 },
                 now=captured_at,
                 previous=previous_state,
+                asset_meta={
+                    "symbol": symbol,
+                    "mint_authority_active": asset.get("mint_authority_active"),
+                    "freeze_authority_active": asset.get("freeze_authority_active"),
+                    "authority_metadata_source": "verified registry configuration",
+                },
             )
             snapshot.update(
                 {

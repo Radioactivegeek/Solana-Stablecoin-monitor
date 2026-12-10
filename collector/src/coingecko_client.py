@@ -385,6 +385,28 @@ class CoinGeckoClient:
 
         return {"assets": asset_data, "pools": pool_data}, raw_logs
 
+    def fetch_pool_ohlcv(
+        self,
+        pool_address: str,
+        *,
+        token_side: str,
+        limit: int = 1000,
+    ) -> tuple[Any, list[dict[str, Any]]]:
+        if token_side not in {"base", "quote"}:
+            raise ValueError("token_side must be 'base' or 'quote'.")
+        if not 1 <= limit <= 1000:
+            raise ValueError("OHLCV limit must be between 1 and 1000.")
+        pool_path = quote(pool_address, safe="")
+        return self._request(
+            f"/onchain/networks/solana/pools/{pool_path}/ohlcv/hour",
+            params={
+                "aggregate": 1,
+                "limit": limit,
+                "currency": "usd",
+                "token": token_side,
+            },
+        )
+
 
 def price_for_asset_in_pool(
     asset: dict[str, Any],

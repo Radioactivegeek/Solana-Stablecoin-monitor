@@ -4,7 +4,7 @@
 
 The Solana Stablecoin Peg-Health Monitor collects timestamped market and verification observations, converts supported observations into transparent risk signals, and presents those signals as a public analytics dashboard. It is an informational monitoring tool: it flags conditions observed at polling time and does not prevent losses, guarantee a peg, provide investment advice, or detect exploits.
 
-The first release is read-only. It does not connect a wallet, sign transactions, move tokens, or write to Solana. Wallet Exposure accepts a public address for a one-time read-only lookup and must not persist or log that address.
+The first release is read-only. It does not connect a wallet, sign transactions, move tokens, or write to Solana. Collateral Stress accepts a protocol reserve/vault address for a one-time read-only lookup and must not persist or log that address. `/wallet-exposure` redirects to `/collateral-stress`.
 
 ## 2. System overview
 
@@ -16,7 +16,8 @@ The first release is read-only. It does not connect a wallet, sign transactions,
                \                                  /
                 \                                /
                  +------ Python 3.11 Collector -+
-                 | scheduled GitHub Actions      |
+                 | cron-job.org 15m dispatch      |
+                 | Actions */10 fallback         |
                  | actual started_at/completed_at|
                  | parse -> validate -> score   |
                  | bounded raw audit logging    |
@@ -40,7 +41,8 @@ The first release is read-only. It does not connect a wallet, sign transactions,
              Dashboard Views      Alerts             Weekly Brief
         Overview heat grid    Telegram / Discord     generated Markdown
         Asset Detail (1/3/5% labelled impact-depth estimates)
-        Wallet Exposure (-1/-3/-5/-10% depeg-loss scenarios)
+        Collateral Stress (-1/-3/-5/-10% reserve haircut scenarios)
+        Protocol Guardrails (economic logic decision support)
         Event Replays
         Methodology & Data Credits
 ```
@@ -57,12 +59,12 @@ The CoinGecko “top holders” and megafilter data are optional. Missing holder
 
 ## 3. Collector lifecycle and cadence
 
-GitHub Actions runs the collector on a scheduled cadence targeted at every 10–15 minutes. Actions cron is subject to queueing and jitter; the schedule expression is not evidence of actual polling time. Every run MUST record its actual UTC `started_at` at process entry and `completed_at` immediately before exit, including failed runs. Persist a `collector_runs` row with status, processed asset count, and a concise sanitized error summary.
+The intended production trigger is a `cron-job.org` schedule dispatching the GitHub Actions `workflow_dispatch` event every 15 minutes. The repository workflow also declares a `*/10` GitHub Actions schedule as a fallback. The external scheduler configuration is not versioned here, so only the in-repository fallback is directly auditable. Both schedules are subject to queueing and jitter; an expression is not evidence of actual polling time. Every run MUST record its actual UTC `started_at` at process entry and `completed_at` immediately before exit, including failed runs. Persist a `collector_runs` row with status, processed asset count, and a concise sanitized error summary.
 
 Recommended run state sequence:
 
 1. Create a run record (or retain a local run context and persist it as soon as DB is available) with actual `started_at`.
-2. Fetch provider data in bounded batches; retain source, endpoint, HTTP status, and fetch timestamp in `raw_api_logs`, excluding secrets and wallet addresses.
+2. Fetch provider data in bounded batches; retain source, endpoint, HTTP status, and fetch timestamp in `raw_api_logs`, excluding secrets and submitted reserve addresses.
 3. Validate response shape, source identity, timestamps, and numeric ranges. Preserve unknown/missing values as null.
 4. Persist snapshots with their actual `captured_at`, source provenance, and run foreign key.
 5. Compute status and evaluate persistence/cooldown rules using available snapshots only.
@@ -74,7 +76,7 @@ If Supabase is unavailable, the job must fail visibly and report that the run wa
 
 The database is the durable source for dashboard snapshots, history, alerts, and replay queries. Next.js Route Handlers are the only web-facing server proxy for authenticated provider calls. They must use the server-only environment and must not expose provider keys to client components. Prefer batched CoinGecko requests when the documented endpoint supports it; batching reduces request count but does not permit a response to mix asset identity or timestamps.
 
-Use HTTP cache headers with a 30–60 second freshness window for public dashboard responses. The cache lifetime must be shorter than or consistent with the displayed freshness claim. Return `observed_at`, `stale_after`, and per-source freshness where applicable. A cache hit is not a new provider poll. Wallet exposure results are sensitive request context: mark responses `Cache-Control: no-store`, do not store them, and do not include the address in response analytics.
+Use HTTP cache headers with a 30–60 second freshness window for public dashboard responses. The cache lifetime must be shorter than or consistent with the displayed freshness claim. Return `observed_at`, `stale_after`, and per-source freshness where applicable. A cache hit is not a new provider poll. Collateral Stress results are sensitive request context: mark responses `Cache-Control: no-store`, do not store them, and do not include the submitted reserve address in response analytics.
 
 The five dashboard views are:
 
@@ -82,7 +84,8 @@ The five dashboard views are:
 |---|---|
 | Overview | Seven-asset health heat grid, score/status, observation age, source availability, and latest flagged reasons |
 | Asset Detail | Price and score history, pool composition, oracle context, and clearly labelled 1% / 3% / 5% price-impact depth estimates; estimates are not executable quotes |
-| Wallet Exposure | Read-only SPL balance view and scenario table for -1% / -3% / -5% / -10% depeg loss per held stablecoin and portfolio total |
+| Collateral Stress | Read-only SPL Token and Token-2022 reserve balance view and scenario table for -1% / -3% / -5% / -10% depeg haircuts per held stablecoin and portfolio total |
+| Protocol Guardrails | Deterministic economic/logic pattern classification with lending/issuer review prompts; not smart-contract auditing or exploit detection |
 | Event Replays | Historical observations run through the same versioned scoring engine, with missing history visible |
 | Methodology & Data Credits | Formulas, thresholds, limitations, provider provenance, and visible CoinGecko attribution |
 
@@ -117,11 +120,11 @@ Use bounded connect/read timeouts and a small finite retry budget for idempotent
 | All core price and pool evidence missing/stale | Emit `Unknown`, not Normal; do not make an alert that asserts a measured depeg. |
 | Database unavailable | Surface run failure; do not silently hold stale snapshots as current or report success. |
 
-Retries and fallback selection must be observable. Persist safe endpoint/status metadata, not request secrets or wallet input. A fallback is explicitly labelled by its source and cannot masquerade as primary data.
+Retries and fallback selection must be observable. Persist safe endpoint/status metadata, not request secrets or reserve-address input. A fallback is explicitly labelled by its source and cannot masquerade as primary data.
 
 ## 7. Risk estimates and communications
 
-Pool depth outputs are estimates derived from the observed pool state and documented assumptions; label each 1% / 3% / 5% price-impact estimate and its timestamp. Wallet loss scenarios are arithmetic mark-to-market sensitivities, not predictions or liquidation advice. Alert text describes observed values, the poll time, and source age. Telegram, Discord, and weekly Markdown briefs carry the attribution whenever CoinGecko observations appear.
+Pool depth outputs are estimates derived from the observed pool state and documented assumptions; label each 1% / 3% / 5% price-impact estimate and its timestamp. Collateral Stress haircut scenarios are arithmetic mark-to-market sensitivities, not predictions or liquidation advice. Alert text describes observed values, the poll time, and source age. Telegram, Discord, and weekly Markdown briefs carry the attribution whenever CoinGecko observations appear.
 
 ## 8. Prior-work relationship
 

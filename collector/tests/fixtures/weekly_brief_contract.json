@@ -1,0 +1,130 @@
+{
+  "generated_at": "2026-12-08T12:00:00Z",
+  "window_start": "2026-12-01T12:00:00Z",
+  "window_end": "2026-12-08T12:00:00Z",
+  "requested_window_start": "2026-12-01T12:00:00Z",
+  "snapshot_count": 2,
+  "assets": [
+    {
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "active": true,
+      "dex_price_usd": 1.000055,
+      "total_liquidity_usd": 1200000.0,
+      "dominance_pct": 51.2,
+      "score": 96.0,
+      "status": "Normal",
+      "freshness": "Fresh",
+      "age_seconds": 60,
+      "captured_at": "2026-12-08T11:59:00Z"
+    },
+    {
+      "symbol": "USDT",
+      "name": "Tether",
+      "active": true,
+      "dex_price_usd": 1.0002,
+      "total_liquidity_usd": null,
+      "dominance_pct": null,
+      "score": null,
+      "status": "Unknown",
+      "freshness": "Stale",
+      "age_seconds": 7200,
+      "captured_at": "2026-12-08T10:00:00Z"
+    },
+    {
+      "symbol": "PYUSD",
+      "name": "PayPal USD",
+      "active": true,
+      "dex_price_usd": null,
+      "total_liquidity_usd": null,
+      "dominance_pct": null,
+      "score": null,
+      "status": "Unknown",
+      "freshness": "Unavailable",
+      "age_seconds": null,
+      "captured_at": null
+    },
+    {
+      "symbol": "USDS",
+      "name": "USDS",
+      "active": true,
+      "dex_price_usd": null,
+      "total_liquidity_usd": null,
+      "dominance_pct": null,
+      "score": null,
+      "status": "Unknown",
+      "freshness": "Unavailable",
+      "age_seconds": null,
+      "captured_at": null
+    },
+    {
+      "symbol": "USDG",
+      "name": "Global Dollar",
+      "active": true,
+      "dex_price_usd": null,
+      "total_liquidity_usd": null,
+      "dominance_pct": null,
+      "score": null,
+      "status": "Unknown",
+      "freshness": "Unavailable",
+      "age_seconds": null,
+      "captured_at": null
+    },
+    {
+      "symbol": "USDe",
+      "name": "Ethena USDe",
+      "active": true,
+      "dex_price_usd": null,
+      "total_liquidity_usd": null,
+      "dominance_pct": null,
+      "score": null,
+      "status": "Unknown",
+      "freshness": "Unavailable",
+      "age_seconds": null,
+      "captured_at": null
+    },
+    {
+      "symbol": "USD1",
+      "name": "World Liberty Financial USD",
+      "active": true,
+      "dex_price_usd": null,
+      "total_liquidity_usd": null,
+      "dominance_pct": null,
+      "score": null,
+      "status": "Unknown",
+      "freshness": "Unavailable",
+      "age_seconds": null,
+      "captured_at": null
+    }
+  ],
+  "snapshots": [
+    {
+      "symbol": "USDC",
+      "captured_at": "2026-12-01T12:00:00Z",
+      "dex_price_usd": 0.9998,
+      "total_liquidity_usd": 1000000.0,
+      "worst_pool_dominance_pct": 48.0
+    },
+    {
+      "symbol": "USDC",
+      "captured_at": "2026-12-08T11:59:00Z",
+      "dex_price_usd": 1.000055,
+      "total_liquidity_usd": 1200000.0,
+      "worst_pool_dominance_pct": 51.2
+    }
+  ],
+  "runs": [],
+  "run_count": 0,
+  "run_status_counts": {},
+  "average_cadence_minutes": null,
+  "median_cadence_minutes": null,
+  "alerts": [],
+  "alert_count": 0,
+  "signal_coverage": {
+    "price_deviation": { "available": 2, "observed": 2 },
+    "pool_skew": { "available": 1, "observed": 2 },
+    "liquidity_drop": { "available": 0, "observed": 2 },
+    "oracle_health": { "available": 0, "observed": 2 },
+    "holder_concentration": { "available": 0, "observed": 2 }
+  }
+}

@@ -88,11 +88,11 @@ Priority tags: **[Must-Have]** required for credible submission; **[Should-Have]
 - No secret is present in browser bundle or `NEXT_PUBLIC_*`.
 - Cache lifetime is visible/consistent with response freshness, attribution is present, and no fabricated chart points are drawn.
 
-## Phase 5 — Wallet exposure and replay (Dec 12)
+## Phase 5 — Collateral stress and replay (Dec 12)
 
 **Deliverables**
 
-- [Must-Have] Wallet Exposure read-only, paste-address endpoint/view with Base58 validation, RPC rate limit, no-store response, and no input persistence/logging.
+- [Must-Have] Collateral Stress read-only reserve-address endpoint/view with Base58 validation, RPC rate limit, no-store response, and no input persistence/logging.
 - [Must-Have] Per-token and portfolio -1% / -3% / -5% / -10% loss scenario table with incomplete-data behavior and explicit estimate label.
 - [Must-Have] Event Replay API/view that feeds ordered observations through the same versioned scoring engine, showing coverage and Unknown gaps.
 - [Should-Have] Precision/recall/false-alarm metrics only where independent labels and sufficient samples exist.
@@ -100,7 +100,7 @@ Priority tags: **[Must-Have]** required for credible submission; **[Should-Have]
 
 **Acceptance tests**
 
-- Invalid wallet input is rejected before RPC; valid request makes read-only calls only.
+- Invalid protocol reserve input is rejected before RPC; valid request makes read-only calls only.
 - Address is absent from response, DB, logs, traces, analytics, caches, and test fixtures.
 - Missing balances/prices are never represented as zero.
 - Replay does not use future data or interpolate gaps; cross-chain fallback is not represented as Solana proof.
@@ -131,5 +131,5 @@ Priority tags: **[Must-Have]** required for credible submission; **[Should-Have]
 1. Provider identity/coverage is the primary schedule risk. If an asset lacks verified Solana pools, show it as `Unknown`/unverified instead of substituting an unrelated market.
 2. If historical coverage is insufficient, make Event Replay show explicit coverage gaps; do not fabricate historical samples.
 3. If alerts threaten core dashboard delivery, prioritize one reliable channel and document the second as incomplete rather than shipping untested dispatch.
-4. Wallet Exposure is read-only and privacy-sensitive. If no safe rate limit/no-store implementation is ready, disable the endpoint rather than persist or log addresses.
+4. Collateral Stress is read-only and privacy-sensitive. If no safe rate limit/no-store implementation is ready, disable the endpoint rather than persist or log submitted reserve addresses.
 5. Cut Could-Have work first, then Should-Have polish. Do not cut attribution, source provenance, null semantics, secret scanning, or Unknown behavior.

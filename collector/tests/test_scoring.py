@@ -9,7 +9,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "collector" / "src"))
 
-from scoring import apply_hysteresis, score_snapshot  # noqa: E402
+from scoring import (  # noqa: E402
+    apply_hysteresis,
+    classify_exploit_vectors,
+    score_snapshot,
+)
 from solana_rpc import compute_stable_pair_dominance_pct  # noqa: E402
 from collect import _compute_metrics  # noqa: E402
 
@@ -56,6 +60,9 @@ def test_healthy_asset_is_normal_with_high_score_and_null_optionals() -> None:
     assert signals["oracle_health"]["available"] is False
     assert signals["holder_concentration"]["available"] is False
     assert sum(signal["effective_weight_pct"] for signal in signals.values()) == pytest.approx(100)
+    guidance = result["signal_scores_json"]["protocol_risk_guidance"]
+    assert guidance["vectors"][-1]["state"] == "baseline"
+    assert guidance["decision_support_only"] is True
 
 
 @pytest.mark.parametrize(
@@ -182,6 +189,32 @@ def test_stale_snapshot_forces_unknown() -> None:
     assert result["peg_health_score"] is None
 
 
+def test_snapshot_within_clock_skew_tolerance_is_fresh() -> None:
+    result = score_snapshot(
+        healthy_inputs(captured_at=NOW + timedelta(seconds=60)),
+        now=NOW,
+    )
+    assert result["status"] == "Normal"
+    assert result["signal_scores_json"]["freshness"]["snapshot_age_sec"] == 0
+
+
+@pytest.mark.parametrize(
+    "captured_at",
+    [None, "invalid timestamp", NOW + timedelta(seconds=61)],
+)
+def test_missing_invalid_or_future_snapshot_timestamp_forces_unknown(
+    captured_at: datetime | str | None,
+) -> None:
+    result = score_snapshot(
+        healthy_inputs(captured_at=captured_at),
+        now=NOW,
+    )
+    assert result["status"] == "Unknown"
+    assert result["peg_health_score"] is None
+    assert result["signal_scores_json"]["freshness"]["snapshot"] == "stale"
+    assert result["signal_scores_json"]["freshness"]["snapshot_age_sec"] is None
+
+
 def test_missing_optional_signals_renormalize_without_fabricated_values() -> None:
     result = score_snapshot(
         healthy_inputs(
@@ -301,21 +334,21 @@ def test_collector_excludes_volatile_pairs_and_weights_stable_pool_dominance() -
             "base_mint_address": sol,
             "quote_mint_address": usdc,
             "base_price_usd": Decimal("150"),
-            "quote_price_usd": Decimal("1"),
+            "quote_price_usd": Decimal("0.70"),
             "liquidity_usd": Decimal("1000000"),
         },
         "stable-large": {
             "base_mint_address": usdt,
             "quote_mint_address": usdc,
             "base_price_usd": Decimal("1"),
-            "quote_price_usd": Decimal("1"),
+            "quote_price_usd": Decimal("0.99"),
             "liquidity_usd": Decimal("1000000"),
         },
         "stable-small": {
             "base_mint_address": usdt,
             "quote_mint_address": usdc,
             "base_price_usd": Decimal("1"),
-            "quote_price_usd": Decimal("1"),
+            "quote_price_usd": Decimal("1.01"),
             "liquidity_usd": Decimal("50000"),
         },
     }
@@ -359,9 +392,17 @@ def test_collector_excludes_volatile_pairs_and_weights_stable_pool_dominance() -
     )
     by_address = {pool["pool_address"]: data for pool, data in pool_records}
     assert by_address["volatile"]["dominance_pct"] is None
-    assert by_address["stable-large"]["dominance_pct"] == Decimal("80")
+    expected_large_dominance = (
+        Decimal("80") / (Decimal("80") + Decimal("20") * Decimal("0.99")) * 100
+    )
+    assert by_address["stable-large"]["dominance_pct"] == expected_large_dominance
     assert by_address["stable-small"]["dominance_pct"] == Decimal("100")
-    assert snapshot["worst_pool_dominance_pct"] == Decimal("80")
+    assert snapshot["worst_pool_dominance_pct"] == expected_large_dominance
+    assert snapshot["dex_price_usd"] == (
+        Decimal("0.99") * Decimal("1000000")
+        + Decimal("1.01") * Decimal("50000")
+    ) / Decimal("1050000")
+    assert snapshot["total_liquidity_usd"] == Decimal("1050000")
 
 
 def test_healthy_near_peg_clmm_bootstrap_skew_is_capped_at_watch() -> None:
@@ -428,6 +469,98 @@ def test_small_stable_pool_is_canary_only_and_not_core_skew_evidence() -> None:
     assert signal["available"] is False
     assert signal["raw"]["canary_pools"][0]["pool_id"] == 7
     assert result["status"] == "Unknown"
+
+
+def test_designated_canary_skew_is_classified_separately_from_main_pool_status() -> None:
+    result = score_snapshot(
+        healthy_inputs(
+            worst_pool_dominance_pct=50,
+            pool_observations=[
+                {
+                    "pool_id": 1,
+                    "dominance_pct": 50,
+                    "liquidity_usd": 1_000_000,
+                    "stable_pair_eligible": True,
+                },
+                {
+                    "pool_id": 2,
+                    "dominance_pct": 80,
+                    "liquidity_usd": 200_000,
+                    "is_canary_pool": True,
+                    "stable_pair_eligible": True,
+                },
+            ],
+        ),
+        now=NOW,
+    )
+    guidance = result["signal_scores_json"]["protocol_risk_guidance"]
+    canary = next(item for item in guidance["vectors"] if item["id"] == "canary_pool_pre_depeg_drain")
+    assert canary["state"] == "elevated"
+    assert "Designated canary" in canary["evidence"][0]
+
+
+def test_missing_canary_reading_prevents_false_clear() -> None:
+    guidance = classify_exploit_vectors(
+        {
+            "signals": {
+                "pool_skew": {
+                    "raw": {
+                        "canary_pools": [
+                            {"pool_id": 1, "dominance_pct": 50},
+                            {"pool_id": 2, "dominance_pct": None},
+                        ]
+                    }
+                }
+            }
+        },
+        {},
+        "Normal",
+    )
+    canary = next(
+        item
+        for item in guidance["vectors"]
+        if item["id"] == "canary_pool_pre_depeg_drain"
+    )
+    assert canary["state"] == "unknown"
+
+
+def test_exploit_vector_classifier_marks_oracle_lag_and_protocol_guardrails() -> None:
+    result = score_snapshot(
+        healthy_inputs(dex_oracle_spread_pct=0.5),
+        now=NOW,
+    )
+    guidance = result["signal_scores_json"]["protocol_risk_guidance"]
+    oracle = next(item for item in guidance["vectors"] if item["id"] == "oracle_lag_borrow_arbitrage")
+    assert oracle["state"] == "elevated"
+    assert "minimum of DEX and oracle marks" in oracle["recommended_guardrails"]["lending_protocols"]
+
+
+def test_active_authority_flags_are_elevated_registry_risk_not_contract_findings() -> None:
+    guidance = classify_exploit_vectors(
+        {"signals": {}},
+        {
+            "mint_authority_active": True,
+            "freeze_authority_active": False,
+            "authority_metadata_source": "verified registry configuration",
+        },
+        "Unknown",
+    )
+    concentration = next(
+        item for item in guidance["vectors"]
+        if item["id"] == "concentration_authority_tail_risk"
+    )
+    assert concentration["state"] == "elevated"
+    assert "verified registry configuration" in concentration["evidence"][0]
+    assert "not smart-contract audits" in guidance["disclaimer"]
+
+
+def test_missing_exploit_vector_evidence_stays_unknown_not_clear() -> None:
+    guidance = classify_exploit_vectors({}, {}, "Unknown")
+    assert all(
+        item["state"] == "unknown"
+        for item in guidance["vectors"][:-1]
+    )
+    assert guidance["summary_label"] == "Stress status · vector evidence incomplete"
 
 
 def test_signal_metadata_is_json_serializable_with_decimal_pool_values() -> None:
@@ -515,6 +648,57 @@ def test_hysteresis_holds_warning_until_two_readings_clear_recovery_margin() -> 
         previous=prior_state,
     )
     assert recovery_two["status"] == "Normal"
+
+
+def test_pool_skew_hysteresis_recovers_after_two_readings_with_weighted_key() -> None:
+    previous = {
+        "status": "Warning",
+        "signal_scores_json": {
+            "signals": {
+                "pool_skew": {
+                    "available": True,
+                    "tier": "Warning",
+                    "raw": {
+                        "liquidity_weighted_stable_pair_dominance_pct": 75,
+                        "zscore": 3,
+                    },
+                }
+            }
+        },
+    }
+    recovered_inputs = healthy_inputs(
+        worst_pool_dominance_pct=55,
+        worst_pool_zscore=1.5,
+        pool_observations=[
+            {
+                "pool_id": 1,
+                "dominance_pct": 55,
+                "liquidity_usd": 1_000_000,
+                "stable_pair_eligible": True,
+            }
+        ],
+    )
+
+    recovery_one = score_snapshot(
+        recovered_inputs,
+        now=NOW,
+        previous=previous,
+    )
+    assert recovery_one["status"] == "Warning"
+    assert recovery_one["signal_scores_json"]["hysteresis"]["recovery_count"] == 1
+
+    second_inputs = dict(recovered_inputs)
+    second_inputs["captured_at"] = NOW + timedelta(minutes=10)
+    recovery_two = score_snapshot(
+        second_inputs,
+        now=NOW + timedelta(minutes=10),
+        previous={
+            "status": recovery_one["status"],
+            "signal_scores_json": recovery_one["signal_scores_json"],
+        },
+    )
+    assert recovery_two["status"] == "Normal"
+    assert recovery_two["signal_scores_json"]["hysteresis"]["recovery_count"] == 2
 
 
 def test_missing_data_does_not_count_as_hysteresis_recovery() -> None:

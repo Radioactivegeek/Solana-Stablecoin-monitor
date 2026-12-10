@@ -5,11 +5,23 @@
 
 ## 1. Inputs, freshness, and null handling
 
-Compute one snapshot at the collector observation time. Inputs are never interpolated or backfilled. The core evidence is a fresh liquidity-weighted Solana DEX price and at least one fresh, verified stable-to-stable pool observation with tracked liquidity of at least USD 100,000. Pool eligibility is established from the exact provider pool mints and Helius vault mints; both mints must belong to the verified stablecoin-mint registry. Ticker labels alone do not establish eligibility. If either core price or pool signal is missing, invalid, or stale, the overall result is `Unknown` and score is `null`. Pyth and holder concentration are optional signals; their absence does not itself force Unknown but their weights are renormalized over available signals.
+Compute one snapshot at the collector observation time. Inputs are never interpolated or backfilled. The core evidence is a fresh liquidity-weighted Solana DEX price and at least one fresh, verified stable-to-stable pool observation with tracked liquidity of at least USD 100,000. Asset-level DEX price and tracked-liquidity aggregation also excludes pools unless both exact provider mints are verified stablecoin mints and include the tracked asset. Pool-skew eligibility additionally requires exact provider/Helius vault-mint agreement and usable reserve evidence. Ticker labels alone do not establish eligibility. If either core price or pool signal is missing, invalid, or stale, the overall result is `Unknown` and score is `null`. Pyth and holder concentration are optional signals; their absence does not itself force Unknown but their weights are renormalized over available signals.
 
-Initial freshness defaults (make configurable only through documented policy): DEX/pool observations are stale after 20 minutes; Pyth is stale when older than twice the feed heartbeat or 60 seconds, whichever is stricter for the configured feed; holder data is considered current only for its actual provider observation time and does not reuse an older value as current. Always expose timestamps and staleness.
+Initial freshness defaults (make configurable only through documented policy): DEX/pool observations are stale after 20 minutes; Pyth is stale when older than twice the feed heartbeat or 60 seconds, whichever is stricter for the configured feed; holder data is considered current only for its actual provider observation time and does not reuse an older value as current. `captured_at` must be a datetime; a missing/non-datetime timestamp or one more than 60 seconds ahead of scoring time is invalid and makes the snapshot stale. A timestamp up to 60 seconds ahead is accepted as clock skew and has age zero. Always expose timestamps and staleness.
 
 All percentages in formulas are percentage points unless noted. Clamp each signal score to `[0,100]`. A signal score is a health score: higher is healthier.
+
+### Dashboard snapshot-age tiers
+
+The web dashboard applies a presentation-only freshness policy to the timestamp of the latest stored asset snapshot. It does not change collector scoring, rewrite database values, or make an old observation current:
+
+| Snapshot age | Dashboard tier | Display behavior |
+|---|---|---|
+| `0–20 minutes` inclusive | `Fresh` | Show the last computed score and status with an emerald freshness indicator. |
+| `>20–60 minutes` inclusive | `Delayed` | Keep showing the last computed score and status with an amber `Delayed (cron jitter)` indicator and the exact observed age. This tier accommodates GitHub Actions scheduled-run jitter; it is not a new score calculation. |
+| `>60 minutes`, missing/invalid timestamp, or timestamp >60 seconds in the future | `Stale` | Force the displayed status to `Unknown` and score to `null`; show a slate stale indicator. |
+
+Age is measured from the snapshot's `captured_at` timestamp at response time. A delayed observation remains historical telemetry, not a live quote. A missing or invalid timestamp is Stale rather than Normal or an empty success state; timestamps within the 60-second future tolerance have age zero, while farther-future timestamps are Stale. API responses expose both the tier and age in seconds so clients can communicate the exact delay consistently. Historical chart points remain historical observations and are not rewritten by the current snapshot tier.
 
 ## 2. Signal weights and aggregation
 
@@ -57,7 +69,7 @@ d = 100 * abs(weighted_dex_price_usd - 1.00) / 1.00
 
 Operational thresholds: **Watch ≥ 0.30%**, **Warning ≥ 0.75%**, **Critical ≥ 1.50%**.
 
-The weighted price uses only fresh verified pool observations with usable liquidity weights. Do not weight missing liquidity as zero and do not use an oracle price as a substitute for missing DEX price. If no eligible DEX pool remains, the signal is unavailable.
+The weighted price uses only fresh verified stable-to-stable pool observations with usable liquidity weights. Volatile pairs may retain individual pool-level provider observations, but they do not contribute to asset-level DEX price or tracked stable-liquidity totals. Do not weight missing liquidity as zero and do not use an oracle price as a substitute for missing DEX price. If no eligible stable pool remains, the signal is unavailable.
 
 ### 3.2 Pool Skew (25%)
 
@@ -75,7 +87,7 @@ The value above is a per-pool inventory imbalance, not the pool's share of all m
 D = sum(pool_inventory_imbalance_pct * pool_liquidity_usd) / sum(pool_liquidity_usd)
 ```
 
-Volatile pairs (for example SOL/USDC, MONERO/USDC, or STELLAR/USDC) retain their price and liquidity observations but always have `dominance_pct = null` and cannot provide a pool-skew signal or baseline. Stable-pair pools below USD 100,000 remain visible as canary metadata, but cannot influence the top-level score, status, or overrides. If all resolved stable-pair pool evidence is below that minimum (or vault reserves/prices are unavailable), Pool Skew is unavailable and the core evidence gate yields `Unknown`; do not infer a balance from CoinGecko liquidity alone.
+Volatile pairs (for example SOL/USDC, MONERO/USDC, or STELLAR/USDC) may retain individual pool-level price/liquidity observations but do not contribute to asset-level price or stable-liquidity totals; they always have `dominance_pct = null` and cannot provide a pool-skew signal or baseline. Stable-pair pools below USD 100,000 remain visible as canary metadata, but cannot influence the top-level score, status, or overrides. If all resolved stable-pair pool evidence is below that minimum (or vault reserves/prices are unavailable), Pool Skew is unavailable and the core evidence gate yields `Unknown`; do not infer a balance from CoinGecko liquidity alone.
 
 For each scoring-eligible pool, compute `z` from that pool's historical dominance compared with its own rolling baseline. Never mix pool identities into one baseline:
 
@@ -192,18 +204,18 @@ The phrase “at least” means choose the more severe tier in ordering `Normal 
 
 Status calculation and alert delivery are separate. A status may change immediately in stored snapshots, while Warning/Critical notifications require persistence.
 
-- Require **two consecutive eligible readings** at Warning or Critical before the first alert at that severity. An Unknown reading breaks the consecutive sequence because no current evidence is available.
-- Per asset and severity, apply a **60-minute cooldown** after successful delivery. Persist `cooldown_until`. A failed channel delivery remains retryable and must not be recorded as delivered.
-- An escalation from Warning to Critical bypasses cooldown immediately. Deduplicate the same severity during its cooldown. A new qualifying trigger reason may be included in the next eligible notification but must not defeat deduplication arbitrarily.
+- Require **two consecutive eligible readings** at Warning or Critical before an alert. `Watch` is displayed in dashboard and brief status but does not send push alerts. An Unknown reading breaks the consecutive sequence because no current evidence is available.
+- Apply a **60-minute cooldown** after successful delivery, evaluated against the asset's latest alert regardless of severity. A failed channel delivery remains retryable and must not be recorded as delivered; an undelivered channel can retry the same alert during the cooldown.
+- An escalation from Warning to Critical bypasses cooldown immediately. Otherwise deduplicate against the asset's latest alert during its cooldown; a new trigger reason does not independently defeat deduplication.
 - Warning and Critical recovery use hysteresis. A status steps down only when all metrics that caused the current tier improve past the recovery margin for **two consecutive readings**. Recovery thresholds are 80% of the upward threshold magnitude (e.g. price deviation must fall below 0.24% to recover from Watch, below 0.60% from Warning, and below 1.20% from Critical). Pool dominance must fall at least 5 percentage points below its relevant tier boundary; z-score must fall 0.5 below the boundary. Liquidity drop must recover to 5 percentage points above its tier boundary. Oracle spread must recover at least 0.10 percentage point below its warning/critical boundary. Holder delta threshold recovery uses -1 point from the threshold boundary.
 - A metric with missing/stale data cannot qualify as improved. If required core evidence becomes unavailable, publish Unknown without implying that risk recovered; do not generate a “back to normal” alert.
 - Store prior status and breach count. On process restart, derive persistence/cooldown from durable snapshots/alerts rather than in-memory state alone.
 
 Threshold-specific recovery margins must be encoded in tests alongside triggering boundaries. Where multiple signals caused a status, every active cause must clear its recovery boundary before stepping down.
 
-## 6. Wallet Exposure scenario math
+## 6. Collateral Stress haircut scenario math
 
-For each supported stablecoin holding `i`:
+For each supported stablecoin reserve holding `i` in the pasted, read-only address:
 
 ```text
 holding_value_i = token_amount_i * observed_mark_price_usd_i
@@ -213,9 +225,23 @@ portfolio_scenario_loss(p) = sum(scenario_loss_i(p) for valid priced holdings)
 p ∈ {0.01, 0.03, 0.05, 0.10}  // labelled -1%, -3%, -5%, -10%
 ```
 
-Losses are positive magnitudes representing an assumed price decline from the current marked value. If price or token amount is unknown, keep that holding's value/loss null and state incomplete coverage; never impute zero. Scenarios are not forecasts. Do not persist the public address, raw RPC response containing the address, or request-derived address hash.
+Haircut magnitudes are positive scenario amounts representing an assumed price decline from the current marked value; they are not a lending protocol's full debt/liquidation engine or a forecast of realized bad debt. If price or token amount is unknown, keep that holding's value/loss null and state incomplete coverage; never impute zero. Do not persist the public reserve address, raw RPC response containing the address, or request-derived address hash.
 
-## 7. Event replay validation
+## 7. Economic exploit-logic and protocol guardrails
+
+The collector attaches deterministic `protocol_risk_guidance` to each `signal_scores_json` record. It classifies observable economic/logic failure patterns for decision support; it does not inspect program source, identify a smart-contract vulnerability, or guarantee loss prevention. Each vector has `elevated`, `clear`, or `unknown` state; missing/stale evidence must remain `unknown`.
+
+| Vector | Implemented evidence trigger | Lending / borrowing review | Issuer review |
+|---|---|---|---|
+| Oracle-Lag Borrow Arbitrage | Fresh Pyth age ratio ≥2, DEX/oracle spread ≥0.25%, or elevated pool skew while the DEX price signal is Normal | Consider collateral marks using the minimum of DEX and oracle marks or freeze/restrict borrow caps under policy | Review mint/redeem procedures against observed DEX/oracle divergence |
+| Liquidation Exit-Liquidity Trap | Comparable 24-hour liquidity change ≤−20% or eligible pool-skew tier at Watch or higher | Review lower maximum LTV, tighter supply/borrow caps, and liquidation incentives against actual depth | Review redemption and market-support capacity; depth estimates are not executable quotes |
+| Canary-Pool Pre-Depeg Drain | A usable designated-canary or sub-$100k stable-pair reserve observation has dominance ≥75% | Heighten monitoring and review whether small-pool stress warrants temporary risk limits | Review redemption-queue assumptions and operational readiness |
+| Concentration & Authority Tail Risk | Holder-concentration tier Watch or higher, or registry metadata reports active mint/freeze authority | Review vault isolation and collateral/counterparty concentration limits | Review authority controls and emergency redemption procedures |
+| Normal Baseline | Overall computed status is Normal | Maintain institution-approved standard lending parameters; do not treat unknown vectors as clear | Continue baseline operations only under current controls; unknown vectors remain unassessed |
+
+Authority states are sourced from verified registry configuration, not dynamically re-proven by this classifier. Canary/skew and other evidence are only as current as the source snapshots. A missing oracle, holder, or reserve signal cannot be represented as a clear vector.
+
+## 8. Event replay validation
 
 Replay uses the exact production scoring functions and a pinned methodology version. Process historical snapshots in timestamp order, maintaining only the history available before each observation for baseline, persistence, cooldown, and hysteresis. Do not use future data to calculate a rolling baseline. Missing intervals remain missing; a required-signal gap produces Unknown, not an interpolated score.
 
@@ -228,3 +254,7 @@ Report:
 - Detection lag = first eligible flagged observation minus independently established event start. State interval resolution; do not claim immediate detection.
 
 Label stress windows independently of the score being evaluated. Track false alarms, missed events, and confidence limitations. When Solana pool history is too short, a separately labelled **cross-chain Oct 30, 2026 USDe replay** may be used as a methodology fallback only if it uses recorded, attributable source data and the report clearly says it is cross-chain and not Solana validation. Do not mix its observations into Solana production history or present it as Solana evidence.
+
+For Solana hourly OHLCV-only episodes, only the observed candle price is scored as Price Deviation; volume is contextual and is not substituted for liquidity. Pool Skew, Liquidity Drop, Oracle Health, and Holder Concentration remain unavailable/null. Since Pool Skew is required core evidence, these replays correctly have `Unknown` status and null aggregate scores, with no Warning/Critical alert eligibility. A price excursion alone is not enough to manufacture the missing pool evidence. Stored collector-capture replays may use only the contemporaneous recorded signals and pool history strictly preceding each capture timestamp. Replay alert markers show eligibility under `should_emit_alert`; they do not represent a notification sent to a user.
+
+Replay coverage reports observed points against the expected polling interval: one hour for historical hourly OHLCV and the documented 15-minute collector schedule for live captures. Low live-capture coverage remains visible; missing intervals are not filled. Event windows are selected from the largest observed price displacements or candle ranges, not independently labelled market events, so precision, recall, and detection-lag claims require separate event ground truth.

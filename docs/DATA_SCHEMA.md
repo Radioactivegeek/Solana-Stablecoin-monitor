@@ -7,7 +7,7 @@
 - Store provider source and collection run identity for provenance. Avoid silently overwriting historical observations.
 - All IDs below are generated identity integers unless an external identifier is explicitly represented as text.
 - Apply schema changes through migrations under `collector/migrations/`; keep this DDL and migrations synchronized.
-- No table or column may ever store user-scanned wallet addresses. Do not add a wallet-address field later without a separately approved privacy redesign; current product requirements prohibit persistence.
+- No table or column may ever store submitted protocol reserve addresses. Do not add an address field later without a separately approved privacy redesign; current product requirements prohibit persistence.
 
 ## 2. PostgreSQL DDL
 
@@ -186,13 +186,13 @@ CREATE INDEX IF NOT EXISTS raw_api_logs_run_fetched_idx
 | Entity | Contract |
 |---|---|
 | `stablecoins` | Registry of verified assets. Keep `is_active = FALSE` until mint and source mappings have been verified. A null authority flag means unknown, not inactive. |
-| `pools` | Verified pool-to-asset registry; uniqueness is per `(stablecoin_id, pool_address)` because one physical pool can include multiple monitored stablecoins. `is_canary_pool` marks a pool chosen for depth/health monitoring. `pool_address` is a public Solana account, not a user wallet input. |
+| `pools` | Verified pool-to-asset registry; uniqueness is per `(stablecoin_id, pool_address)` because one physical pool can include multiple monitored stablecoins. `is_canary_pool` marks a pool chosen for depth/health monitoring. `pool_address` is a public Solana account, not a submitted reserve address. |
 | `collector_runs` | One row per scheduled execution. `started_at` and `completed_at` are actual process timestamps, not cron target timestamps. `partial` indicates some assets/sources were unavailable. |
 | `asset_snapshots` | One asset-level observation. Null market fields remain null. `signal_scores_json` stores signal details, availability, normalized weights, threshold flags, source timestamps, and methodology version. |
 | `pool_snapshots` | One pool observation. `source` must identify the provider/fallback used. Preserve missing reserve/volume values as null. |
-| `holder_snapshots` | Optional concentration observations. Do not infer missing top-holder share as 0%. Sanitize `top_holders_json` to exclude private or user-scanned wallet inputs. |
+| `holder_snapshots` | Optional concentration observations. Do not infer missing top-holder share as 0%. Sanitize `top_holders_json` to exclude private or user-submitted reserve-address inputs. |
 | `alerts` | Durable alert transitions and delivery state. Alert deduplication/cooldown logic runs in the collector; delivery columns are updated only on confirmed delivery. |
-| `raw_api_logs` | Bounded, sanitized audit payloads. Strip API keys, authorization headers, URL query secrets, and any wallet address. Apply retention and payload-size limits in implementation. |
+| `raw_api_logs` | Bounded, sanitized audit payloads. Strip API keys, authorization headers, URL query secrets, and any submitted reserve address. Apply retention and payload-size limits in implementation. |
 
 ## 3. JSON contract conventions
 
@@ -261,46 +261,58 @@ type Freshness = "fresh" | "stale" | "unavailable";
 
 `history` is bounded and ordered oldest-to-newest. Pool estimates must return null if required depth inputs are unavailable; never extrapolate from missing reserve data. Unknown symbols return `404`.
 
-### `POST /api/wallet-exposure`
+### `POST /api/collateral-stress`
+
+The legacy `POST /api/wallet-exposure` endpoint remains available for compatibility.
 
 Request:
 
 ```json
-{ "address": "base58-public-key" }
+{ "address": "base58-protocol-reserve-or-vault-address" }
 ```
 
 Response (always `Cache-Control: no-store`):
 
 ```json
 {
-  "as_of": "2026-12-10T12:00:00Z",
-  "portfolio_total_usd": 1234.56,
   "holdings": [
     {
       "symbol": "USDC",
-      "amount": 1000,
+      "name": "USD Coin",
+      "mint_address": "verified-mint",
+      "token_balance": 1000,
       "mark_price_usd": 1.0,
+      "mark_price_source": "dex_observation",
+      "mark_price_note": null,
       "value_usd": 1000,
-      "scenarios": [
-        { "depeg_pct": -1, "loss_usd": 10 },
-        { "depeg_pct": -3, "loss_usd": 30 },
-        { "depeg_pct": -5, "loss_usd": 50 },
-        { "depeg_pct": -10, "loss_usd": 100 }
-      ],
-      "freshness": "fresh"
+      "portfolio_share_pct": 100,
+      "peg_health_score": 98.5,
+      "status": "Normal",
+      "freshness": "fresh",
+      "snapshot_age_sec": 120,
+      "loss_scenarios": { "-1%": 10, "-3%": 30, "-5%": 50, "-10%": 100 }
     }
   ],
-  "portfolio_scenarios": [
-    { "depeg_pct": -1, "loss_usd": 12.35 },
-    { "depeg_pct": -3, "loss_usd": 37.04 },
-    { "depeg_pct": -5, "loss_usd": 61.73 },
-    { "depeg_pct": -10, "loss_usd": 123.46 }
-  ],
-  "privacy": "Address was used for this read-only request and was not stored."
+  "summary": {
+    "total_stablecoin_exposure_usd": 1000,
+    "watch_warning_critical_exposure_usd": 0,
+    "exposure_by_status_usd": {
+      "Normal": 1000,
+      "Watch": 0,
+      "Warning": 0,
+      "Critical": 0,
+      "Unknown": 0
+    },
+    "portfolio_loss_scenarios": { "-1%": 10, "-3%": 30, "-5%": 50, "-10%": 100 },
+    "held_assets": 1
+  },
+  "scanned_at": "2026-12-10T12:00:00Z",
+  "attribution": "Data by CoinGecko API",
+  "privacy_note": "Scanned addresses are used only for the current read-only request and are not stored or logged."
 }
 ```
 
-Do not echo the submitted address. The endpoint must validate Base58 public-key format, cap request frequency and provider work, avoid request-body logging, avoid cache/CDN storage, and return no wallet identifier in errors or telemetry. Missing token account fields remain unavailable, not zero. Values are estimates based on current supported price observations. This wallet-only response does not inherently display CoinGecko data; if it uses such data, include attribution.
+Do not echo the submitted reserve address. The endpoint must validate Base58 public-key format, cap request frequency and provider work, avoid request-body logging, avoid cache/CDN storage, and return no submitted address or address-derived identifier in errors or telemetry. Missing token account fields remain unavailable, not zero. Values are estimates based on current supported price observations. If the response includes CoinGecko-derived data, retain attribution.
 
 ### `GET /api/replays?symbol=USDe&from=...&to=...`
 
@@ -325,10 +337,35 @@ Date range and result count must be bounded. Validation metrics are null when th
 
 ```json
 {
-  "methodology_version": "1.0",
+  "methodology_version": "1.1",
   "score_range": { "min": 0, "max": 100, "higher_is_healthier": true },
+  "weights": {
+    "price_deviation": 35,
+    "pool_skew": 25,
+    "liquidity_drop": 15,
+    "oracle_health": 15,
+    "holder_concentration": 10
+  },
   "signals": ["price_deviation", "pool_skew", "liquidity_drop", "oracle_health", "holder_concentration"],
   "status_tiers": ["Normal", "Watch", "Warning", "Critical", "Unknown"],
+  "alert_rules": {
+    "consecutive_readings": 2,
+    "cooldown_minutes": 60,
+    "alertable_tiers": ["Warning", "Critical"],
+    "cooldown_scope": "Latest alert per asset; Warning-to-Critical escalation bypasses cooldown.",
+    "watch_behavior": "Watch is displayed in dashboards and briefs but does not trigger push alerts."
+  },
+  "protocol_risk_guidance": {
+    "scope": "Deterministic economic/logic decision support; not smart-contract auditing or exploit detection.",
+    "vectors": [
+      "Oracle-Lag Borrow Arbitrage",
+      "Liquidation Exit-Liquidity Trap",
+      "Canary-Pool Pre-Depeg Drain",
+      "Concentration & Authority Tail Risk",
+      "Normal Baseline"
+    ],
+    "unknown_policy": "Unavailable or stale signal evidence remains Unknown and is never represented as clear."
+  },
   "limitations": ["Polling interval limits detection timing.", "Optional holder and oracle feeds may be unavailable."],
   "sources": ["CoinGecko Onchain API", "Pyth Hermes REST", "Helius Solana RPC"],
   "attribution": "Data by CoinGecko API"
@@ -337,8 +374,8 @@ Date range and result count must be bounded. Validation metrics are null when th
 
 ## 4. Privacy and schema review checklist
 
-- There is no `wallets`, `scans`, `owners`, or user-address column.
+- There is no `wallets`, `scans`, `owners`, or submitted-address column.
 - Raw payloads and error metadata are scrubbed before persistence.
-- Wallet exposure does not write any request data to Supabase.
+- Collateral Stress does not write any request data to Supabase.
 - Any proposed table/column addition is checked against this prohibition.
 - API examples use placeholders or known public mint/pool identifiers only; never include private credentials.

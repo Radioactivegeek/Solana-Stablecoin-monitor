@@ -2,13 +2,13 @@
 
 ## 1. Threat model
 
-This is a public hackathon repository and public analytics service. Assume source, docs, screenshots, workflow logs, issue comments, telemetry, browser bundles, and API responses can be read by anyone. The project handles provider credentials, database connection strings, a public Helius RPC URL/key, public-chain data, and user-submitted public wallet addresses. It does not require custody, signing, or private-key handling.
+This is a public hackathon repository and public analytics service. Assume source, docs, screenshots, workflow logs, issue comments, telemetry, browser bundles, and API responses can be read by anyone. The project handles provider credentials, database connection strings, a public Helius RPC URL/key, public-chain data, and submitted protocol reserve addresses. It does not require custody, signing, or private-key handling.
 
 | Asset / boundary | Threat | Required control |
 |---|---|---|
 | CoinGecko, Pyth, Supabase, Helius credentials | Accidental commit, frontend leak, log leak, build artifact exposure | Secret stores; server-only variables; scans; inspect diffs and deployment output |
 | Supabase data | Unauthorized write/read, SQL injection, credential overreach | TLS, least privilege, parameterized SQL, separate pooler modes, restricted route methods |
-| Wallet address input | Persistence, request logging, cache retention, address enumeration abuse | Ephemeral read-only request, no body logging, no persistence, rate limit, no-store |
+| Protocol reserve address input | Persistence, request logging, cache retention, address enumeration abuse | Ephemeral read-only request, no body logging, no persistence, rate limit, no-store |
 | Provider responses | Malformed/adversarial text, incorrect units, stale or poisoned values | Strict schema/range/source validation; explicit provenance and freshness |
 | Alert channels | Spoofed or excessive alert delivery, webhook leakage | Secrets in server environment; bounded retries; cooldown; redact logs |
 | CI workflows | Secret exfiltration or compromised dependency/action | Minimal permissions, reviewed pinned actions, no untrusted PR secret exposure, dependency review |
@@ -37,16 +37,16 @@ Before every push, inspect `git diff --check`, `git diff --cached`, and `git sta
 - Keep role permissions narrow: collector may write required telemetry; public API read access should be read-only and restricted to necessary tables/columns. Do not use service-role credentials in browser code.
 - Use parameterized queries exclusively. Never construct SQL by string-interpolating symbols, request values, provider payloads, or addresses.
 - Apply query and statement timeouts; paginate/bound history and replay outputs; avoid returning raw database rows without projection.
-- Schema has no wallet address column. Avoid database query logs containing request parameters.
+- Schema has no submitted reserve-address column. Avoid database query logs containing request parameters.
 
-## 5. Wallet Exposure endpoint
+## 5. Collateral Stress endpoint
 
 - Accept only a syntactically valid Solana Base58 public key of the expected decoded length (32 bytes). Reject malformed values before making RPC calls.
 - Use read-only `getTokenAccountsByOwner` RPC calls; never request a signature, transaction, or wallet connection. Treat RPC output as untrusted and validate account owner, mint, token program, decimals, and amount shape.
-- Rate-limit per client using a privacy-conscious mechanism and cap response size/provider calls. Do not use the wallet address itself as a logged rate-limit key.
-- Ensure request body, address, RPC URL, returned account list, and address-derived identifiers are excluded from application logs, analytics, traces, exception reports, and persistent caches.
+- Rate-limit per client using a privacy-conscious mechanism and cap response size/provider calls. Do not use the submitted reserve address itself as a logged rate-limit key.
+- Ensure request body, reserve address, RPC URL, returned account list, and address-derived identifiers are excluded from application logs, analytics, traces, exception reports, and persistent caches.
 - Return `Cache-Control: no-store`; prevent CDN caching. Do not echo the address in errors or response payload.
-- Make the request flow ephemeral. Do not add database tables, columns, telemetry events, or fixtures for submitted addresses.
+- The canonical endpoint is `POST /api/collateral-stress`; the legacy `POST /api/wallet-exposure` handler remains compatible. Keep the request flow ephemeral and do not add database tables, columns, telemetry events, or fixtures for submitted addresses.
 
 ## 6. CoinGecko API terms and attribution
 
@@ -66,10 +66,10 @@ Before every push, inspect `git diff --check`, `git diff --cached`, and `git sta
 
 - Keep all third-party credentialed calls in Python or Next.js Route Handlers. Client code receives only the minimum public, validated response.
 - Validate path/query/body input, cap ranges and result sizes, and return safe errors without stack traces or provider payload dumps.
-- Set CORS deliberately; public dashboard data may be read-only, while wallet exposure is rate-limited and no-store.
+- Set CORS deliberately; public dashboard data may be read-only, while collateral-stress address scans are rate-limited, POST-only, and no-store.
 - Set security headers and avoid unsafe HTML rendering of provider-provided labels or metadata.
 - For GitHub Actions, grant minimal `permissions`, pin third-party actions to reviewed commit SHAs, set job timeouts, and avoid shell execution of untrusted data.
-- Keep raw API logs bounded and sanitized. Define retention before enabling raw payload storage; never log auth headers or wallet inputs.
+- Keep raw API logs bounded and sanitized. Define retention before enabling raw payload storage; never log auth headers or submitted reserve addresses.
 - Persist only endpoint paths or query-free `scheme://host/path` values in `raw_api_logs.endpoint`. Never store request query parameters; the collector scrubs existing legacy endpoints before the next collection run.
 
 ## 9. Release checklist

@@ -1,0 +1,16 @@
+{
+  "fixture_scope": "Unit-test contract only; these values are not market history and are never published as replay data.",
+  "payload": {
+    "data": {
+      "attributes": {
+        "ohlcv_list": [
+          [1790000000, 1.0, 1.002, 0.998, 1.001, 12345.0],
+          [1790003600, 1.001, 1.003, 1.0, 1.002, null],
+          [1790007200, 1.002, 1.004, 1.001, 1.003, 23456.0],
+          [1790010800, 1.003, 1.004, 1.002, 0, 456.0],
+          [null, 1.0, 1.002, 0.998, 1.0, 789.0]
+        ]
+      }
+    }
+  }
+}
