@@ -337,17 +337,25 @@ Date range and result count must be bounded. Validation metrics are null when th
 
 ```json
 {
-  "methodology_version": "1.1",
+  "methodology_version": "2.0",
   "score_range": { "min": 0, "max": 100, "higher_is_healthier": true },
   "weights": {
-    "price_deviation": 35,
-    "pool_skew": 25,
-    "liquidity_drop": 15,
-    "oracle_health": 15,
-    "holder_concentration": 10
+    "peg_stability": 35,
+    "exit_depth": 35,
+    "liquidity_contraction": 15,
+    "holder_concentration": 15
   },
-  "signals": ["price_deviation", "pool_skew", "liquidity_drop", "oracle_health", "holder_concentration"],
+  "signals": ["peg_stability", "exit_depth", "liquidity_contraction", "holder_concentration"],
   "status_tiers": ["Normal", "Watch", "Warning", "Critical", "Unknown"],
+  "protocol_parameters": {
+    "risk_tier": "Normal | Watch | Warning | Critical | Unknown",
+    "backing_type": "fiat | crypto",
+    "suggested_max_ltv_pct": "number | null",
+    "suggested_liquidation_threshold_pct": "number | null",
+    "recommended_supply_cap_usd": "number | null (10x 2% exit depth, tier-adjusted)",
+    "guardrail_action": "string",
+    "economic_vector": "string"
+  },
   "alert_rules": {
     "consecutive_readings": 2,
     "cooldown_minutes": 60,
@@ -355,19 +363,8 @@ Date range and result count must be bounded. Validation metrics are null when th
     "cooldown_scope": "Latest alert per asset; Warning-to-Critical escalation bypasses cooldown.",
     "watch_behavior": "Watch is displayed in dashboards and briefs but does not trigger push alerts."
   },
-  "protocol_risk_guidance": {
-    "scope": "Deterministic economic/logic decision support; not smart-contract auditing or exploit detection.",
-    "vectors": [
-      "Oracle-Lag Borrow Arbitrage",
-      "Liquidation Exit-Liquidity Trap",
-      "Canary-Pool Pre-Depeg Drain",
-      "Concentration & Authority Tail Risk",
-      "Normal Baseline"
-    ],
-    "unknown_policy": "Unavailable or stale signal evidence remains Unknown and is never represented as clear."
-  },
-  "limitations": ["Polling interval limits detection timing.", "Optional holder and oracle feeds may be unavailable."],
-  "sources": ["CoinGecko Onchain API", "Pyth Hermes REST", "Helius Solana RPC"],
+  "limitations": ["Polling interval limits detection timing.", "Optional holder and liquidity-contraction pillars may be unavailable."],
+  "sources": ["CoinGecko Onchain API", "Solana public RPC"],
   "attribution": "Data by CoinGecko API"
 }
 ```

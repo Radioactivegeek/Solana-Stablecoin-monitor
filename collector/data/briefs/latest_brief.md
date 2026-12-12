@@ -2,23 +2,23 @@
 
 For stablecoin issuers, lending and borrowing protocols, vault curators, and depeg risk analysts.
 
-**Generated:** 2026-12-10 13:09 UTC
+**Generated:** 2026-12-12 16:51 UTC
 
-**Available collection window:** 2026-12-07 16:14 UTC — 2026-12-10 13:09 UTC (2.9 days of recorded collection)
+**Available collection window:** 2026-12-07 16:14 UTC — 2026-12-12 16:51 UTC (5.0 days of recorded collection)
 
 ## Executive Summary & Current Status
 
-Current observed status across 7 tracked assets: Critical 0, Warning 1, Watch 5, Unknown 1, Normal 0. The report includes 1589 stored asset snapshots and 228 collector runs in the trailing seven-day query window.
+Current observed status across 7 tracked assets: Critical 1, Warning 6, Watch 0, Unknown 0, Normal 0. The report includes 56 stored asset snapshots and 451 collector runs in the trailing seven-day query window.
 
 | Symbol | DEX Price | vs. $1.00 | Tracked Liquidity | Stable-Pair Dominance | Peg-Health Score | Status | Freshness |
 |:--|--:|--:|--:|--:|--:|:--|:--|
-| USDC | $1.004439 | +44.39 bps | $1,084,756.13 | 76.33% | 54.7/100 | Warning | Fresh · 9s |
-| USDT | $0.998816 | -11.84 bps | $5,840,177.96 | 76.33% | 81.2/100 | Watch | Fresh · 9s |
-| PYUSD | $0.998748 | -12.52 bps | $18,042,058.47 | 58.70% | 95.1/100 | Watch | Fresh · 9s |
-| USDS | $0.999870 | -1.30 bps | $672,781.15 | — | — | Unknown | Fresh · 9s |
-| USDG | $0.998280 | -17.20 bps | $19,908,371.28 | 70.40% | 83.8/100 | Watch | Fresh · 9s |
-| USDe | $0.994733 | -52.67 bps | $5,011,097.81 | 65.34% | 79.4/100 | Watch | Fresh · 9s |
-| USD1 | $0.998904 | -10.96 bps | $10,103,186.61 | 65.60% | 87.8/100 | Watch | Fresh · 9s |
+| USDC | $1.001679 | +16.79 bps | $48,399,801.61 | — | 73.4/100 | Warning | Fresh · 7m 11s |
+| USDT | $0.998203 | -17.97 bps | $3,226,483.34 | — | 48.2/100 | Critical | Fresh · 7m 11s |
+| PYUSD | $1.001669 | +16.69 bps | $18,121,067.60 | — | 61.2/100 | Warning | Fresh · 7m 11s |
+| USDS | $1.000670 | +6.70 bps | $666,395.85 | — | 55.3/100 | Warning | Fresh · 7m 11s |
+| USDG | $1.002662 | +26.62 bps | $21,420,583.49 | — | 69.9/100 | Warning | Fresh · 7m 11s |
+| USDe | $1.001955 | +19.55 bps | $5,116,877.78 | — | 64.6/100 | Warning | Fresh · 7m 11s |
+| USD1 | $1.001701 | +17.01 bps | $10,139,844.44 | — | 72.4/100 | Warning | Fresh · 7m 11s |
 
 A stale, missing, inactive, or invalid-timestamp snapshot is shown as `Unknown` with no score. Delayed observations retain their recorded score/status but are not new market quotes.
 
@@ -26,80 +26,79 @@ A stale, missing, inactive, or invalid-timestamp snapshot is shown as `Unknown` 
 
 Economic-pattern labels are decision-support only; they are not smart-contract audits, exploit findings, or guarantees of loss prevention.
 
-- **USDC · Warning:** Thin Exit Depth — Tighten Caps.
-- **USDT · Watch:** Oracle-Lag Watch.
-- **PYUSD · Watch:** Canary-Pool Skew.
-- **USDS · Unknown:** Concentration / Authority Review.
-- **USDG · Watch:** Concentration / Authority Review.
-- **USDe · Watch:** Concentration / Authority Review.
-- **USD1 · Watch:** Oracle-Lag Watch.
+- **USDC · Warning:** Thin Exit Depth — Cap Supply ($48.2M).
+- **USDT · Critical:** Pause Borrows — Review Liquidation Incentives ($0).
+- **PYUSD · Warning:** Thin Exit Depth — Cap Supply ($18.0M).
+- **USDS · Warning:** Thin Exit Depth — Cap Supply ($663K).
+- **USDG · Warning:** Thin Exit Depth — Cap Supply ($21.3M).
+- **USDe · Warning:** Thin Exit Depth — Cap Supply ($5.1M).
+- **USD1 · Warning:** Thin Exit Depth — Cap Supply ($10.1M).
 
 ## Notable Changes & Stress Events
 
-Changes compare the first and last available non-null observations within the requested trailing seven-day window (2026-12-03 13:09 UTC onward). Missing endpoints are omitted, not filled.
+Changes compare the first and last available non-null observations within the requested trailing seven-day window (2026-12-05 16:51 UTC onward). Missing endpoints are omitted, not filled.
 
 ### Largest DEX price shifts
-- **USDe:** $0.999880 → $0.994733 (-51.47 bps).
-- **USDS:** $1.003898 → $0.999870 (-40.28 bps).
-- **USDC:** $1.000501 → $1.004439 (+39.37 bps).
+- **USDe:** $1.008900 → $1.001955 (-69.45 bps).
+- **USD1:** $0.996177 → $1.001701 (+55.24 bps).
+- **USDG:** $1.000176 → $1.002662 (+24.86 bps).
 
 ### Largest tracked-liquidity shifts
-- **USDC:** $7,896,757,900.83 → $1,084,756.13 (-$7,895,673,144.71; -100.0%).
-- **USDG:** $21,326,532.74 → $19,908,371.28 (-$1,418,161.46; -6.6%).
-- **PYUSD:** $18,927,200.67 → $18,042,058.47 (-$885,142.19; -4.7%).
+- **USDC:** $47,699,261.54 → $48,399,801.61 ($700,540.07; 1.5%).
+- **USDT:** $3,393,086.47 → $3,226,483.34 (-$166,603.13; -4.9%).
+- **USD1:** $10,118,452.52 → $10,139,844.44 ($21,391.92; 0.2%).
 
 ### Largest stable-pair dominance shifts
-- **USDC:** 100.00% → 76.33% (-23.67 percentage points).
-- **PYUSD:** 75.64% → 58.70% (-16.94 percentage points).
-- **USDe:** 81.57% → 65.34% (-16.22 percentage points).
+- Insufficient comparable stable-pair observations to calculate a dominance shift.
 
-### Triggered alerts (72 total in window)
-- 2026-12-10 13:01 UTC — **USDe Warning** (Warning → Warning; score 79.3/100): health score threshold.
-- 2026-12-10 12:01 UTC — **USDC Warning** (Warning → Warning; score 79.1/100): health score threshold.
-- 2026-12-10 11:31 UTC — **USDT Warning** (Warning → Warning; score 64.9/100): health score threshold.
-- 2026-12-10 11:16 UTC — **USDe Warning** (Warning → Warning; score 72.9/100): price_deviation.
-- 2026-12-10 10:16 UTC — **USDe Warning** (Warning → Warning; score 73.1/100): price_deviation.
-- 2026-12-10 09:31 UTC — **USDT Warning** (Warning → Warning; score 60.5/100): health score threshold.
-- 2026-12-10 09:16 UTC — **USDe Warning** (Warning → Warning; score 70.5/100): price_deviation.
-- 2026-12-10 09:01 UTC — **USDC Warning** (Warning → Warning; score 70.5/100): health score threshold.
-- 2026-12-10 08:16 UTC — **USDT Warning** (Warning → Warning; score 64.8/100): health score threshold.
-- 2026-12-10 06:46 UTC — **USDT Warning** (Warning → Warning; score 70.1/100): health score threshold.
-- 2026-12-10 06:16 UTC — **USDe Warning** (Warning → Warning; score 63.0/100): price_deviation.
-- 2026-12-10 05:31 UTC — **USDT Warning** (Warning → Warning; score 60.4/100): health score threshold.
-- 2026-12-10 05:16 UTC — **USDe Warning** (Warning → Warning; score 64.5/100): price_deviation.
-- 2026-12-10 05:01 UTC — **USDC Warning** (Warning → Warning; score 66.6/100): health score threshold.
-- 2026-12-10 04:01 UTC — **USDe Warning** (Warning → Warning; score 66.1/100): price_deviation.
-- 2026-12-10 03:46 UTC — **USDC Warning** (Warning → Warning; score 66.4/100): health score threshold.
-- 2026-12-10 03:31 UTC — **USDT Warning** (Warning → Warning; score 66.8/100): health score threshold.
-- 2026-12-10 03:01 UTC — **USDe Warning** (Warning → Warning; score 68.1/100): price_deviation.
-- 2026-12-10 01:46 UTC — **USDe Warning** (Warning → Warning; score 64.5/100): price_deviation.
-- 2026-12-09 20:46 UTC — **USDe Warning** (Warning → Warning; score 76.7/100): price_deviation.
-- 2026-12-09 20:16 UTC — **USDT Warning** (Warning → Warning; score 62.3/100): health score threshold.
-- 2026-12-09 19:46 UTC — **USDe Warning** (Warning → Warning; score 73.9/100): price_deviation.
-- 2026-12-09 17:02 UTC — **USDC Warning** (Warning → Warning; score 72.2/100): health score threshold.
-- 2026-12-09 16:01 UTC — **USDT Warning** (Warning → Warning; score 71.3/100): health score threshold.
-- 2026-12-09 15:01 UTC — **USDC Warning** (Warning → Warning; score 73.5/100): health score threshold.
-- Showing the latest 25 of 72 stored alerts.
+### Triggered alerts (163 total in window)
+- 2026-12-12 16:07 UTC — **USDC Warning** (Warning → Warning; score 74.0/100): liquidity_health, holder_risk.
+- 2026-12-12 16:05 UTC — **USDT Critical** (Critical → Critical; score 41.4/100): exit_depth, liquidity_health, holder_risk, cross_pool_spread.
+- 2026-12-12 16:05 UTC — **USDG Warning** (Warning → Warning; score 62.7/100): sell_pressure, holder_risk.
+- 2026-12-12 16:05 UTC — **USDS Critical** (Critical → Critical; score 54.7/100): exit_depth, liquidity_health, holder_risk.
+- 2026-12-12 16:05 UTC — **USD1 Warning** (Warning → Warning; score 66.3/100): exit_depth, holder_risk, cross_pool_spread.
+- 2026-12-12 16:05 UTC — **PYUSD Warning** (Warning → Warning; score 67.7/100): exit_depth, sell_pressure, holder_risk.
+- 2026-12-12 16:04 UTC — **USDe Critical** (Warning → Critical; score 44.7/100): peg_stability, exit_depth, holder_risk, cross_pool_spread.
+- 2026-12-12 15:31 UTC — **USDe Warning** (Warning → Warning; score 66.3/100): price_deviation.
+- 2026-12-12 14:31 UTC — **USDT Warning** (Warning → Warning; score 73.6/100): health score threshold.
+- 2026-12-12 14:24 UTC — **USDe Critical** (Warning → Critical; score 33.0/100): peg_stability, exit_depth.
+- 2026-12-12 14:16 UTC — **USDC Warning** (Warning → Warning; score 68.5/100): health score threshold.
+- 2026-12-12 13:31 UTC — **USDe Warning** (Warning → Warning; score 73.0/100): price_deviation.
+- 2026-12-12 13:01 UTC — **USDT Warning** (Warning → Warning; score 66.0/100): health score threshold.
+- 2026-12-12 12:16 UTC — **USDe Warning** (Warning → Warning; score 67.8/100): price_deviation.
+- 2026-12-12 12:01 UTC — **USDC Warning** (Warning → Warning; score 72.4/100): health score threshold.
+- 2026-12-12 11:11 UTC — **USDS Warning** (Warning → Warning; score 53.4/100): exit_depth.
+- 2026-12-12 11:11 UTC — **USD1 Warning** (Warning → Warning; score 57.5/100): exit_depth.
+- 2026-12-12 11:04 UTC — **USDe Critical** (Warning → Critical; score 44.5/100): peg_stability, exit_depth.
+- 2026-12-12 11:01 UTC — **USDe Warning** (Warning → Warning; score 67.8/100): price_deviation.
+- 2026-12-12 10:16 UTC — **USDT Warning** (Warning → Warning; score 65.7/100): health score threshold.
+- 2026-12-12 10:01 UTC — **USDC Warning** (Warning → Warning; score 67.3/100): health score threshold.
+- 2026-12-12 09:46 UTC — **USDe Warning** (Warning → Warning; score 67.9/100): price_deviation.
+- 2026-12-12 08:46 UTC — **USDT Warning** (Warning → Warning; score 69.0/100): health score threshold.
+- 2026-12-12 08:01 UTC — **USDG Warning** (Warning → Warning; score 81.8/100): health score threshold.
+- 2026-12-12 08:01 UTC — **USDe Warning** (Warning → Warning; score 65.2/100): price_deviation.
+- Showing the latest 25 of 163 stored alerts.
 
 ## Collector Uptime & Data Coverage
 
-- **Observed runs:** 228 (0 succeeded, 227 partial, 1 failed, 0 still marked running).
-- **Observed polling cadence:** mean 18.2 minutes; median 14.8 minutes, calculated from differences between actual `started_at` timestamps.
+- **Observed runs:** 451 (8 succeeded, 440 partial, 2 failed, 1 still marked running).
+- **Observed polling cadence:** mean 16.1 minutes; median 14.7 minutes, calculated from differences between actual `started_at` timestamps.
 
 | Signal | Available observations | Unavailable observations |
 |:--|--:|--:|
-| Price Deviation | 1575/1589 | 14/1589 |
-| Stable-Pool Skew | 1328/1589 | 261/1589 |
-| Liquidity Drop | 1043/1589 | 546/1589 |
-| Pyth Oracle Health | 0/1589 | 1589/1589 |
-| Holder Concentration | 1554/1589 | 35/1589 |
+| Peg Stability | 56/56 | 0/56 |
+| Exit Depth & Slippage | 56/56 | 0/56 |
+| Liquidity Health | 28/56 | 28/56 |
+| Sell Pressure | 28/56 | 28/56 |
+| Holder Risk | 28/56 | 28/56 |
+| Cross-Pool Spread | 28/56 | 28/56 |
 
-Signal availability is counted from stored `signal_scores_json` records; missing fields count as unavailable, never as zero or healthy. Pyth Oracle Health availability is the persisted oracle-signal observation. Pool Skew availability reflects the scored stable-pool reserve evidence.
-The base Supabase `pools` schema does not persist per-pool vault-resolution state. This report therefore cannot distinguish an unresolved vault mapping from a provider/RPC null; both remain visible as unavailable Pool Skew rather than inferred reserves.
+Signal availability is counted from stored `signal_scores_json` records; missing fields count as unavailable, never as zero or healthy. The six pillars are Peg Stability (25%), Exit Depth & Slippage Curve (25%), Liquidity Health (20%), Sell Pressure (15%), Holder Risk (10%), and Cross-Pool Spread (5%).
+Historical and OHLCV-only captures do not contain 24h liquidity contraction or holder concentration; those pillars remain unavailable and their weights are renormalized rather than inferred.
 
 ## Methodology & Disclaimer
 
-The version 1.1 score is a weighted 0–100 health indicator. Price Deviation (35%) and verified Stable-Pool Skew (25%) are required; missing optional-signal weights are renormalized, and missing required evidence yields `Unknown` with a null score. Watch is shown in dashboard and brief status but does not trigger push alerts; Warning/Critical alerts require two consecutive readings and use recovery hysteresis. A 60-minute cooldown is checked against the asset's latest alert, with Warning-to-Critical escalation bypass.
+The version 2.0 score is a Gauntlet/Chaos Labs-aligned 0–100 health indicator. Peg Stability is required; missing optional-pillar weights are renormalized, and missing or stale price evidence yields `Unknown` with a null score. Each asset also carries deterministic protocol parameters by risk band: 90/95 Normal, 80/90 Watch, 60/80 Warning, 30/60 Critical max LTV and liquidation threshold, with a supply cap sized to 10x, 5x, or 2x the 2% exit depth. Watch is shown in dashboard and brief status but does not trigger push alerts; Warning/Critical alerts require two consecutive readings and use recovery hysteresis. A 60-minute cooldown is checked against the asset's latest alert, with Warning-to-Critical escalation bypass.
 
 Read the full [methodology](/methodology). Guardrails describe potential economic/logic failure patterns for protocol risk review; they are not smart-contract audits or exploit detection. This monitor flags stress within the polling interval, is not insurance, and cannot move funds. Changes are calculated from stored observations; they are not forecasts or executable liquidity quotes.
 

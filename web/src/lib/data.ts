@@ -130,6 +130,22 @@ function numeric(value: DbNumeric): number | null {
   return Number.isFinite(result) ? result : null;
 }
 
+function record(value: unknown): JsonRecord | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : null;
+}
+
+function pillarRaw(document: JsonRecord, pillar: string): JsonRecord {
+  const signals = record(document.signals) ?? record(document.pillars);
+  const signal = signals ? record(signals[pillar]) : null;
+  return record(signal?.raw) ?? {};
+}
+
+function protocolParameters(document: JsonRecord): JsonRecord {
+  return record(document.protocol_parameters) ?? {};
+}
+
 function isoTime(value: DbTime): string | null {
   if (value === null) return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -171,6 +187,7 @@ export async function getOverviewData() {
         SELECT *
         FROM asset_snapshots a
         WHERE a.stablecoin_id = s.id
+          AND jsonb_exists(a.signal_scores_json, 'protocol_parameters')
         ORDER BY a.captured_at DESC
         LIMIT 1
       ) snap ON TRUE
@@ -220,6 +237,11 @@ export async function getOverviewData() {
     const breachedSignals = numeric(
       (row.signal_scores_json?.breached_signal_count as DbNumeric | undefined) ?? null,
     );
+    const parameters = protocolParameters(row.signal_scores_json);
+    const depthRaw = pillarRaw(row.signal_scores_json, "exit_depth");
+    const pegRaw = pillarRaw(row.signal_scores_json, "peg_stability");
+    const sellRaw = pillarRaw(row.signal_scores_json, "sell_pressure");
+    const holderRaw = pillarRaw(row.signal_scores_json, "holder_risk");
     return {
       symbol: row.symbol,
       name: row.name,
@@ -231,11 +253,43 @@ export async function getOverviewData() {
       deviation_bps: numeric(row.dex_price_usd) === null
         ? null
         : (numeric(row.dex_price_usd)! - 1) * 10_000,
+      peg_dev_bps: numeric((pegRaw.peg_dev_bps as DbNumeric | undefined) ?? null),
+      persistence_1h_pct: numeric(
+        (pegRaw.persistence_1h as DbNumeric | undefined) ?? null,
+      ),
+      volatility_24h_pct: numeric(
+        (pegRaw.volatility_24h_pct as DbNumeric | undefined) ?? null,
+      ),
       oracle_price_usd: numeric(row.oracle_price_usd),
       oracle_age_sec: numeric(row.oracle_age_sec),
       dex_oracle_spread_pct: numeric(row.dex_oracle_spread_pct),
       total_liquidity_usd: numeric(row.total_liquidity_usd),
       liquidity_24h_change_pct: numeric(row.liquidity_24h_change_pct),
+      exit_depth_2pct_usd: numeric(
+        (depthRaw.exit_depth_2pct_usd as DbNumeric | undefined) ?? null,
+      ),
+      slippage_10m_pct: numeric(
+        (depthRaw.slippage_10m_pct as DbNumeric | undefined) ?? null,
+      ),
+      sell_pressure_ratio: numeric(
+        (sellRaw.sell_pressure_ratio as DbNumeric | undefined) ?? null,
+      ),
+      non_exchange_top10_pct: numeric(
+        (holderRaw.non_exchange_top10_pct as DbNumeric | undefined) ?? null,
+      ),
+      recommended_supply_cap_usd: numeric(
+        (parameters.recommended_supply_cap_usd as DbNumeric | undefined) ?? null,
+      ),
+      suggested_max_ltv_pct: numeric(
+        (parameters.suggested_max_ltv_pct as DbNumeric | undefined) ?? null,
+      ),
+      suggested_liquidation_threshold_pct: numeric(
+        (parameters.suggested_liquidation_threshold_pct as DbNumeric | undefined) ?? null,
+      ),
+      guardrail_action:
+        typeof parameters.guardrail_action === "string"
+          ? parameters.guardrail_action
+          : null,
       worst_pool_dominance_pct: numeric(row.worst_pool_dominance_pct),
       worst_pool_zscore: numeric(row.worst_pool_zscore),
       top10_holder_share_pct: numeric(row.top10_holder_share_pct),
@@ -280,6 +334,59 @@ export async function getOverviewData() {
   };
 }
 
+interface OverviewHistoryRow {
+  symbol: string;
+  captured_at: DbTime;
+  dex_price_usd: DbNumeric;
+  peg_health_score: DbNumeric;
+}
+
+export interface OverviewHistoryPoint {
+  captured_at: string;
+  dex_price_usd: number | null;
+  score: number | null;
+}
+
+export async function getOverviewPriceHistories(
+  limitPerAsset = 168,
+): Promise<Record<string, OverviewHistoryPoint[]>> {
+  const db = getDb();
+  const rows = await db<OverviewHistoryRow[]>`
+    WITH ranked AS (
+      SELECT
+        s.symbol,
+        a.captured_at,
+        a.dex_price_usd,
+        a.peg_health_score,
+        ROW_NUMBER() OVER (PARTITION BY s.id ORDER BY a.captured_at DESC) AS rn
+      FROM asset_snapshots a
+      JOIN stablecoins s ON s.id = a.stablecoin_id
+      WHERE s.is_active = TRUE
+        AND a.dex_price_usd IS NOT NULL
+        AND jsonb_exists(a.signal_scores_json, 'protocol_parameters')
+    )
+    SELECT symbol, captured_at, dex_price_usd, peg_health_score
+    FROM ranked
+    WHERE rn <= ${limitPerAsset}
+    ORDER BY symbol ASC, captured_at ASC
+  `;
+
+  const grouped: Record<string, OverviewHistoryPoint[]> = {};
+  for (const row of rows) {
+    const capturedAt = isoTime(row.captured_at);
+    if (!capturedAt) continue;
+    if (!grouped[row.symbol]) {
+      grouped[row.symbol] = [];
+    }
+    grouped[row.symbol].push({
+      captured_at: capturedAt,
+      dex_price_usd: numeric(row.dex_price_usd),
+      score: numeric(row.peg_health_score),
+    });
+  }
+  return grouped;
+}
+
 export async function getAssetData(symbol: string) {
   const db = getDb();
   const assets = await db<AssetRow[]>`
@@ -300,6 +407,7 @@ export async function getAssetData(symbol: string) {
         peg_health_score, status, captured_at
       FROM asset_snapshots
       WHERE stablecoin_id = ${asset.id}
+        AND jsonb_exists(signal_scores_json, 'protocol_parameters')
       ORDER BY captured_at DESC
       LIMIT 1
     `;
@@ -308,6 +416,7 @@ export async function getAssetData(symbol: string) {
       FROM asset_snapshots
       WHERE stablecoin_id = ${asset.id}
         AND captured_at >= now() - interval '7 days'
+        AND jsonb_exists(signal_scores_json, 'protocol_parameters')
       ORDER BY captured_at DESC
       LIMIT 500
     `;
@@ -325,6 +434,8 @@ export async function getAssetData(symbol: string) {
         LIMIT 1
       ) ps ON TRUE
       WHERE p.stablecoin_id = ${asset.id}
+        AND ps.captured_at IS NOT NULL
+        AND ps.captured_at >= now() - interval '2 days'
       ORDER BY p.is_canary_pool, p.pool_address
     `;
   const holderRows = await db<HolderRow[]>`
@@ -351,7 +462,7 @@ export async function getAssetData(symbol: string) {
   const snapshotIsStale = observedAge.freshness === "stale";
   const pools = poolRows.map((row) => {
     const liquidity = numeric(row.liquidity_usd);
-    const impactDepthEstimates = [1, 3, 5].map((impactPct) => ({
+    const impactDepthEstimates = [1, 2, 5].map((impactPct) => ({
       price_impact_pct: impactPct,
       estimated_depth_usd: liquidity === null
         ? null
@@ -405,6 +516,10 @@ export async function getAssetData(symbol: string) {
           peg_health_score: snapshotIsStale ? null : numeric(snapshot.peg_health_score),
           status: snapshotIsStale ? "Unknown" : snapshot.status,
           captured_at: snapshotCapturedAt,
+          pillars: record(snapshot.signal_scores_json.signals) ?? {},
+          protocol_parameters: snapshotIsStale
+            ? {}
+            : protocolParameters(snapshot.signal_scores_json),
         }
       : null,
     snapshot_freshness: observedAge.freshness,
@@ -438,29 +553,80 @@ export async function getMethodologyData() {
   `;
 
   return {
-    methodology_version: "1.1",
+    methodology_version: "2.0",
     score_range: { min: 0, max: 100, higher_is_healthier: true },
     weights: {
-      price_deviation: 35,
-      pool_skew: 25,
-      liquidity_drop: 15,
-      oracle_health: 15,
-      holder_concentration: 10,
+      peg_stability: 25,
+      exit_depth: 25,
+      liquidity_health: 20,
+      sell_pressure: 15,
+      holder_risk: 10,
+      cross_pool_spread: 5,
     },
-    thresholds: {
-      price_deviation_pct: { watch: 0.3, warning: 0.75, critical: 1.5 },
-      pool_skew: {
-        watch_zscore: 2,
-        warning_zscore: 3,
-        critical_zscore: 4,
-        warning_dominance_pct: 75,
-        critical_dominance_pct: 85,
-        minimum_pool_liquidity_usd: 100_000,
-        baseline_observations: 24,
+    pillars: [
+      {
+        id: "peg_stability",
+        label: "Peg Stability",
+        weight: 25,
+        summary:
+          "Reserve-weighted median DEX price plus 5m/15m/1h persistence of >50 bps breaches and recovery time.",
       },
-      liquidity_drop_pct: { watch: -20, warning: -35, critical: -50 },
-      oracle: { watch_spread_pct: 0.25, warning_spread_pct: 0.5, critical_spread_pct: 1 },
-      holder_delta_points: { watch: 0, warning: 5, critical: 10 },
+      {
+        id: "exit_depth",
+        label: "Exit Depth & Slippage Curve",
+        weight: 25,
+        summary:
+          "Constant-product exit slippage at $1M / $10M / $50M and 2% executable depth across verified stable pools.",
+      },
+      {
+        id: "liquidity_health",
+        label: "Liquidity Health",
+        weight: 20,
+        summary:
+          "24h volume-to-liquidity turnover, 5m volume surge, and active pool-count trend.",
+      },
+      {
+        id: "sell_pressure",
+        label: "Sell Pressure",
+        weight: 15,
+        summary:
+          "5m sell share, unique-seller ratio, and coordinated-sell detection from observed trades.",
+      },
+      {
+        id: "holder_risk",
+        label: "Holder Risk",
+        weight: 10,
+        summary:
+          "Non-exchange top-10 concentration with exchange/protocol share separation and 24h churn.",
+      },
+      {
+        id: "cross_pool_spread",
+        label: "Cross-Pool Spread",
+        weight: 5,
+        summary:
+          "Price dispersion across verified pools in bps, with a single-pool glitch filter.",
+      },
+    ],
+    thresholds: {
+      peg_deviation_bps: { watch: 25, warning: 60, critical: 125 },
+      persistence_threshold_pct: 0.5,
+      exit_slippage_10m_pct: { normal: 0.25, watch: 0.65, warning: 2.0 },
+      vol_to_liq_ratio: { normal: 0.1, warning: 0.18, critical: 0.25 },
+      sell_pressure_ratio: { watch: 0.6, warning: 0.65, critical: 0.75 },
+      non_exchange_top10_pct: { watch: 15, warning: 25, critical: 40 },
+      dispersion_bps: { watch: 10, warning: 25, critical: 50 },
+      max_ltv_pct: {
+        Normal: 90,
+        Watch: 80,
+        Warning: 60,
+        Critical: 30,
+      },
+      liquidation_threshold_pct: {
+        Normal: 95,
+        Watch: 90,
+        Warning: 80,
+        Critical: 60,
+      },
     },
     dashboard_freshness: {
       fresh_through_minutes: 20,
@@ -475,62 +641,18 @@ export async function getMethodologyData() {
       alertable_tiers: ["Warning", "Critical"],
       cooldown_scope: "Latest alert per asset; Warning-to-Critical escalation bypasses cooldown.",
       watch_behavior: "Watch is displayed in dashboards and briefs but does not trigger push alerts.",
-      hysteresis: "Two consecutive recovery readings; each active cause must clear its documented recovery margin.",
+      hysteresis: "Two consecutive recovery readings; healthy 90+ scores bypass held downgrades.",
     },
-    protocol_risk_guidance: {
-      scope: "Deterministic economic/logic failure pattern classification for decision support; not smart-contract auditing or exploit detection.",
-      vectors: [
-        {
-          id: "oracle_lag_borrow_arbitrage",
-          label: "Oracle-Lag Borrow Arbitrage",
-          trigger: "Fresh Pyth age at least 2× heartbeat, DEX/oracle spread at least 0.25%, or elevated stable-pool skew while the DEX price signal remains Normal.",
-          lending_guardrail: "Consider minimum-of-DEX-and-oracle collateral marks or a borrow-cap freeze/restriction under protocol policy.",
-          issuer_guardrail: "Review issuer mint/redeem operations against current DEX/oracle divergence.",
-        },
-        {
-          id: "liquidation_exit_liquidity_trap",
-          label: "Liquidation Exit-Liquidity Trap",
-          trigger: "Observed 24-hour tracked-liquidity decline of at least 20% or elevated eligible stable-pool skew.",
-          lending_guardrail: "Review lower maximum LTV, tighter supply/borrow caps, and liquidation incentives against actual market depth.",
-          issuer_guardrail: "Review redemption and market-support capacity; depth values are estimates, not executable liquidity.",
-        },
-        {
-          id: "canary_pool_pre_depeg_drain",
-          label: "Canary-Pool Pre-Depeg Drain",
-          trigger: "Observed designated-canary or sub-$100k stable-pool reserve dominance of at least 75%.",
-          lending_guardrail: "Heighten monitoring and review whether small-pool signals warrant temporary risk limits.",
-          issuer_guardrail: "Review redemption-queue assumptions and operational readiness.",
-        },
-        {
-          id: "concentration_authority_tail_risk",
-          label: "Concentration & Authority Tail Risk",
-          trigger: "A positive top-10 holder-share delta or registry metadata reports active mint/freeze authority.",
-          lending_guardrail: "Review vault isolation and collateral/counterparty concentration limits.",
-          issuer_guardrail: "Review mint/freeze authority controls and emergency redemption procedures.",
-        },
-        {
-          id: "normal_baseline",
-          label: "Normal Baseline",
-          trigger: "Overall status is Normal.",
-          lending_guardrail: "Maintain institution-approved standard lending parameters; do not treat unknown vectors as clear.",
-          issuer_guardrail: "Continue baseline operations only under current controls; unknown vectors remain unassessed.",
-        },
-      ],
-      unknown_policy: "Unavailable or stale signal evidence remains Unknown and is never represented as a clear vector.",
-      disclaimer: "Decision-support guardrails are not smart-contract audits, exploit findings, or guarantees of loss prevention.",
-    },
-    calibration_note:
-      "Only price deviation ≥1.50% or a confirmed fresh DEX/Pyth spread ≥1.00% unilaterally forces Critical. Stable-pool skew is liquidity-weighted, sub-$100k pools are canaries, and pool-only escalation is capped at Watch during bootstrap and Warning after a baseline confirms z ≥3.",
     limitations: [
       "Flags observable stress within the polling interval; it is not exploit detection or insurance.",
       "The monitor is read-only and cannot move funds.",
-      "Null and stale observations remain unavailable; optional-signal weights are renormalized.",
-      "Pool depth figures are liquidity-derived estimates, not executable quotes.",
+      "Null and stale observations remain unavailable; optional-pillar weights are renormalized.",
+      "Exit slippage uses a constant-product model scaled by a documented CLMM concentration multiplier; it is not an executable quote.",
+      "Historical replays leave order flow, holder, and spread pillars unavailable because hourly OHLCV does not contain them.",
     ],
     sources: [
-      "CoinGecko Onchain API — primary market and pool data",
-      "Pyth Hermes REST — supporting oracle verification",
-      "Helius Solana RPC — read-only reserve verification",
+      "CoinGecko Onchain API — market, pool, exit-depth, volume and holder telemetry",
+      "Solana public RPC — read-only mint verification and Collateral Stress balances",
     ],
     uptime_history: runs.map((run) => ({
       id: run.id,

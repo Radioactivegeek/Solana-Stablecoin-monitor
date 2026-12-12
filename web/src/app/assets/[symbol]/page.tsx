@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CircleHelp, Database, ExternalLink, ShieldCheck } from "lucide-react";
+import { AssetVisuals } from "@/components/AssetVisuals";
 import { CopyAddress } from "@/components/CopyAddress";
 import { FreshnessBadge } from "@/components/FreshnessBadge";
 import { PriceCharts } from "@/components/PriceCharts";
@@ -12,12 +13,22 @@ import { formatCompactUsd, formatDateTime, formatPercent, formatPrice, formatUsd
 export const dynamic = "force-dynamic";
 
 const signalNames = [
-  "price_deviation",
-  "pool_skew",
-  "liquidity_drop",
-  "oracle_health",
-  "holder_concentration",
-];
+  "peg_stability",
+  "exit_depth",
+  "liquidity_health",
+  "sell_pressure",
+  "holder_risk",
+  "cross_pool_spread",
+] as const;
+
+const PILLAR_WEIGHTS: Record<string, number> = {
+  peg_stability: 25,
+  exit_depth: 25,
+  liquidity_health: 20,
+  sell_pressure: 15,
+  holder_risk: 10,
+  cross_pool_spread: 5,
+};
 
 function record(value: unknown): JsonRecord | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -86,13 +97,17 @@ export default async function AssetDetailPage({
     && typeof snapshot?.signal_scores_json.breached_signal_count === "number"
     ? snapshot.signal_scores_json.breached_signal_count
     : null;
-  const worstDominance = snapshot?.worst_pool_dominance_pct ?? null;
   const holderShare = data.holder_snapshot?.top10_share_pct ?? snapshot?.top10_holder_share_pct ?? null;
-  const oracleSignal = getSignal(signalContainer, "oracle_health");
-  const oracleAvailable = oracleSignal?.available === true;
   const guidance = data.snapshot_freshness !== "stale"
     ? record(snapshot?.signal_scores_json.protocol_risk_guidance)
     : null;
+  const parameters = data.snapshot_freshness !== "stale"
+    ? record(snapshot?.signal_scores_json.protocol_parameters)
+    : null;
+  const exitDepthRaw = record(getSignal(signalContainer, "exit_depth")?.raw);
+  const pegRaw = record(getSignal(signalContainer, "peg_stability")?.raw);
+  const sellRaw = record(getSignal(signalContainer, "sell_pressure")?.raw);
+  const holderRaw = record(getSignal(signalContainer, "holder_risk")?.raw);
   const protocolVectors = Array.isArray(guidance?.vectors)
     ? guidance.vectors.map(record).filter((vector): vector is JsonRecord => vector !== null)
     : [];
@@ -119,7 +134,7 @@ export default async function AssetDetailPage({
         <div className="detail-score-block">
           <span className="field-label">Peg-health score</span>
           <strong className="detail-score tabular-nums">{healthScore === null ? "—" : healthScore.toFixed(1)}<small>{healthScore === null ? "" : " / 100"}</small></strong>
-          <span>{availableCount}/5 signals available</span>
+          <span>{availableCount}/6 pillars available</span>
         </div>
       </header>
 
@@ -130,9 +145,9 @@ export default async function AssetDetailPage({
           <small>{priceDeviation === null ? "Deviation unavailable" : `${priceDeviation > 0 ? "+" : ""}${(priceDeviation * 100).toFixed(2)} bps from peg`}</small>
         </div>
         <div className="asset-overview-cell">
-          <span className="field-label">Stable-pair dominance</span>
-          <strong className="tabular-nums">{formatPercent(worstDominance)}</strong>
-          <small>Liquidity-weighted eligible pools</small>
+          <span className="field-label">2% exit depth</span>
+          <strong className="tabular-nums">{formatCompactUsd(numberValue(exitDepthRaw?.exit_depth_2pct_usd))}</strong>
+          <small>24h vol {formatPercent(numberValue(pegRaw?.volatility_24h_pct))}</small>
         </div>
         <div className="asset-overview-cell">
           <span className="field-label">Tracked liquidity</span>
@@ -148,6 +163,59 @@ export default async function AssetDetailPage({
               ageSeconds={data.snapshot_age_sec}
             />
           </small>
+        </div>
+      </section>
+
+      <section className="section-block" aria-labelledby="guardrail-card-heading">
+        <div className="section-heading">
+          <div>
+            <h2 id="guardrail-card-heading">Protocol Parameter Guardrail</h2>
+            <p>Deterministic Gauntlet / Chaos Labs–aligned recommendations from the current pillar evidence.</p>
+          </div>
+          <span className="section-side-note">
+            {typeof parameters?.guardrail_action === "string" ? parameters.guardrail_action : "Evidence unavailable"}
+          </span>
+        </div>
+        <div className="panel protocol-parameter-card">
+          <div className="parameter-grid">
+            <div>
+              <span className="field-label">Suggested Max LTV</span>
+              <strong className="tabular-nums">
+                {numberValue(parameters?.suggested_max_ltv_pct) === null
+                  ? "Pause"
+                  : `${numberValue(parameters?.suggested_max_ltv_pct)}%`}
+              </strong>
+              <small>By risk-tier band</small>
+            </div>
+            <div>
+              <span className="field-label">Liquidation Threshold</span>
+              <strong className="tabular-nums">
+                {numberValue(parameters?.suggested_liquidation_threshold_pct) === null
+                  ? "—"
+                  : `${numberValue(parameters?.suggested_liquidation_threshold_pct)}%`}
+              </strong>
+              <small>Suggested threshold</small>
+            </div>
+            <div>
+              <span className="field-label">Safe Supply Cap</span>
+              <strong className="tabular-nums">{formatCompactUsd(numberValue(parameters?.recommended_supply_cap_usd))}</strong>
+              <small>Depth-scaled by band</small>
+            </div>
+            <div>
+              <span className="field-label">1h Peg Persistence</span>
+              <strong className="tabular-nums">
+                {numberValue(pegRaw?.persistence_1h) === null
+                  ? "—"
+                  : `${(numberValue(pegRaw?.persistence_1h)! * 100).toFixed(0)}%`}
+              </strong>
+              <small>Share of 1h candles &gt;50 bps off peg</small>
+            </div>
+          </div>
+          <p className="parameter-vector">
+            {typeof parameters?.economic_vector === "string"
+              ? parameters.economic_vector
+              : "Parameter guidance is unavailable because required price or liquidity evidence is missing or stale."}
+          </p>
         </div>
       </section>
 
@@ -171,8 +239,8 @@ export default async function AssetDetailPage({
       <section className="section-block" aria-labelledby="signals-heading">
         <div className="section-heading">
           <div>
-            <h2 id="signals-heading">Signal breakdown</h2>
-            <p>Measured inputs, health sub-scores, and normalized weights used in this observation.</p>
+            <h2 id="signals-heading">Six institutional pillars</h2>
+            <p>Measured inputs, pillar sub-scores, and normalized weights (25% / 25% / 20% / 15% / 10% / 5%).</p>
           </div>
           <span className="section-side-note">
             {availableCount} available · {breachedCount === null ? "—" : breachedCount} breached
@@ -207,8 +275,11 @@ export default async function AssetDetailPage({
                     <span className="field-label">Effective weight</span>
                     <strong className="tabular-nums">{weight === null ? "—" : `${weight.toFixed(2)}%`}</strong>
                   </div>
+                  <div>
+                    <span className="field-label">Base weight</span>
+                    <strong className="tabular-nums">{PILLAR_WEIGHTS[name]}%</strong>
+                  </div>
                 </div>
-                {signal?.bootstrap_mode === true ? <span className="bootstrap-note">Bootstrap mode · absolute dominance only</span> : null}
               </article>
             );
           })}
@@ -281,6 +352,17 @@ export default async function AssetDetailPage({
         </div>
       </section>
 
+      <AssetVisuals
+        slippage={[
+          { label: "$1M", slippage_pct: numberValue(exitDepthRaw?.slippage_1m_pct) },
+          { label: "$10M", slippage_pct: numberValue(exitDepthRaw?.slippage_10m_pct) },
+          { label: "$50M", slippage_pct: numberValue(exitDepthRaw?.slippage_50m_pct) },
+        ]}
+        sellPressureRatio={numberValue(sellRaw?.sell_pressure_ratio)}
+        nonExchangeTop10Pct={numberValue(holderRaw?.non_exchange_top10_pct)}
+        exchangeSharePct={numberValue(holderRaw?.exchange_share_pct)}
+      />
+
       <PriceCharts history={data.history} />
 
       <section className="section-block" aria-labelledby="pools-heading">
@@ -304,7 +386,7 @@ export default async function AssetDetailPage({
                     <th scope="col">Liquidity</th>
                     <th scope="col">Stable-pair dominance</th>
                     <th scope="col">Est. depth @ 1%</th>
-                    <th scope="col">Est. depth @ 3%</th>
+                    <th scope="col">Est. depth @ 2%</th>
                     <th scope="col">Est. depth @ 5%</th>
                   </tr>
                 </thead>
@@ -322,7 +404,7 @@ export default async function AssetDetailPage({
                       <td className="tabular-nums">{pool.base_symbol ?? "—"} / {pool.quote_symbol ?? "—"}</td>
                       <td className="tabular-nums">{formatCompactUsd(pool.liquidity_usd)}</td>
                       <td className="tabular-nums">{formatPercent(pool.dominance_pct)}</td>
-                      {[1, 3, 5].map((impact) => {
+                      {[1, 2, 5].map((impact) => {
                         const estimate = pool.impact_depth_estimates.find((depth) => depth.price_impact_pct === impact);
                         return <td className="tabular-nums estimate-cell" key={impact}>{formatUsd(estimate?.estimated_depth_usd ?? null, 0)}</td>;
                       })}
@@ -339,15 +421,15 @@ export default async function AssetDetailPage({
       <section className="support-cards">
         <article className="panel support-card">
           <div className="panel-heading">
-            <div><h2>Oracle status</h2><p>Pyth Hermes supporting verification</p></div>
-            <span className={`oracle-indicator ${oracleAvailable ? "oracle-available" : ""}`} aria-hidden="true" />
+            <div><h2>Peg &amp; realized volatility</h2><p>Liquidity-weighted verified stable pools</p></div>
+            <span className={`oracle-indicator ${data.snapshot_freshness === "fresh" ? "oracle-available" : ""}`} aria-hidden="true" />
           </div>
-          {!asset.pyth_feed_id
-            ? <p className="support-value">Unavailable <small>No feed registered</small></p>
-            : oracleAvailable
-              ? <p className="support-value">Observed <small>{snapshot?.oracle_price_usd === null ? "Price unavailable" : formatPrice(snapshot?.oracle_price_usd ?? null)} · age {snapshot?.oracle_age_sec ?? "—"} sec</small></p>
-              : <p className="support-value">Unavailable <small>Feed is not fresh or has no usable observation</small></p>}
-          {asset.pyth_feed_id ? <code className="feed-id">{asset.pyth_feed_id}</code> : null}
+          <p className="support-value">
+            {formatPrice(price)} <small>24h vol {formatPercent(numberValue(pegRaw?.volatility_24h_pct))}</small>
+          </p>
+          <span className="support-timestamp">
+            Verified stable liquidity {formatCompactUsd(snapshot?.total_liquidity_usd ?? null)}
+          </span>
         </article>
         <article className="panel support-card">
           <div className="panel-heading">
@@ -358,7 +440,7 @@ export default async function AssetDetailPage({
         </article>
       </section>
 
-      <p className="attribution-line">Data by CoinGecko API <span>·</span> Pyth Hermes and Helius Solana RPC provide supporting verification.</p>
+      <p className="attribution-line">Data by CoinGecko API <span>·</span> Gauntlet / Chaos Labs–aligned six-pillar model · read-only monitoring.</p>
     </main>
   );
 }

@@ -12,12 +12,18 @@ from build_replays import (  # noqa: E402
     _alert_reason,
     _write_replays,
     parse_ohlcv_payload,
+    rolling_volatility_pct,
     run_replay,
 )
 
-
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "replays" / "ohlcv_parser_contract.json"
 NOW = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+DEPTH_BASELINE = {
+    "1": 150_000.0,
+    "2": 300_000.0,
+    "5": 750_000.0,
+    "liquidity_usd": 3_000_000.0,
+}
 
 
 def test_ohlcv_parser_preserves_null_volume_and_rejects_invalid_candles() -> None:
@@ -30,18 +36,29 @@ def test_ohlcv_parser_preserves_null_volume_and_rejects_invalid_candles() -> Non
     assert observations[0]["captured_at"] < observations[-1]["captured_at"]
 
 
-def test_aggregate_score_alert_reason_is_not_misreported_as_persistence() -> None:
+def test_rolling_volatility_is_null_without_prior_observation() -> None:
+    observations = [
+        {"close_usd": 1.0},
+        {"close_usd": 1.002},
+        {"close_usd": 1.001},
+    ]
+    values = rolling_volatility_pct(observations)
+    assert values[0] is None
+    assert values[1] == pytest.approx(0.2)
+    assert values[2] == pytest.approx(0.1581, abs=0.001)
+
+
+def test_aggregate_score_alert_reason_falls_back_to_threshold() -> None:
     signal_json = {
         "signals": {
-            "price_deviation": {"available": True, "tier": "Watch"},
-            "pool_skew": {"available": True, "tier": "Normal"},
+            "peg_stability": {"available": True, "tier": "Normal"},
+            "exit_depth": {"available": True, "tier": "Normal"},
         }
     }
-
     assert _alert_reason(signal_json) == "aggregate health score threshold"
 
 
-def test_ohlcv_only_replay_uses_production_scoring_and_keeps_missing_signals_null() -> None:
+def test_historical_replay_scores_peg_and_exit_depth_numerically() -> None:
     observations = [
         {
             "captured_at": NOW,
@@ -59,8 +76,8 @@ def test_ohlcv_only_replay_uses_production_scoring_and_keeps_missing_signals_nul
 
     replay = run_replay(
         replay_id="offline-ohlcv-contract",
-        symbol="USDC",
-        name="USD Coin",
+        symbol="USDe",
+        name="Ethena USDe",
         source="unit-test input only",
         pool_address="test-pool",
         dex_name="test DEX",
@@ -68,48 +85,52 @@ def test_ohlcv_only_replay_uses_production_scoring_and_keeps_missing_signals_nul
         scope_note="Test-only input; no historical market values are persisted.",
         data_scope="unit-test contract",
         historical_ohlcv=True,
+        exit_depth_baseline=DEPTH_BASELINE,
     )
 
-    assert all(point["status"] == "Unknown" for point in replay["points"])
-    assert all(point["peg_health_score"] is None for point in replay["points"])
-    assert replay["mechanism_lesson"]["title"] == "Thin-Pool Volatility / Potential CLMM Liquidity Gap"
-    assert "composite score and status remain Unknown" in replay["mechanism_lesson"]["evidence_limit"]
-    for point in replay["points"]:
-        signals = point["signal_scores_json"]["signals"]
-        assert signals["price_deviation"]["available"] is True
-        assert signals["pool_skew"]["available"] is False
-        assert signals["pool_skew"]["score"] is None
-        assert signals["liquidity_drop"]["raw"]["change_24h_pct"] is None
-        assert signals["oracle_health"]["raw"]["spread_pct"] is None
-        assert signals["holder_concentration"]["raw"]["top10_share_pct"] is None
-    assert replay["total_alerts_fired"] == 0
+    first = replay["points"][0]
+    assert first["status"] == "Watch"
+    assert isinstance(first["peg_health_score"], float)
+    signals = first["signal_scores_json"]["signals"]
+    assert signals["peg_stability"]["available"] is True
+    assert signals["exit_depth"]["available"] is True
+    assert signals["liquidity_health"]["available"] is True
+    assert signals["holder_risk"]["available"] is False
+    assert signals["sell_pressure"]["available"] is True
+    assert first["protocol_parameters"]["recommended_supply_cap_usd"] == pytest.approx(
+        signals["exit_depth"]["raw"]["exit_depth_2pct_usd"] * 5, rel=0.01
+    )
+    assert "no market values" in replay["caveats"][3]
+    assert replay["methodology_version"] == "2.0"
 
 
-def test_replay_uses_production_persistence_and_cooldown_alert_rules() -> None:
+def test_live_replay_uses_production_persistence_and_cooldown_alert_rules() -> None:
+    base_inputs = {
+        "volatility_24h_pct": 0.1,
+        "total_stable_liquidity_usd": 50_000_000.0,
+        "active_pool_count": 2,
+        "pool_count_delta_24h": 0,
+        "reserve_decay_24h_pct": 0.0,
+        "volume_24h_usd": 2_000_000.0,
+        "volume_m5_usd": 4_000.0,
+        "buys_m5": 20,
+        "sells_m5": 20,
+        "buyers_m5": 10,
+        "sellers_m5": 10,
+        "price_change_m5_pct": 0.0,
+        "non_exchange_top10_pct": 96.0,
+        "exchange_share_pct": 70.0,
+        "holder_churn_24h_pct": 0.0,
+        "dispersion_bps": 5.0,
+        "pool_prices_within_15bps_pct": 1.0,
+    }
     observations = [
         {
             "captured_at": NOW + timedelta(minutes=15 * index),
-            "close_usd": 1.008,
-            "_score_inputs": {
-                "dex_price_usd": 1.008,
-                "worst_pool_dominance_pct": 50.0,
-                "pool_observations": [
-                    {
-                        "pool_id": 41,
-                        "dominance_pct": 50.0,
-                        "liquidity_usd": 1_000_000.0,
-                        "stable_pair_eligible": True,
-                    }
-                ],
-                "liquidity_24h_change_pct": None,
-                "dex_oracle_spread_pct": None,
-                "oracle_age_sec": None,
-                "oracle_heartbeat_sec": None,
-                "top10_holder_share_pct": None,
-                "top10_holder_delta_pts": None,
-            },
+            "close_usd": close,
+            "_score_inputs": {**base_inputs, "dex_price_usd": close},
         }
-        for index in range(3)
+        for index, close in enumerate((1.0, 1.012, 1.012))
     ]
 
     replay = run_replay(
@@ -127,17 +148,18 @@ def test_replay_uses_production_persistence_and_cooldown_alert_rules() -> None:
     )
 
     assert [point["status"] for point in replay["points"]] == [
-        "Warning",
+        "Normal",
         "Warning",
         "Warning",
     ]
+    # The two-reading persistence rule emits one escalation event and the
+    # repeated Critical candle must not create a duplicate.
     assert replay["total_alerts_fired"] == 1
     assert replay["alerts"][0]["triggered_at"] == (
-        NOW + timedelta(minutes=15)
+        NOW + timedelta(minutes=30)
     ).isoformat().replace("+00:00", "Z")
     assert replay["alerts"][0]["consecutive_breaches"] == 2
-    assert replay["mechanism_lesson"]["title"] == "Stable-Pool Skew & Peg-Price Divergence"
-    assert "oracle-lag mechanism cannot be confirmed" in replay["mechanism_lesson"]["evidence_limit"]
+    assert replay["alerts"][0]["suggested_max_ltv_pct"] == 60
 
 
 def test_replay_dataset_writes_valid_json_without_market_interpolation(
@@ -161,11 +183,12 @@ def test_replay_dataset_writes_valid_json_without_market_interpolation(
         scope_note="Test-only; missing values remain null.",
         data_scope="unit-test contract",
         historical_ohlcv=True,
+        exit_depth_baseline=DEPTH_BASELINE,
     )
     document = {
         "schema_version": 1,
         "generated_at": NOW.isoformat(),
-        "methodology_version": "1.1",
+        "methodology_version": "2.0",
         "network": "solana",
         "source_credit": "Data by CoinGecko API",
         "no_market_value_interpolation": True,

@@ -2,20 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Activity,
-  BookOpen,
-  ChartNoAxesCombined,
-  Compass,
-  FileText,
-} from "lucide-react";
+import { Activity, ChartNoAxesCombined, Compass } from "lucide-react";
 
 const navigationItems = [
   { href: "/", label: "Overview", Icon: Compass },
   { href: "/collateral-stress", label: "Collateral Stress", Icon: Activity },
   { href: "/replays", label: "Event Replays", Icon: ChartNoAxesCombined },
-  { href: "/methodology", label: "Methodology", Icon: BookOpen },
-  { href: "/brief", label: "Weekly Brief", Icon: FileText },
 ] as const;
 
 function isActiveRoute(pathname: string, href: string): boolean {

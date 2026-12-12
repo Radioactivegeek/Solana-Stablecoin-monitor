@@ -121,10 +121,9 @@
   "alerts": [],
   "alert_count": 0,
   "signal_coverage": {
-    "price_deviation": { "available": 2, "observed": 2 },
-    "pool_skew": { "available": 1, "observed": 2 },
-    "liquidity_drop": { "available": 0, "observed": 2 },
-    "oracle_health": { "available": 0, "observed": 2 },
+    "peg_stability": { "available": 2, "observed": 2 },
+    "exit_depth": { "available": 1, "observed": 2 },
+    "liquidity_contraction": { "available": 0, "observed": 2 },
     "holder_concentration": { "available": 0, "observed": 2 }
   }
 }

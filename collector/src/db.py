@@ -299,7 +299,8 @@ def get_previous_asset_snapshot(
     with connection.cursor() as cursor:
         cursor.execute(
             """
-            SELECT captured_at, total_liquidity_usd, top10_holder_share_pct
+            SELECT captured_at, total_liquidity_usd, top10_holder_share_pct,
+                   signal_scores_json
             FROM asset_snapshots
             WHERE stablecoin_id = %s
               AND captured_at <= %s
@@ -312,10 +313,13 @@ def get_previous_asset_snapshot(
         row = cursor.fetchone()
     if row is None:
         return None
+    signal_json = row[3] if isinstance(row[3], dict) else {}
     return {
         "captured_at": row[0],
         "total_liquidity_usd": row[1],
         "top10_holder_share_pct": row[2],
+        "signal_scores_json": signal_json,
+        "methodology_version": signal_json.get("methodology_version"),
     }
 
 

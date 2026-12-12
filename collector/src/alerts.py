@@ -16,6 +16,20 @@ from db import ROOT, open_connection
 ATTRIBUTION = "Data by CoinGecko API"
 ALERT_COOLDOWN = timedelta(minutes=60)
 STATUS_RANK = {"Unknown": -1, "Normal": 0, "Watch": 1, "Warning": 2, "Critical": 3}
+SIGNAL_LABELS = {
+    "peg_stability": "Peg stability",
+    "exit_depth": "Exit depth",
+    "liquidity_health": "Liquidity health",
+    "sell_pressure": "Sell pressure",
+    "holder_risk": "Holder risk",
+    "cross_pool_spread": "Cross-pool spread",
+    "liquidity_contraction": "Liquidity contraction",
+    "holder_concentration": "Holder concentration",
+    "price_deviation": "Price deviation",
+    "pool_skew": "Pool skew",
+    "liquidity_drop": "Liquidity drop",
+    "oracle_health": "Oracle health",
+}
 logger = logging.getLogger("alerts")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("httpcore").setLevel(logging.WARNING)
@@ -30,13 +44,7 @@ def build_alert_message(
     dex_price_usd: Any,
     captured_at: datetime,
 ) -> str:
-    signal_names = {
-        "price_deviation": "Price deviation",
-        "pool_skew": "Pool skew",
-        "liquidity_drop": "Liquidity drop",
-        "oracle_health": "Oracle health",
-        "holder_concentration": "Holder concentration",
-    }
+    signal_names = SIGNAL_LABELS
     active = [
         signal_names.get(name, name)
         for name, signal in signals.items()
@@ -233,6 +241,15 @@ def process_asset_alert(
         cooldown_until=latest_alert["cooldown_until"] if latest_alert else None,
         now=now,
     )
+    parameters = current_snapshot.get("signal_scores_json", {}).get(
+        "protocol_parameters", {}
+    )
+    if (
+        isinstance(parameters, dict)
+        and parameters.get("immediate_escalation") is True
+        and breaches >= 2
+    ):
+        should_send, escalation = True, True
     if not should_send:
         return False
 
@@ -286,7 +303,7 @@ def process_asset_alert(
                     current_snapshot["status"],
                     current_snapshot.get("peg_health_score"),
                     ", ".join(
-                        name
+                        SIGNAL_LABELS.get(name, name)
                         for name, signal in signals.items()
                         if isinstance(signal, dict)
                         and signal.get("available")

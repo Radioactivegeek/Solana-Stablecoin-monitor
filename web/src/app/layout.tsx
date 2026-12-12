@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Waves } from "lucide-react";
+import { BottomUtilityNav } from "@/components/BottomUtilityNav";
 import { LastUpdated } from "@/components/LastUpdated";
 import { SiteNavigation } from "@/components/SiteNavigation";
 import "./globals.css";
@@ -38,10 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <LastUpdated />
           </header>
           <div className="app-content">{children}</div>
+          <BottomUtilityNav />
           <footer className="site-footer">
             <div className="footer-credit">
               <strong>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></strong>
-              <span>Supporting verification: Pyth Hermes and Helius Solana RPC.</span>
+              <span>Gauntlet / Chaos Labs–aligned six-pillar model · Solana public RPC</span>
             </div>
             <span className="footer-note">Read-only monitoring · Estimates are not executable quotes</span>
           </footer>

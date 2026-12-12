@@ -1,4 +1,20 @@
-"""Versioned Peg-Health scoring and recovery hysteresis rules."""
+"""Versioned v2.0 CoinGecko-only six-pillar institutional Peg-Health scoring.
+
+The model mirrors how tier-one DeFi risk curators (Gauntlet, Chaos Labs) size
+lending markets on Solana:
+
+    Pillar 1  Peg Stability                          25%
+    Pillar 2  Exit Depth & Slippage Curve            25%
+    Pillar 3  Liquidity Health                       20%
+    Pillar 4  Sell Pressure                          15%
+    Pillar 5  Holder Risk                            10%
+    Pillar 6  Cross-Pool Spread                       5%
+
+Scores are 0-100 where higher is healthier. Every observation is deterministic
+and derived only from CoinGecko Onchain telemetry; no market value is inferred,
+interpolated, or backfilled. Missing or stale evidence yields ``Unknown`` --
+never ``Normal``.
+"""
 
 from __future__ import annotations
 
@@ -6,19 +22,101 @@ import math
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-METHODOLOGY_VERSION = "1.1"
-FRESHNESS_LIMIT = timedelta(minutes=20)
+METHODOLOGY_VERSION = "2.0"
+FRESHNESS_LIMIT = timedelta(minutes=60)
 CLOCK_SKEW_TOLERANCE_SEC = 60.0
-MIN_SCORING_POOL_LIQUIDITY_USD = 100_000.0
+
 WEIGHTS = {
-    "price_deviation": 35.0,
-    "pool_skew": 25.0,
-    "liquidity_drop": 15.0,
-    "oracle_health": 15.0,
-    "holder_concentration": 10.0,
+    "peg_stability": 25.0,
+    "exit_depth": 25.0,
+    "liquidity_health": 20.0,
+    "sell_pressure": 15.0,
+    "holder_risk": 10.0,
+    "cross_pool_spread": 5.0,
 }
 SIGNAL_ORDER = tuple(WEIGHTS)
 STATUS_RANK = {"Unknown": -1, "Normal": 0, "Watch": 1, "Warning": 2, "Critical": 3}
+
+PEG_DEVIATION_ANCHORS = [
+    (0.0, 100.0),
+    (10.0, 92.0),
+    (25.0, 78.0),
+    (60.0, 50.0),
+    (125.0, 0.0),
+]
+SPREAD_ANCHORS = [
+    (0.0, 100.0),
+    (5.0, 98.0),
+    (10.0, 92.0),
+    (25.0, 75.0),
+    (50.0, 50.0),
+    (100.0, 20.0),
+]
+
+# Solana stablecoin pools run $25K-$1M+ of verifiable 2% exit depth; these
+# anchors map observed depth to institutional executable-liquidity bands.
+EXIT_DEPTH_ANCHORS = [
+    (0.0, 20.0),
+    (25_000.0, 59.0),
+    (25_000.0, 60.0),
+    (100_000.0, 80.0),
+    (250_000.0, 92.0),
+    (1_000_000.0, 100.0),
+]
+
+# Organic CLMM turnover up to 0.50x reserves is healthy market depth, not a run.
+LIQUIDITY_TURNOVER_ANCHORS = [
+    (0.0, 100.0),
+    (0.50, 90.0),
+    (1.00, 75.0),
+    (2.00, 55.0),
+]
+
+# CoinGecko leaves Solana program vaults/PDAs untagged, so a non-exchange
+# top-10 baseline of 50%-85% of supply is expected rather than alarming.
+HOLDER_CONCENTRATION_ANCHORS = [
+    (0.0, 100.0),
+    (50.0, 100.0),
+    (85.0, 90.0),
+    (93.0, 78.0),
+    (100.0, 60.0),
+]
+
+WARNING_GUARDRAILS: dict[str, tuple[str, str]] = {
+    "peg_stability": ("Peg Volatility", "Lower LTV"),
+    "exit_depth": ("Thin Exit Depth", "Cap Supply"),
+    "liquidity_health": ("Thin Liquidity", "Cap Supply"),
+    "sell_pressure": ("High Sell Flow", "Tighten Caps"),
+    "holder_risk": ("Holder Concentration", "Isolate"),
+    "cross_pool_spread": ("Cross-Pool Spread", "Widen Buffers"),
+}
+
+# Stable-pair CLMM pools concentrate liquidity inside a narrow tick band, so raw
+# reserve value understates executable depth by roughly two orders of magnitude.
+# The multiplier converts pool reserves into a constant-product-equivalent depth;
+# it is a documented model coefficient, never a market value.
+CLMM_CONCENTRATION_MULTIPLIER = 100.0
+
+TIER_PARAMETERS: dict[str, tuple[float, float, float]] = {
+    # tier: (max LTV %, liquidation threshold %, exit-depth multiplier)
+    "Normal": (90.0, 95.0, 10.0),
+    "Watch": (80.0, 90.0, 5.0),
+    "Warning": (60.0, 80.0, 2.0),
+    "Critical": (30.0, 60.0, 0.0),
+}
+PILLAR_LABELS = {
+    "peg_stability": "Peg Stability",
+    "exit_depth": "Exit Depth & Slippage Curve",
+    "liquidity_health": "Liquidity Health",
+    "sell_pressure": "Sell Pressure",
+    "holder_risk": "Holder Risk",
+    "cross_pool_spread": "Cross-Pool Spread",
+}
+DISCLAIMER = (
+    "Suggested parameters are deterministic decision-support estimates modeled on "
+    "Gauntlet/Chaos Labs lending-market guidance. They are not smart-contract audits, "
+    "exploit findings, or guarantees of loss prevention."
+)
 
 
 def _number(value: Any) -> float | None:
@@ -32,29 +130,19 @@ def _number(value: Any) -> float | None:
 
 
 def _linear(value: float, anchors: list[tuple[float, float]]) -> float:
-    if value <= anchors[0][0]:
-        return anchors[0][1]
-    for (x0, y0), (x1, y1) in zip(anchors, anchors[1:]):
+    ordered = sorted(anchors, key=lambda pair: pair[0])
+    if value <= ordered[0][0]:
+        return ordered[0][1]
+    for (x0, y0), (x1, y1) in zip(ordered, ordered[1:]):
         if value <= x1:
+            if x1 == x0:
+                return y1
             return y0 + (value - x0) * (y1 - y0) / (x1 - x0)
-    return anchors[-1][1]
+    return ordered[-1][1]
 
 
-def _signal(
-    *,
-    raw: dict[str, Any],
-    score: float | None,
-    tier: str | None,
-    available: bool,
-    **metadata: Any,
-) -> dict[str, Any]:
-    return {
-        "available": available,
-        "raw": raw,
-        "score": round(max(0.0, min(100.0, score)), 2) if score is not None else None,
-        "tier": tier,
-        **metadata,
-    }
+def _clamp(value: float) -> float:
+    return max(0.0, min(100.0, value))
 
 
 def _tier_from_flags(*, critical: bool, warning: bool, watch: bool) -> str:
@@ -67,461 +155,710 @@ def _tier_from_flags(*, critical: bool, warning: bool, watch: bool) -> str:
     return "Normal"
 
 
-def _pool_signal(
-    inputs: dict[str, Any],
-) -> tuple[dict[str, Any], float | None]:
-    current_pools = inputs.get("pool_observations")
-    verified_rows = [
-        row
-        for row in current_pools
-        if isinstance(row, dict) and row.get("stable_pair_eligible") is True
-    ] if isinstance(current_pools, list) else []
-    all_stable_rows = [
-        row
-        for row in verified_rows
-        if _number(row.get("dominance_pct")) is not None
-        and 0 <= float(row["dominance_pct"]) <= 100
-    ]
-    canary_rows = [
-        row
-        for row in verified_rows
-        if row.get("is_canary_pool") is True
-        or (_number(row.get("liquidity_usd")) or 0) < MIN_SCORING_POOL_LIQUIDITY_USD
-    ]
-    pool_rows = [
-        row
-        for row in all_stable_rows
-        if (_number(row.get("liquidity_usd")) or 0) >= MIN_SCORING_POOL_LIQUIDITY_USD
-        and (_number(row.get("liquidity_usd")) or 0) > 0
-    ]
-    dominance = _number(inputs.get("worst_pool_dominance_pct"))
-    if dominance is None and pool_rows:
-        total_liquidity = sum(float(row["liquidity_usd"]) for row in pool_rows)
-        dominance = (
-            sum(
-                float(row["dominance_pct"]) * float(row["liquidity_usd"])
-                for row in pool_rows
-            )
-            / total_liquidity
-            if total_liquidity > 0
-            else None
-        )
-    if dominance is None or not 0 <= dominance <= 100 or not pool_rows:
-        return (
-            _signal(
-                raw={
-                    "liquidity_weighted_stable_pair_dominance_pct": dominance,
-                    "zscore": None,
-                    "canary_pools": [
-                        {
-                            "pool_id": row.get("pool_id"),
-                            "dominance_pct": _number(row.get("dominance_pct")),
-                            "liquidity_usd": _number(row.get("liquidity_usd")),
-                            "is_designated_canary": row.get("is_canary_pool") is True,
-                        }
-                        for row in canary_rows
-                    ],
-                },
-                score=None,
-                tier=None,
-                available=False,
-                zscore=None,
-                bootstrap_mode=True,
-                threshold_flags={},
-                basis="no_verified_stable_pool_at_minimum_liquidity",
-            ),
-            None,
-        )
+def _pillar(
+    *,
+    raw: dict[str, Any],
+    score: float | None,
+    tier: str | None,
+    available: bool,
+    **metadata: Any,
+) -> dict[str, Any]:
+    return {
+        "available": available,
+        "raw": raw,
+        "score": round(_clamp(score), 2) if score is not None and available else None,
+        "tier": tier if available else None,
+        **metadata,
+    }
 
-    history_by_pool = inputs.get("pool_history", {})
-    pool_zscores: list[tuple[float, dict[str, Any]]] = []
-    for row in pool_rows:
-        pool_id = row.get("pool_id")
-        history = (
-            history_by_pool.get(pool_id, [])
-            if pool_id is not None and isinstance(history_by_pool, dict)
-            else []
-        )
-        valid = []
-        for item in history:
-            if isinstance(item, dict):
-                observed = _number(item.get("dominance_pct"))
-                timestamp = item.get("captured_at")
-            elif isinstance(item, (list, tuple)) and len(item) == 2:
-                timestamp, raw_value = item
-                observed = _number(raw_value)
-            else:
-                continue
-            if (
-                observed is not None
-                and 0 <= observed <= 100
-                and isinstance(timestamp, datetime)
-            ):
-                valid.append((timestamp, observed))
-        valid.sort(key=lambda pair: pair[0])
-        if (
-            len(valid) >= 24
-            and valid[-1][0] - valid[0][0] >= timedelta(hours=24)
-        ):
-            values = [value for _, value in valid]
-            mean = sum(values) / len(values)
-            variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
-            deviation = math.sqrt(variance)
-            if deviation > 0:
-                pool_zscores.append(
-                    (
-                        (float(row["dominance_pct"]) - mean) / deviation,
-                        row,
-                    )
-                )
 
-    zscore = _number(inputs.get("worst_pool_zscore"))
-    if zscore is None and pool_zscores:
-        zscore, selected = max(pool_zscores, key=lambda pair: pair[0])
-    else:
-        selected = max(
-            pool_rows,
-            key=lambda row: float(row["dominance_pct"]),
-        )
-    selected_pool_id = selected.get("pool_id")
-    if zscore is None and selected_pool_id is not None and not pool_zscores:
-        zscore = None
-    bootstrap_mode = zscore is None
-    dominance_score = _linear(
-        dominance,
-        [(0.0, 100.0), (60.0, 100.0), (75.0, 60.0), (85.0, 0.0), (100.0, 0.0)],
+def _rounded(value: Any, digits: int = 10) -> float | None:
+    number = _number(value)
+    return None if number is None else round(number, digits)
+
+
+def _weighted_median_price(pool_prices: list[dict[str, Any]]) -> float | None:
+    points: list[tuple[float, float]] = []
+    for row in pool_prices:
+        if not isinstance(row, dict):
+            continue
+        price = _number(row.get("price_usd"))
+        weight = _number(row.get("liquidity_usd"))
+        if price is not None and price > 0 and weight is not None and weight > 0:
+            points.append((price, weight))
+    if not points:
+        return None
+    points.sort(key=lambda pair: pair[0])
+    total = sum(weight for _, weight in points)
+    cumulative = 0.0
+    for price, weight in points:
+        cumulative += weight
+        if cumulative >= total / 2.0:
+            return price
+    return points[-1][0]
+
+
+def _fraction_of_candles_breached(
+    candles: list[dict[str, Any]], window: int, threshold: float = 0.005
+) -> float | None:
+    closes = [
+        _number(candle.get("close"))
+        for candle in candles[-window:]
+        if isinstance(candle, dict)
+    ]
+    valid = [close for close in closes if close is not None and close > 0]
+    if not valid:
+        return None
+    breaches = sum(1 for close in valid if abs(close - 1.0) / 1.0 > threshold)
+    return breaches / len(valid)
+
+
+def _recovery_minutes(
+    candles: list[dict[str, Any]], threshold: float = 0.001
+) -> int | None:
+    closes = [
+        _number(candle.get("close"))
+        for candle in candles[-60:]
+        if isinstance(candle, dict)
+    ]
+    if not closes or any(close is None or close <= 0 for close in closes):
+        return None
+    deviations = [abs(float(close) - 1.0) for close in closes]
+    worst_index = max(range(len(deviations)), key=lambda index: deviations[index])
+    if deviations[worst_index] <= threshold:
+        return 0
+    for offset, deviation in enumerate(deviations[worst_index:]):
+        if deviation <= threshold:
+            return offset
+    return len(deviations) - worst_index
+
+
+def _peg_pillar(
+    inputs: dict[str, Any], dex_price: float | None, snapshot_fresh: bool
+) -> dict[str, Any]:
+    candles = [
+        candle
+        for candle in (inputs.get("minute_candles") or [])
+        if isinstance(candle, dict)
+    ]
+    price_available = snapshot_fresh and dex_price is not None and dex_price > 0
+    deviation_bps = (
+        round(abs(dex_price - 1.0) * 10_000, 10) if dex_price else None
     )
-    z_score = (
-        _linear(zscore, [(-100.0, 100.0), (1.0, 100.0), (2.0, 75.0), (3.0, 50.0), (4.0, 0.0)])
-        if zscore is not None
+
+    persistence_5m = _fraction_of_candles_breached(candles, 5)
+    persistence_15m = _fraction_of_candles_breached(candles, 15)
+    persistence_1h = _fraction_of_candles_breached(candles, 60)
+    lows = [
+        _number(candle.get("low"))
+        for candle in candles[-30:]
+        if isinstance(candle, dict)
+    ]
+    valid_lows = [low for low in lows if low is not None and low > 0]
+    lowest_low_30m = min(valid_lows) if valid_lows else None
+    worst_dev_30m_bps = (
+        round(max(abs(low - 1.0) for low in valid_lows) * 10_000, 4)
+        if valid_lows
         else None
     )
-    score = dominance_score if bootstrap_mode else min(dominance_score, z_score)
+    recovery = _recovery_minutes(candles)
+
+    deviation_score = (
+        _linear(deviation_bps, PEG_DEVIATION_ANCHORS)
+        if deviation_bps is not None
+        else None
+    )
+    persistence_score = (
+        100.0 * (1.0 - 0.7 * persistence_15m - 0.3 * persistence_1h)
+        if persistence_15m is not None and persistence_1h is not None
+        else None
+    )
+    candidates = [
+        value for value in (deviation_score, persistence_score) if value is not None
+    ]
+    score = min(candidates) if price_available and candidates else None
+
     flags = {
-        "watch": zscore is not None and zscore >= 2.0,
-        "warning": dominance >= 75.0 or (zscore is not None and zscore >= 3.0),
-        "critical": dominance >= 85.0 or (zscore is not None and zscore >= 4.0),
+        "watch": (deviation_bps is not None and deviation_bps >= 25.0)
+        or (persistence_15m is not None and persistence_15m > 0.2),
+        "warning": (deviation_bps is not None and deviation_bps >= 60.0)
+        or (persistence_15m is not None and persistence_15m > 0.5),
+        "critical": (deviation_bps is not None and deviation_bps >= 125.0)
+        or (persistence_15m is not None and persistence_15m >= 0.8),
     }
-    raw_tier = _tier_from_flags(
-        critical=flags["critical"],
-        warning=flags["warning"],
-        watch=flags["watch"],
+    tier = (
+        _tier_from_flags(
+            critical=flags["critical"],
+            warning=flags["warning"],
+            watch=flags["watch"],
+        )
+        if price_available
+        else None
     )
-    if bootstrap_mode:
-        tier = (
-            "Watch"
-            if STATUS_RANK[raw_tier] > STATUS_RANK["Watch"]
-            else raw_tier
-        )
-    elif zscore is not None and zscore >= 3.0:
-        tier = (
-            "Warning"
-            if STATUS_RANK[raw_tier] > STATUS_RANK["Warning"]
-            else raw_tier
-        )
-    else:
-        tier = (
-            "Watch"
-            if STATUS_RANK[raw_tier] > STATUS_RANK["Watch"]
-            else raw_tier
-        )
-    return (
-        _signal(
-            raw={
-                "liquidity_weighted_stable_pair_dominance_pct": dominance,
-                "zscore": zscore,
-                "selected_pool_id": selected_pool_id,
-                "selected_pool_dominance_pct": _number(
-                    selected.get("dominance_pct")
-                ),
-                "scoring_pool_count": len(pool_rows),
-                "scoring_liquidity_usd": sum(
-                    float(row["liquidity_usd"]) for row in pool_rows
-                ),
-                "canary_pools": [
-                    {
-                        "pool_id": row.get("pool_id"),
-                        "dominance_pct": _number(row.get("dominance_pct")),
-                        "liquidity_usd": _number(row.get("liquidity_usd")),
-                        "is_designated_canary": row.get("is_canary_pool") is True,
-                    }
-                    for row in canary_rows
-                ],
-            },
-            score=score,
-            tier=tier,
-            available=True,
-            zscore=zscore,
-            bootstrap_mode=bootstrap_mode,
-            threshold_flags=flags,
-            observed_tier=raw_tier,
-            basis="absolute_dominance_only" if bootstrap_mode else "zscore_and_dominance",
+    return _pillar(
+        raw={
+            "dex_price_usd": dex_price,
+            "peg_dev_pct": (
+                round(deviation_bps / 100, 6) if deviation_bps is not None else None
+            ),
+            "peg_dev_bps": deviation_bps,
+            "persistence_5m": _rounded(persistence_5m, 6),
+            "persistence_15m": _rounded(persistence_15m, 6),
+            "persistence_1h": _rounded(persistence_1h, 6),
+            "lowest_low_30m": _rounded(lowest_low_30m, 8),
+            "worst_dev_30m_bps": worst_dev_30m_bps,
+            "recovery_minutes": recovery,
+            "candle_count": len(candles),
+            "deviation_score": _rounded(deviation_score),
+            "persistence_score": _rounded(persistence_score),
+            "volatility_24h_pct": _number(inputs.get("volatility_24h_pct")),
+        },
+        score=score,
+        tier=tier,
+        available=price_available,
+        threshold_flags=flags if price_available else {},
+        basis=(
+            "min_persistence_and_deviation"
+            if persistence_score is not None
+            else "deviation_only"
+            if price_available
+            else "unavailable"
         ),
-        zscore,
     )
 
 
-def classify_exploit_vectors(
-    signal_scores: dict[str, Any],
-    asset_meta: dict[str, Any] | None,
-    status: str,
+def exit_slippage_pct(exit_usd: float, liquidity_usd: float) -> float | None:
+    """Constant-product price impact for an exit against aggregate pool reserves."""
+    if exit_usd is None or liquidity_usd is None or exit_usd < 0 or liquidity_usd <= 0:
+        return None
+    return ((1.0 + 2.0 * exit_usd / liquidity_usd) ** 2 - 1.0) * 100.0
+
+
+def exit_depth_usd(liquidity_usd: float, impact: float) -> float | None:
+    """Constant-product exit capacity at a given price impact."""
+    if liquidity_usd is None or liquidity_usd <= 0 or impact <= 0:
+        return None
+    return (liquidity_usd / 2.0) * (math.sqrt(1.0 + impact) - 1.0)
+
+
+def _exit_depth_pillar(
+    inputs: dict[str, Any], snapshot_fresh: bool
 ) -> dict[str, Any]:
-    """Classify observable economic risk patterns as decision-support guidance."""
-    signal_map = signal_scores.get("signals", signal_scores)
-    if not isinstance(signal_map, dict):
-        signal_map = {}
-    metadata = asset_meta if isinstance(asset_meta, dict) else {}
+    liquidity = _number(inputs.get("total_stable_liquidity_usd"))
+    available = snapshot_fresh and liquidity is not None and liquidity > 0
+    effective_liquidity = (liquidity or 0.0) * CLMM_CONCENTRATION_MULTIPLIER
+    slippage_1m = exit_slippage_pct(1_000_000.0, effective_liquidity)
+    slippage_10m = exit_slippage_pct(10_000_000.0, effective_liquidity)
+    slippage_50m = exit_slippage_pct(50_000_000.0, effective_liquidity)
+    depth_2pct = exit_depth_usd(effective_liquidity, 0.02)
+    depth_score = (
+        _linear(depth_2pct, EXIT_DEPTH_ANCHORS) if depth_2pct is not None else None
+    )
+    decay = _number(inputs.get("reserve_decay_24h_pct"))
+    decay = 0.0 if decay is None else decay
+    penalty = min(20.0, max(0.0, (-decay) - 10.0) * 0.8) if decay < 0 else 0.0
+    score = (
+        _clamp(depth_score - penalty)
+        if available and depth_score is not None
+        else None
+    )
+    flags = {
+        "watch": score is not None and score < 92.0,
+        "warning": score is not None and score < 80.0,
+        "critical": score is not None and score < 60.0,
+    }
+    tier = (
+        _tier_from_flags(
+            critical=flags["critical"],
+            warning=flags["warning"],
+            watch=flags["watch"],
+        )
+        if available
+        else None
+    )
+    return _pillar(
+        raw={
+            "total_stable_liquidity_usd": _rounded(liquidity),
+            "effective_liquidity_usd": _rounded(effective_liquidity),
+            "concentration_multiplier": CLMM_CONCENTRATION_MULTIPLIER,
+            "active_pool_count": int(inputs.get("active_pool_count") or 0),
+            "slippage_1m_pct": _rounded(slippage_1m, 6),
+            "slippage_10m_pct": _rounded(slippage_10m, 6),
+            "slippage_50m_pct": _rounded(slippage_50m, 6),
+            "exit_depth_2pct_usd": _rounded(depth_2pct),
+            "depth_score_pts": _rounded(depth_score, 4),
+            "reserve_decay_24h_pct": _rounded(decay, 6),
+            "reserve_decay_penalty_pts": round(penalty, 4),
+        },
+        score=score,
+        tier=tier,
+        available=available,
+        threshold_flags=flags if available else {},
+        basis="two_percent_exit_depth_anchors",
+    )
 
-    def signal(name: str) -> dict[str, Any]:
-        value = signal_map.get(name)
-        return value if isinstance(value, dict) else {}
 
-    def tier(name: str) -> str | None:
-        value = signal(name)
-        current = value.get("tier")
-        return current if value.get("available") is True and current in {
-            "Normal", "Watch", "Warning", "Critical"
-        } else None
+def _liquidity_health_pillar(
+    inputs: dict[str, Any], snapshot_fresh: bool
+) -> dict[str, Any]:
+    volume_24h = _number(inputs.get("volume_24h_usd"))
+    volume_m5 = _number(inputs.get("volume_m5_usd"))
+    liquidity = _number(inputs.get("total_stable_liquidity_usd"))
+    available = (
+        snapshot_fresh
+        and volume_24h is not None
+        and volume_24h >= 0
+        and liquidity is not None
+        and liquidity > 0
+    )
+    ratio = volume_24h / max(liquidity, 1.0) if available else None
+    surge = (
+        volume_m5 / max(volume_24h / 288.0, 1.0)
+        if available and volume_m5 is not None
+        else None
+    )
+    pool_delta = _number(inputs.get("pool_count_delta_24h"))
+    pool_delta = 0.0 if pool_delta is None else pool_delta
 
-    def raw(name: str) -> dict[str, Any]:
-        value = signal(name).get("raw")
-        return value if isinstance(value, dict) else {}
+    if ratio is None:
+        base = None
+    else:
+        base = _linear(ratio, LIQUIDITY_TURNOVER_ANCHORS)
 
-    def make_vector(
-        vector_id: str,
-        label: str,
-        state: str,
-        summary: str,
-        evidence: list[str],
-        lending: str,
-        issuer: str,
-    ) -> dict[str, Any]:
+    surge_penalty = (
+        min(20.0, max(0.0, (surge - 5.0) * 5.0)) if surge is not None else 0.0
+    )
+    pool_penalty = min(10.0, max(0.0, -pool_delta) * 3.0)
+    score = _clamp(base - surge_penalty - pool_penalty) if base is not None else None
+    flags = {
+        "watch": score is not None and score < 90.0,
+        "warning": score is not None and score < 75.0,
+        "critical": False,
+    }
+    tier = (
+        _tier_from_flags(
+            critical=flags["critical"],
+            warning=flags["warning"],
+            watch=flags["watch"],
+        )
+        if available
+        else None
+    )
+    return _pillar(
+        raw={
+            "vol_to_liq_ratio": _rounded(ratio, 8),
+            "volume_24h_usd": _rounded(volume_24h),
+            "volume_m5_usd": _rounded(volume_m5),
+            "volume_surge_5m": _rounded(surge, 6),
+            "active_pool_count": int(inputs.get("active_pool_count") or 0),
+            "pool_count_delta_24h": int(pool_delta),
+            "surge_penalty_pts": round(surge_penalty, 4),
+            "pool_penalty_pts": round(pool_penalty, 4),
+        },
+        score=score,
+        tier=tier,
+        available=available,
+        threshold_flags=flags if available else {},
+        basis="turnover_ratio_minus_surge_penalty",
+    )
+
+
+def _sell_pressure_pillar(
+    inputs: dict[str, Any], snapshot_fresh: bool
+) -> dict[str, Any]:
+    buys = int(inputs.get("buys_m5") or 0)
+    sells = int(inputs.get("sells_m5") or 0)
+    buyers = int(inputs.get("buyers_m5") or 0)
+    sellers = int(inputs.get("sellers_m5") or 0)
+    total = buys + sells
+    available = snapshot_fresh
+    ratio = sells / total if total > 0 else 0.5
+    if ratio < 0.40:
+        base = 100.0 - (0.40 - ratio) / 0.40 * 10.0
+    elif ratio <= 0.60:
+        base = 100.0 - abs(ratio - 0.5) / 0.10 * 15.0
+    elif ratio <= 0.65:
+        base = 84.0 - (ratio - 0.60) / 0.05 * 9.0
+    elif ratio <= 0.75:
+        base = 74.0 - (ratio - 0.65) / 0.10 * 24.0
+    else:
+        base = max(0.0, 49.0 - (ratio - 0.75) * 196.0)
+
+    volume_24h = _number(inputs.get("volume_24h_usd"))
+    volume_m5 = _number(inputs.get("volume_m5_usd"))
+    surge = (
+        volume_m5 / max(volume_24h / 288.0, 1.0)
+        if volume_24h is not None and volume_m5 is not None and volume_24h >= 0
+        else None
+    )
+    price_change_m5 = _number(inputs.get("price_change_m5_pct"))
+    coordinated = (
+        surge is not None
+        and surge > 3.0
+        and price_change_m5 is not None
+        and price_change_m5 < -0.5
+    )
+    score = _clamp(min(base, 45.0) if coordinated else base) if available else None
+    unique_seller_ratio = sellers / max(buyers, 1) if total > 0 else None
+    flags = {
+        "watch": ratio >= 0.60,
+        "warning": ratio >= 0.65,
+        "critical": ratio > 0.75 or coordinated,
+    }
+    tier = (
+        _tier_from_flags(
+            critical=flags["critical"],
+            warning=flags["warning"],
+            watch=flags["watch"],
+        )
+        if available
+        else None
+    )
+    return _pillar(
+        raw={
+            "sell_pressure_ratio": _rounded(ratio, 6),
+            "unique_seller_ratio": _rounded(unique_seller_ratio, 6),
+            "buys_m5": buys,
+            "sells_m5": sells,
+            "buyers_m5": buyers,
+            "sellers_m5": sellers,
+            "price_change_m5_pct": _rounded(price_change_m5, 6),
+            "volume_surge_5m": _rounded(surge, 6),
+            "coordinated_sell": bool(coordinated),
+        },
+        score=score,
+        tier=tier,
+        available=available,
+        threshold_flags=flags if available else {},
+        basis="neutral_default_no_trades" if total == 0 else "five_minute_order_flow",
+    )
+
+
+def _holder_risk_pillar(
+    inputs: dict[str, Any], snapshot_fresh: bool
+) -> dict[str, Any]:
+    share = _number(inputs.get("non_exchange_top10_pct"))
+    available = snapshot_fresh and share is not None and 0 <= share <= 100
+    if share is None:
+        base = None
+    else:
+        base = _linear(share, HOLDER_CONCENTRATION_ANCHORS)
+    churn = _number(inputs.get("holder_churn_24h_pct"))
+    churn = 0.0 if churn is None else churn
+    penalty = min(15.0, max(0.0, churn - 2.0) * 2.0)
+    score = _clamp(base - penalty) if base is not None and available else None
+    flags = {
+        "watch": score is not None and score < 90.0,
+        "warning": score is not None and score < 78.0,
+        "critical": False,
+    }
+    tier = (
+        _tier_from_flags(
+            critical=flags["critical"],
+            warning=flags["warning"],
+            watch=flags["watch"],
+        )
+        if available
+        else None
+    )
+    return _pillar(
+        raw={
+            "non_exchange_top10_pct": _rounded(share, 6),
+            "exchange_share_pct": _rounded(inputs.get("exchange_share_pct"), 6),
+            "holder_churn_24h_pct": _rounded(churn, 6),
+            "churn_penalty_pts": round(penalty, 4),
+        },
+        score=score,
+        tier=tier,
+        available=available,
+        threshold_flags=flags if available else {},
+        basis="non_exchange_concentration_minus_churn",
+    )
+
+
+def _cross_pool_spread_pillar(
+    inputs: dict[str, Any], snapshot_fresh: bool
+) -> dict[str, Any]:
+    dispersion = _number(inputs.get("dispersion_bps"))
+    pool_count = int(inputs.get("active_pool_count") or 0)
+    within_share = _number(inputs.get("pool_prices_within_15bps_pct"))
+    if dispersion is None:
+        base = 100.0 if snapshot_fresh and pool_count >= 1 else None
+        dispersion = 0.0
+    else:
+        base = _linear(dispersion, SPREAD_ANCHORS)
+    glitch = (
+        dispersion > 10.0 and within_share is not None and within_share >= 0.8
+    )
+    score = (
+        _clamp(max(base, 85.0) if glitch else base)
+        if base is not None and snapshot_fresh
+        else None
+    )
+    flags = {
+        "watch": dispersion > 10.0 and not glitch,
+        "warning": dispersion > 25.0 and not glitch,
+        "critical": dispersion > 50.0 and not glitch,
+    }
+    tier = (
+        _tier_from_flags(
+            critical=flags["critical"],
+            warning=flags["warning"],
+            watch=flags["watch"],
+        )
+        if score is not None
+        else None
+    )
+    return _pillar(
+        raw={
+            "dispersion_bps": _rounded(dispersion, 6),
+            "pool_count": pool_count,
+            "pool_prices_within_15bps_pct": _rounded(within_share, 6),
+            "single_pool_glitch": bool(glitch),
+        },
+        score=score,
+        tier=tier,
+        available=score is not None,
+        threshold_flags=flags if score is not None else {},
+        basis="single_pool_glitch_filtered" if glitch else "pool_price_dispersion",
+    )
+
+
+def _money(value: float | None) -> str:
+    if value is None:
+        return "n/a"
+    if value >= 1_000_000:
+        return f"${value / 1_000_000:.1f}M"
+    if value >= 1_000:
+        return f"${value / 1_000:.0f}K"
+    return f"${value:.0f}"
+
+
+def _weakest_pillar_guardrail(
+    pillars: dict[str, dict[str, Any]]
+) -> tuple[str, str]:
+    """Name the lowest-scoring available pillar so the Warning cap is actionable."""
+    weakest_name: str | None = None
+    weakest_score: float | None = None
+    for name in SIGNAL_ORDER:
+        score = _number(pillars.get(name, {}).get("score"))
+        if score is None:
+            continue
+        if weakest_score is None or score < weakest_score:
+            weakest_name, weakest_score = name, score
+    if weakest_name is None:
+        return "Thin Exit Depth", "Cap Supply"
+    return WARNING_GUARDRAILS[weakest_name]
+
+
+def build_protocol_parameters(
+    *, status: str, pillars: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """Derive deterministic institutional LTV / threshold / supply-cap guardrails."""
+    exit_raw = pillars["exit_depth"].get("raw", {})
+    depth_2 = _number(exit_raw.get("exit_depth_2pct_usd"))
+    slippage_10m = _number(exit_raw.get("slippage_10m_pct"))
+    sell_ratio = _number(
+        pillars["sell_pressure"].get("raw", {}).get("sell_pressure_ratio")
+    )
+
+    if status == "Unknown":
         return {
-            "id": vector_id,
-            "label": label,
-            "state": state,
-            "summary": summary,
-            "evidence": evidence,
-            "recommended_guardrails": {
-                "lending_protocols": lending,
-                "issuers": issuer,
-            },
+            "risk_tier": "Unknown",
+            "status": "Unknown",
+            "suggested_max_ltv_pct": None,
+            "suggested_liquidation_threshold_pct": None,
+            "recommended_supply_cap_usd": None,
+            "slippage_10m_pct": slippage_10m,
+            "guardrail_action": "Pause Pending Evidence",
+            "economic_vector": (
+                "Required CoinGecko price evidence is missing or stale; no lending "
+                "parameter is recommended until the observation is current."
+            ),
+            "immediate_escalation": False,
         }
 
-    oracle_tier = tier("oracle_health")
-    pool_tier = tier("pool_skew")
-    price_tier = tier("price_deviation")
-    oracle_raw = raw("oracle_health")
-    age_ratio = _number(oracle_raw.get("age_ratio"))
-    spread = _number(oracle_raw.get("spread_pct"))
-    oracle_lag_evidence = (
-        age_ratio is not None and age_ratio >= 2.0
-    ) or (
-        spread is not None and spread >= 0.25
-    )
-    skew_leads_spot = (
-        pool_tier in {"Watch", "Warning", "Critical"}
-        and price_tier == "Normal"
-    )
-    if (oracle_tier is not None and oracle_lag_evidence) or skew_leads_spot:
-        oracle_state = "elevated"
-        oracle_evidence = []
-        if age_ratio is not None and age_ratio >= 2.0:
-            oracle_evidence.append(f"Pyth age is {age_ratio:.2f}× the configured heartbeat.")
-        if spread is not None and spread >= 0.25:
-            oracle_evidence.append(f"Observed DEX/oracle spread is {spread:.3f}%.")
-        if skew_leads_spot:
-            oracle_evidence.append(
-                "Stable-pool skew is elevated while the DEX price-deviation signal remains Normal."
-            )
-        oracle_summary = "Oracle or spot/reserve divergence warrants review."
-    elif oracle_tier == "Normal" and pool_tier is not None and price_tier is not None:
-        oracle_state = "clear"
-        oracle_evidence = ["Fresh oracle, DEX-price, and stable-pool signals show no configured lag trigger."]
-        oracle_summary = "No configured oracle-lag pattern is elevated."
+    ltv, threshold, multiplier = TIER_PARAMETERS[status]
+    cap = round((depth_2 or 0.0) * multiplier, 2)
+    if status == "Critical":
+        guardrail_action = "Pause Borrows — Freeze Cap"
+    elif status == "Warning":
+        issue, action = _weakest_pillar_guardrail(pillars)
+        guardrail_action = f"{issue} — {action} ({_money(cap)})"
+    elif status == "Watch":
+        guardrail_action = f"Monitor — Trim Max LTV ({_money(cap)})"
     else:
-        oracle_state = "unknown"
-        oracle_evidence = ["Fresh comparable oracle, DEX-price, and pool evidence is incomplete."]
-        oracle_summary = "Oracle-lag risk cannot be assessed from available evidence."
-    oracle_vector = make_vector(
-        "oracle_lag_borrow_arbitrage",
-        "Oracle-Lag Borrow Arbitrage",
-        oracle_state,
-        oracle_summary,
-        oracle_evidence,
-        "Under protocol risk policy, price collateral using the minimum of DEX and oracle marks or freeze/increase-restrict borrow caps while divergence is reviewed.",
-        "Review mint/redeem and market-support procedures against the observed oracle/DEX divergence.",
-    )
-
-    liquidity_tier = tier("liquidity_drop")
-    liquidity_raw = raw("liquidity_drop")
-    liquidity_change = _number(liquidity_raw.get("change_24h_pct"))
-    liquidity_breach = (
-        liquidity_tier in {"Watch", "Warning", "Critical"}
-        or pool_tier in {"Watch", "Warning", "Critical"}
-    )
-    if liquidity_breach:
-        exit_evidence = []
-        if liquidity_change is not None and liquidity_change <= -20:
-            exit_evidence.append(f"Comparable tracked liquidity changed {liquidity_change:.2f}% over 24 hours.")
-        if pool_tier in {"Watch", "Warning", "Critical"}:
-            exit_evidence.append("Eligible stable-pool skew is elevated.")
-        exit_state = "elevated"
-        exit_summary = "Observed liquidity loss or stable-pool skew may reduce exit depth."
-    elif liquidity_tier == "Normal" and pool_tier == "Normal":
-        exit_state = "clear"
-        exit_evidence = ["Available liquidity and stable-pool signals show no configured exit-depth trigger."]
-        exit_summary = "No configured liquidity/exit-depth pattern is elevated."
-    else:
-        exit_state = "unknown"
-        exit_evidence = ["Comparable liquidity and stable-pool evidence is incomplete."]
-        exit_summary = "Exit-depth stress cannot be assessed from available evidence."
-    exit_vector = make_vector(
-        "liquidation_exit_liquidity_trap",
-        "Liquidation Exit-Liquidity Trap",
-        exit_state,
-        exit_summary,
-        exit_evidence,
-        "Review lower maximum LTV, tighter supply/borrow caps, and a wider liquidation incentive against protocol-specific market depth.",
-        "Review redemption and market-support capacity; do not treat estimated pool depth as executable liquidity.",
-    )
-
-    pool_raw = raw("pool_skew")
-    canary_pools = pool_raw.get("canary_pools")
-    canary_observations = [
-        row for row in canary_pools
-        if isinstance(row, dict) and _number(row.get("dominance_pct")) is not None
-    ] if isinstance(canary_pools, list) else []
-    canary_evidence_missing = (
-        isinstance(canary_pools, list)
-        and any(
-            isinstance(row, dict) and _number(row.get("dominance_pct")) is None
-            for row in canary_pools
-        )
-    )
-    skewed_canaries = [
-        row for row in canary_observations
-        if float(row["dominance_pct"]) >= 75.0
-    ]
-    if skewed_canaries:
-        canary_state = "elevated"
-        canary_evidence = [
-            f"{'Designated canary' if row.get('is_designated_canary') else 'Sub-$100k pool'} "
-            f"observed {float(row['dominance_pct']):.2f}% reserve dominance."
-            for row in skewed_canaries
-        ]
-        canary_summary = "A designated or sub-$100k pool shows elevated reserve skew."
-    elif canary_observations and not canary_evidence_missing:
-        canary_state = "clear"
-        canary_evidence = ["Observed designated/sub-$100k pool readings remain below 75% dominance."]
-        canary_summary = "Observed canary pools remain below the skew trigger."
-    else:
-        canary_state = "unknown"
-        canary_evidence = ["No usable designated-canary or sub-$100k reserve-skew observations are recorded."]
-        canary_summary = "Canary-pool behavior is unavailable."
-    canary_vector = make_vector(
-        "canary_pool_pre_depeg_drain",
-        "Canary-Pool Pre-Depeg Drain",
-        canary_state,
-        canary_summary,
-        canary_evidence,
-        "Increase monitoring cadence under established controls and review whether small-pool signals warrant a temporary risk limit.",
-        "Heighten monitoring and review redemption-queue assumptions and operational readiness.",
-    )
-
-    holder_tier = tier("holder_concentration")
-    holder_delta = _number(raw("holder_concentration").get("delta_pts"))
-    mint_authority = metadata.get("mint_authority_active")
-    freeze_authority = metadata.get("freeze_authority_active")
-    active_authorities = [
-        name for name, value in (
-            ("mint", mint_authority),
-            ("freeze", freeze_authority),
-        ) if value is True
-    ]
-    concentration_elevated = holder_tier in {"Watch", "Warning", "Critical"}
-    if concentration_elevated or active_authorities:
-        concentration_state = "elevated"
-        concentration_evidence = []
-        if concentration_elevated and holder_delta is not None:
-            concentration_evidence.append(f"Top-10 holder share increased {holder_delta:.2f} percentage points.")
-        if active_authorities:
-            source = metadata.get("authority_metadata_source")
-            source_note = f" ({source})" if isinstance(source, str) and source else ""
-            concentration_evidence.append(
-                f"Registry metadata reports active {' and '.join(active_authorities)} "
-                f"{'authority' if len(active_authorities) == 1 else 'authorities'}{source_note}."
-            )
-        concentration_summary = "Holder concentration or authority metadata warrants tail-risk review."
-    elif holder_tier == "Normal" and isinstance(mint_authority, bool) and isinstance(freeze_authority, bool):
-        concentration_state = "clear"
-        concentration_evidence = ["Holder delta is not elevated and registry authority flags are inactive."]
-        concentration_summary = "No configured concentration/authority trigger is elevated."
-    else:
-        concentration_state = "unknown"
-        concentration_evidence = ["Comparable holder data or authority metadata is incomplete."]
-        concentration_summary = "Concentration and authority tail risk cannot be fully assessed."
-    concentration_vector = make_vector(
-        "concentration_authority_tail_risk",
-        "Concentration & Authority Tail Risk",
-        concentration_state,
-        concentration_summary,
-        concentration_evidence,
-        "Review vault isolation, collateral concentration limits, and authority-related operational dependencies.",
-        "Review counterparty concentration, mint/freeze authority controls, and emergency redemption procedures.",
-    )
-
-    vectors = [
-        oracle_vector,
-        exit_vector,
-        canary_vector,
-        concentration_vector,
-    ]
-    elevated = next((item for item in vectors if item["state"] == "elevated"), None)
-    unknown = any(item["state"] == "unknown" for item in vectors)
-    if elevated:
-        summary_label = {
-            "oracle_lag_borrow_arbitrage": "Oracle-Lag Watch",
-            "liquidation_exit_liquidity_trap": "Thin Exit Depth — Tighten Caps",
-            "canary_pool_pre_depeg_drain": "Canary-Pool Skew",
-            "concentration_authority_tail_risk": "Concentration / Authority Review",
-        }[elevated["id"]]
-    elif status == "Normal":
-        summary_label = (
-            "Normal LTV · evidence gaps"
-            if unknown
-            else "Normal LTV / routine operations"
-        )
-    elif unknown:
-        summary_label = "Stress status · vector evidence incomplete"
-    else:
-        summary_label = "No configured vector elevated"
-
-    baseline = make_vector(
-        "normal_baseline",
-        "Normal Baseline",
-        "baseline" if status == "Normal" else "not_active",
-        "Maintain institution-approved standard lending parameters; do not treat unknown vectors as clear."
-        if status == "Normal"
-        else "The overall status is not Normal; do not apply baseline guidance.",
-        [
-            "Overall score status is Normal; other vector states remain unknown where source signals are unavailable."
-            if unknown
-            else "Overall score status is Normal and no guardrail vector is unknown."
-        ] if status == "Normal" else [],
-        "Use standard lending LTV and protocol parameters under routine review.",
-        "Continue normal issuer mint/redeem operations under existing controls.",
-    )
-    vectors.append(baseline)
-    return {
-        "version": "economic_logic_checks_v1",
-        "summary_label": summary_label,
-        "vectors": vectors,
-        "decision_support_only": True,
-        "disclaimer": (
-            "Economic and logic-failure patterns are decision-support guardrails, not smart-contract audits, "
-            "exploit findings, or guarantees of loss prevention."
+        guardrail_action = f"Normal LTV & Cap ({_money(cap)})"
+    vectors = {
+        "Normal": (
+            "Peg persistence, exit depth, turnover, order flow, holder concentration, "
+            "and cross-pool spread are within institutional tolerances."
         ),
+        "Watch": (
+            "Watch-level drift: trim max LTV and size the market against divisible "
+            "exit depth while monitoring the breached pillar."
+        ),
+        "Warning": (
+            "Elevated stress: halve the supply cap and lower max LTV until peg, depth, "
+            "and order flow recover."
+        ),
+        "Critical": (
+            "Critical peg-health: pause new borrows, freeze supply, and review "
+            "liquidation incentives against realized exit depth."
+        ),
+    }
+    return {
+        "risk_tier": status,
+        "status": status,
+        "suggested_max_ltv_pct": ltv,
+        "suggested_liquidation_threshold_pct": threshold,
+        "recommended_supply_cap_usd": cap,
+        "slippage_10m_pct": slippage_10m,
+        "guardrail_action": guardrail_action,
+        "economic_vector": vectors[status],
+        "immediate_escalation": bool(
+            status == "Critical" and sell_ratio is not None and sell_ratio > 0.75
+        ),
+    }
+
+
+def _evidence(name: str, raw: dict[str, Any]) -> list[str]:
+    if name == "peg_stability":
+        dev = _number(raw.get("peg_dev_bps"))
+        persistence = _number(raw.get("persistence_1h"))
+        items = []
+        if dev is not None:
+            items.append(f"Peg deviation {dev:.2f} bps from $1.00.")
+        if persistence is not None:
+            items.append(f"{persistence * 100:.0f}% of the last hour breached 50 bps.")
+        recovery = raw.get("recovery_minutes")
+        if recovery is not None:
+            items.append(f"Recovery {recovery} minute(s) after the worst breach.")
+        return items
+    if name == "exit_depth":
+        depth = _number(raw.get("exit_depth_2pct_usd"))
+        slip = _number(raw.get("slippage_10m_pct"))
+        items = []
+        if depth is not None:
+            items.append(f"2% exit depth {_money(depth)} across verified stable pools.")
+        if slip is not None:
+            items.append(f"$10,000,000 exit slippage {slip:.2f}%.")
+        return items
+    if name == "liquidity_health":
+        ratio = _number(raw.get("vol_to_liq_ratio"))
+        surge = _number(raw.get("volume_surge_5m"))
+        items = []
+        if ratio is not None:
+            items.append(f"24h volume / liquidity {ratio:.3f}.")
+        if surge is not None:
+            items.append(f"5m volume surge {surge:.2f}x the rolling average.")
+        return items
+    if name == "sell_pressure":
+        ratio = _number(raw.get("sell_pressure_ratio"))
+        return (
+            [f"5m sell share {ratio * 100:.1f}% of trades."]
+            if ratio is not None
+            else []
+        )
+    if name == "holder_risk":
+        share = _number(raw.get("non_exchange_top10_pct"))
+        exchange = _number(raw.get("exchange_share_pct"))
+        items = []
+        if share is not None:
+            items.append(f"Non-exchange top-10 share {share:.2f}%.")
+        if exchange is not None:
+            items.append(f"Exchange/protocol top-20 share {exchange:.2f}%.")
+        return items
+    dispersion = _number(raw.get("dispersion_bps"))
+    return (
+        [f"Cross-pool price dispersion {dispersion:.2f} bps."]
+        if dispersion is not None
+        else []
+    )
+
+
+def _risk_vectors(
+    *, status: str, pillars: dict[str, dict[str, Any]], parameters: dict[str, Any]
+) -> dict[str, Any]:
+    vectors = []
+    for name in SIGNAL_ORDER:
+        pillar = pillars[name]
+        tier = pillar.get("tier")
+        state = (
+            "elevated"
+            if tier in {"Watch", "Warning", "Critical"}
+            else "clear"
+            if pillar.get("available")
+            else "unknown"
+        )
+        vectors.append(
+            {
+                "id": name,
+                "label": PILLAR_LABELS[name],
+                "state": state,
+                "summary": (
+                    f"Pillar score {pillar['score']:.1f}/100."
+                    if pillar.get("score") is not None
+                    else "Pillar evidence unavailable."
+                ),
+                "evidence": _evidence(name, pillar.get("raw", {})),
+                "recommended_guardrails": {
+                    "lending_protocols": parameters["guardrail_action"],
+                    "issuers": parameters["economic_vector"],
+                },
+            }
+        )
+    return {
+        "summary_label": parameters["guardrail_action"],
+        "parameters": parameters,
+        "vectors": vectors,
+        "disclaimer": DISCLAIMER,
+        "unknown_policy": (
+            "Missing or stale evidence yields Unknown and is never treated as healthy."
+        ),
+    }
+
+
+def apply_hysteresis(
+    status: str,
+    *,
+    previous_status: str | None,
+    previous_age_seconds: float | None,
+    recovery_count: int,
+    score: float | None,
+) -> tuple[str, dict[str, Any]]:
+    """Hold a downgrade for two clean readings; never hold a healthy 90+ score."""
+    if status == "Unknown" or previous_status not in {"Warning", "Critical"}:
+        return status, {"held": False, "recovery_count": 0}
+    if STATUS_RANK[status] >= STATUS_RANK[previous_status]:
+        return status, {"held": False, "recovery_count": 0}
+    if (
+        previous_age_seconds is not None
+        and previous_age_seconds > FRESHNESS_LIMIT.total_seconds()
+    ):
+        return status, {
+            "held": False,
+            "recovery_count": 0,
+            "released_reason": "stale_prior",
+        }
+    if score is not None and score >= 90.0:
+        return status, {
+            "held": False,
+            "recovery_count": 0,
+            "released_reason": "score_above_90",
+        }
+    next_count = recovery_count + 1
+    if next_count >= 2:
+        return status, {
+            "held": False,
+            "recovery_count": 0,
+            "released_reason": "recovery_confirmed",
+        }
+    return previous_status, {
+        "held": True,
+        "recovery_count": next_count,
+        "held_from": previous_status,
+        "observed_status": status,
     }
 
 
@@ -532,11 +869,13 @@ def score_snapshot(
     previous: dict[str, Any] | None = None,
     asset_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Score one observation; core price/pool gaps and stale snapshots yield Unknown."""
+    """Score one observation with the six-pillar v2.0 institutional model."""
+    metadata = asset_meta if isinstance(asset_meta, dict) else {}
     observed_at = inputs.get("captured_at")
     now = now or datetime.now(timezone.utc)
     current_time = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
-    freshness_seconds = None
+
+    freshness_seconds: float | None = None
     timestamp_valid = isinstance(observed_at, datetime)
     if timestamp_valid:
         if observed_at.tzinfo is None:
@@ -551,207 +890,44 @@ def score_snapshot(
         and freshness_seconds <= FRESHNESS_LIMIT.total_seconds()
     )
 
-    dex_price = _number(inputs.get("dex_price_usd"))
-    deviation = (
-        round(abs(dex_price - 1.0) * 100, 10)
-        if dex_price is not None
-        else None
+    pool_prices = inputs.get("pool_prices")
+    weighted_median = (
+        _weighted_median_price(pool_prices) if isinstance(pool_prices, list) else None
     )
-    price_available = snapshot_fresh and dex_price is not None and dex_price > 0
-    price_score = (
-        _linear(deviation, [(0.0, 100.0), (0.1, 90.0), (0.3, 75.0), (0.75, 50.0), (1.5, 0.0)])
-        if price_available and deviation is not None
-        else None
-    )
-    price_flags = {
-        "watch": deviation is not None and deviation >= 0.30,
-        "warning": deviation is not None and deviation >= 0.75,
-        "critical": deviation is not None and deviation >= 1.50,
-    }
-    price_signal = _signal(
-        raw={"dex_price_usd": dex_price, "deviation_pct": deviation},
-        score=price_score,
-        tier=(
-            _tier_from_flags(
-                critical=price_flags["critical"],
-                warning=price_flags["warning"],
-                watch=price_flags["watch"],
-            )
-            if price_available
-            else None
-        ),
-        available=price_available,
-        threshold_flags=price_flags if price_available else {},
-        freshness="fresh" if snapshot_fresh else "stale",
-    )
+    fallback_price = _number(inputs.get("dex_price_usd"))
+    dex_price = fallback_price if fallback_price is not None else weighted_median
+    if dex_price is not None:
+        inputs = {**inputs, "dex_price_usd": dex_price}
 
-    pool_signal, pool_zscore = _pool_signal(inputs)
-    pool_signal["available"] = bool(pool_signal["available"] and snapshot_fresh)
-    if not snapshot_fresh:
-        pool_signal["score"] = None
-        pool_signal["tier"] = None
-        pool_signal["freshness"] = "stale"
-    else:
-        pool_signal["freshness"] = "fresh"
-
-    liquidity_change = _number(inputs.get("liquidity_24h_change_pct"))
-    liquidity_available = snapshot_fresh and liquidity_change is not None
-    liquidity_score = (
-        _linear(
-            liquidity_change,
-            [(-100.0, 0.0), (-50.0, 0.0), (-35.0, 50.0), (-20.0, 75.0), (0.0, 100.0), (100.0, 100.0)],
-        )
-        if liquidity_available and liquidity_change is not None
-        else None
-    )
-    liquidity_flags = {
-        "watch": liquidity_change is not None and liquidity_change <= -20.0,
-        "warning": liquidity_change is not None and liquidity_change <= -35.0,
-        "critical": liquidity_change is not None and liquidity_change <= -50.0,
+    pillars = {
+        "peg_stability": _peg_pillar(inputs, dex_price, snapshot_fresh),
+        "exit_depth": _exit_depth_pillar(inputs, snapshot_fresh),
+        "liquidity_health": _liquidity_health_pillar(inputs, snapshot_fresh),
+        "sell_pressure": _sell_pressure_pillar(inputs, snapshot_fresh),
+        "holder_risk": _holder_risk_pillar(inputs, snapshot_fresh),
+        "cross_pool_spread": _cross_pool_spread_pillar(inputs, snapshot_fresh),
     }
-    liquidity_signal = _signal(
-        raw={"change_24h_pct": liquidity_change},
-        score=liquidity_score,
-        tier=(
-            _tier_from_flags(
-                critical=liquidity_flags["critical"],
-                warning=liquidity_flags["warning"],
-                watch=liquidity_flags["watch"],
-            )
-            if liquidity_available
-            else None
-        ),
-        available=liquidity_available,
-        threshold_flags=liquidity_flags if liquidity_available else {},
-    )
 
-    spread = _number(inputs.get("dex_oracle_spread_pct"))
-    oracle_age = _number(inputs.get("oracle_age_sec"))
-    heartbeat = _number(inputs.get("oracle_heartbeat_sec"))
-    max_oracle_age = min(60.0, 2 * heartbeat) if heartbeat and heartbeat > 0 else 60.0
-    oracle_fresh = oracle_age is None or oracle_age <= max_oracle_age
-    spread_available = spread is not None and spread >= 0
-    age_available = oracle_age is not None and heartbeat is not None and heartbeat > 0
-    if spread_available:
-        spread_score = _linear(
-            spread,
-            [(0.0, 100.0), (0.1, 100.0), (0.25, 75.0), (0.5, 50.0), (1.0, 0.0)],
-        )
-    else:
-        spread_score = None
-    age_ratio = oracle_age / heartbeat if age_available and heartbeat else None
-    age_score = (
-        _linear(age_ratio, [(0.0, 100.0), (1.0, 100.0), (2.0, 75.0), (4.0, 0.0)])
-        if age_ratio is not None
-        else None
-    )
-    oracle_dimensions = [
-        value
-        for value in (spread_score, age_score)
-        if value is not None
-    ]
-    oracle_available = snapshot_fresh and oracle_fresh and bool(oracle_dimensions)
-    oracle_score = min(oracle_dimensions) if oracle_available else None
-    oracle_flags = {
-        "watch": (
-            (age_ratio is not None and age_ratio >= 2.0)
-            or (spread is not None and spread >= 0.25)
-        ),
-        "warning": spread is not None and spread >= 0.50,
-        "critical": spread is not None and spread >= 1.00,
-    }
-    oracle_signal = _signal(
-        raw={
-            "spread_pct": spread,
-            "age_sec": oracle_age,
-            "heartbeat_sec": heartbeat,
-            "age_ratio": age_ratio,
-        },
-        score=oracle_score,
-        tier=(
-            _tier_from_flags(
-                critical=oracle_flags["critical"],
-                warning=oracle_flags["warning"],
-                watch=oracle_flags["watch"],
-            )
-            if oracle_available
-            else None
-        ),
-        available=oracle_available,
-        threshold_flags=oracle_flags if oracle_available else {},
-        basis=(
-            "spread_and_age"
-            if spread_score is not None and age_score is not None
-            else "spread_only"
-            if spread_score is not None
-            else "age_only"
-            if age_score is not None
-            else "unavailable"
-        ),
-        freshness="stale" if not oracle_fresh else "fresh",
-    )
-
-    holder_delta = _number(inputs.get("top10_holder_delta_pts"))
-    holder_share = _number(inputs.get("top10_holder_share_pct"))
-    holder_available = (
-        snapshot_fresh
-        and holder_share is not None
-        and 0 <= holder_share <= 100
-        and holder_delta is not None
-    )
-    holder_score = (
-        _linear(holder_delta, [(-100.0, 100.0), (0.0, 100.0), (5.0, 75.0), (10.0, 0.0)])
-        if holder_available and holder_delta is not None
-        else None
-    )
-    holder_flags = {
-        "watch": holder_delta is not None and holder_delta > 0,
-        "warning": holder_delta is not None and holder_delta >= 5.0,
-        "critical": holder_delta is not None and holder_delta >= 10.0,
-    }
-    holder_signal = _signal(
-        raw={"top10_share_pct": holder_share, "delta_pts": holder_delta},
-        score=holder_score,
-        tier=(
-            _tier_from_flags(
-                critical=holder_flags["critical"],
-                warning=holder_flags["warning"],
-                watch=holder_flags["watch"],
-            )
-            if holder_available
-            else None
-        ),
-        available=holder_available,
-        threshold_flags=holder_flags if holder_available else {},
-    )
-
-    signals = {
-        "price_deviation": price_signal,
-        "pool_skew": pool_signal,
-        "liquidity_drop": liquidity_signal,
-        "oracle_health": oracle_signal,
-        "holder_concentration": holder_signal,
-    }
-    core_available = price_signal["available"] and pool_signal["available"]
+    core_available = pillars["peg_stability"]["available"]
     available_weight = sum(
-        WEIGHTS[name] for name, signal in signals.items() if signal["available"]
+        WEIGHTS[name] for name, pillar in pillars.items() if pillar["available"]
     )
-    score = None
+    score: float | None = None
     if core_available and available_weight > 0:
         score = round(
             sum(
-                WEIGHTS[name] * signal["score"]
-                for name, signal in signals.items()
-                if signal["available"] and signal["score"] is not None
+                WEIGHTS[name] * pillar["score"]
+                for name, pillar in pillars.items()
+                if pillar["available"] and pillar["score"] is not None
             )
             / available_weight,
             1,
         )
-    for name, signal in signals.items():
-        signal["base_weight_pct"] = WEIGHTS[name]
-        signal["effective_weight_pct"] = (
+    for name, pillar in pillars.items():
+        pillar["base_weight_pct"] = WEIGHTS[name]
+        pillar["effective_weight_pct"] = (
             round(WEIGHTS[name] / available_weight * 100, 4)
-            if available_weight > 0 and signal["available"]
+            if available_weight > 0 and pillar["available"]
             else 0.0
         )
 
@@ -765,112 +941,63 @@ def score_snapshot(
         status = "Warning"
     else:
         status = "Critical"
-    if status != "Unknown":
-        price_critical = price_signal["available"] and price_signal["tier"] == "Critical"
-        oracle_critical = oracle_signal["available"] and oracle_signal["tier"] == "Critical"
-        most_severe = max(
-            (
-                "Warning"
-                if signal["tier"] == "Critical"
-                and name not in {"price_deviation", "oracle_health"}
-                else signal["tier"]
-                for name, signal in signals.items()
-                if signal["available"]
-            ),
-            key=lambda tier: STATUS_RANK[tier],
-            default="Normal",
-        )
-        if STATUS_RANK[most_severe] > STATUS_RANK[status]:
-            status = most_severe
-        if price_critical or oracle_critical:
-            status = "Critical"
 
-        non_pool_elevated = any(
-            signal["available"] and signal["tier"] not in {None, "Normal"}
-            for name, signal in signals.items()
-            if name != "pool_skew"
-        )
-        deviation_is_healthy = deviation is not None and deviation < 0.25
-        if (
-            pool_signal["available"]
-            and pool_signal["tier"] not in {None, "Normal"}
-            and not non_pool_elevated
-            and deviation_is_healthy
-        ):
-            pool_limit = (
-                "Watch"
-                if pool_signal["bootstrap_mode"]
-                or (_number(pool_signal.get("zscore")) or 0) < 3.0
-                else "Warning"
-            )
-            if STATUS_RANK[status] > STATUS_RANK[pool_limit]:
-                status = pool_limit
+    # A critical peg breach is never masked by strong depth or turnover.
+    if (
+        status != "Unknown"
+        and pillars["peg_stability"]["available"]
+        and pillars["peg_stability"]["tier"] == "Critical"
+    ):
+        status = "Critical"
 
-        if (
-            status == "Critical"
-            and pool_signal["available"]
-            and pool_signal["tier"] not in {None, "Normal"}
-            and not price_critical
-            and not oracle_critical
-        ):
-            non_pool_weight = sum(
-                WEIGHTS[name]
-                for name, signal in signals.items()
-                if name != "pool_skew" and signal["available"]
-            )
-            non_pool_score = (
-                sum(
-                    WEIGHTS[name] * signal["score"]
-                    for name, signal in signals.items()
-                    if name != "pool_skew"
-                    and signal["available"]
-                    and signal["score"] is not None
-                )
-                / non_pool_weight
-                if non_pool_weight > 0
-                else None
-            )
-            if non_pool_score is None or non_pool_score >= 50:
-                status = "Warning"
-
+    previous_status = None
+    previous_age = None
     recovery_count = 0
     if previous and isinstance(previous.get("signal_scores_json"), dict):
+        prior = previous["signal_scores_json"]
+        previous_status = prior.get("status") or previous.get("status")
         recovery_count = int(
-            previous["signal_scores_json"].get("hysteresis", {}).get(
-                "recovery_count", 0
-            )
-            or 0
+            (prior.get("hysteresis") or {}).get("recovery_count", 0) or 0
         )
+        prior_captured = previous.get("captured_at")
+        if isinstance(prior_captured, datetime):
+            if prior_captured.tzinfo is None:
+                prior_captured = prior_captured.replace(tzinfo=timezone.utc)
+            previous_age = (current_time - prior_captured).total_seconds()
     status, hysteresis = apply_hysteresis(
         status,
-        signals,
-        previous,
+        previous_status=previous_status,
+        previous_age_seconds=previous_age,
         recovery_count=recovery_count,
+        score=score,
     )
-    available_signal_count = sum(
-        signal["available"] for signal in signals.values()
-    )
+
+    parameters = build_protocol_parameters(status=status, pillars=pillars)
+    guidance = _risk_vectors(status=status, pillars=pillars, parameters=parameters)
+
+    available_signal_count = sum(1 for p in pillars.values() if p["available"])
     breached_signal_count = sum(
-        signal["available"] and signal["tier"] not in {None, "Normal"}
-        for signal in signals.values()
+        1
+        for p in pillars.values()
+        if p["available"] and p["tier"] not in {None, "Normal"}
     )
+
     return {
         "peg_health_score": score if status != "Unknown" else None,
         "status": status,
-        "worst_pool_zscore": pool_zscore,
+        "worst_pool_zscore": None,
         "signal_scores_json": {
             "methodology_version": METHODOLOGY_VERSION,
             "score": score if status != "Unknown" else None,
             "status": status,
+            "asset": metadata.get("symbol"),
             "available_weight_pct": round(available_weight, 4),
             "available_signal_count": available_signal_count,
             "breached_signal_count": breached_signal_count,
-            "signals": signals,
-            "protocol_risk_guidance": classify_exploit_vectors(
-                signals,
-                asset_meta,
-                status,
-            ),
+            "signals": pillars,
+            "pillars": pillars,
+            "protocol_parameters": parameters,
+            "protocol_risk_guidance": guidance,
             "freshness": {
                 "snapshot_age_sec": (
                     round(freshness_seconds, 2)
@@ -882,161 +1009,4 @@ def score_snapshot(
             },
             "hysteresis": hysteresis,
         },
-    }
-
-
-def _recovery_cleared(
-    signal_name: str,
-    prior_signal: dict[str, Any],
-    current_signal: dict[str, Any],
-) -> bool:
-    if not current_signal.get("available"):
-        return False
-    prior_tier = prior_signal.get("tier")
-    raw = current_signal.get("raw", {})
-    if signal_name == "price_deviation":
-        deviation = _number(raw.get("deviation_pct"))
-        limit = {"Watch": 0.24, "Warning": 0.60, "Critical": 1.20}.get(prior_tier)
-        return deviation is not None and limit is not None and deviation < limit
-    if signal_name == "pool_skew":
-        dominance_value = raw.get("liquidity_weighted_stable_pair_dominance_pct")
-        if dominance_value is None:
-            dominance_value = raw.get("worst_pool_dominance_pct")
-        dominance = _number(dominance_value)
-        zscore = _number(raw.get("zscore"))
-        prior_zscore = _number(prior_signal.get("raw", {}).get("zscore"))
-        if prior_zscore is not None and zscore is None:
-            return False
-        if prior_tier == "Critical":
-            return dominance is not None and dominance < 80 and (
-                zscore is None or zscore < 3.5
-            )
-        if prior_tier == "Warning":
-            return dominance is not None and dominance < 70 and (
-                zscore is None or zscore < 2.5
-            )
-        return dominance is not None and dominance < 70 and (zscore is None or zscore < 1.5)
-    if signal_name == "liquidity_drop":
-        change = _number(raw.get("change_24h_pct"))
-        limit = {"Watch": -15.0, "Warning": -30.0, "Critical": -45.0}.get(prior_tier)
-        return change is not None and limit is not None and change > limit
-    if signal_name == "oracle_health":
-        spread = _number(raw.get("spread_pct"))
-        age_ratio = _number(raw.get("age_ratio"))
-        if prior_tier == "Critical":
-            return spread is not None and spread < 0.90
-        if prior_tier == "Warning":
-            return spread is not None and spread < 0.40
-        prior_raw = prior_signal.get("raw", {})
-        prior_spread = _number(prior_raw.get("spread_pct"))
-        prior_age_ratio = _number(prior_raw.get("age_ratio"))
-        checks = []
-        if prior_spread is not None and prior_spread >= 0.25:
-            checks.append(spread is not None and spread < 0.15)
-        if prior_age_ratio is not None and prior_age_ratio >= 2.0:
-            checks.append(age_ratio is not None and age_ratio < 1.5)
-        return bool(checks) and all(checks)
-    if signal_name == "holder_concentration":
-        delta = _number(raw.get("delta_pts"))
-        limit = {"Watch": -1.0, "Warning": 4.0, "Critical": 9.0}.get(prior_tier)
-        return delta is not None and limit is not None and delta < limit
-    return False
-
-
-def apply_hysteresis(
-    candidate_status: str,
-    current_signals: dict[str, dict[str, Any]],
-    previous: dict[str, Any] | None,
-    *,
-    recovery_count: int = 0,
-) -> tuple[str, dict[str, Any]]:
-    if candidate_status == "Unknown" or not previous:
-        return candidate_status, {
-            "recovery_count": 0,
-            "held": False,
-            "recovery_ready": False,
-        }
-    previous_json = previous.get("signal_scores_json")
-    previous_version = (
-        previous_json.get("methodology_version")
-        if isinstance(previous_json, dict)
-        else None
-    )
-    if previous_version and previous_version != METHODOLOGY_VERSION:
-        return candidate_status, {
-            "recovery_count": 0,
-            "held": False,
-            "recovery_ready": False,
-            "reason": "methodology_version_changed",
-        }
-    previous_status = previous.get("status")
-    if previous_status not in STATUS_RANK or previous_status in {"Unknown", "Normal"}:
-        return candidate_status, {
-            "recovery_count": 0,
-            "held": False,
-            "recovery_ready": False,
-        }
-    if STATUS_RANK[candidate_status] >= STATUS_RANK[previous_status]:
-        return candidate_status, {
-            "recovery_count": 0,
-            "held": False,
-            "recovery_ready": False,
-        }
-
-    prior_json = previous.get("signal_scores_json")
-    prior_signals = prior_json.get("signals", {}) if isinstance(prior_json, dict) else {}
-    prior_hysteresis = (
-        prior_json.get("hysteresis", {}) if isinstance(prior_json, dict) else {}
-    )
-    saved_causes = (
-        prior_hysteresis.get("causes", [])
-        if isinstance(prior_hysteresis, dict)
-        else []
-    )
-    causes = []
-    if isinstance(saved_causes, list) and saved_causes:
-        for item in saved_causes:
-            if not isinstance(item, dict):
-                continue
-            name = item.get("name")
-            tier = item.get("tier")
-            signal = prior_signals.get(name)
-            if isinstance(name, str) and isinstance(signal, dict) and tier in STATUS_RANK:
-                causes.append((name, {**signal, "tier": tier}))
-    else:
-        causes = [
-            (name, signal)
-            for name, signal in prior_signals.items()
-            if isinstance(signal, dict)
-            and signal.get("available")
-            and STATUS_RANK.get(signal.get("tier"), 0) >= STATUS_RANK[previous_status]
-        ]
-    if not causes:
-        return candidate_status, {
-            "recovery_count": 0,
-            "held": False,
-            "recovery_ready": True,
-            "reason": "no_signal_causes_recorded",
-        }
-    saved_cause_metadata = [
-        {"name": name, "tier": signal.get("tier")}
-        for name, signal in causes
-    ]
-    all_recovered = all(
-        _recovery_cleared(name, signal, current_signals.get(name, {}))
-        for name, signal in causes
-    )
-    next_count = recovery_count + 1 if all_recovered else 0
-    if next_count >= 2:
-        return candidate_status, {
-            "recovery_count": next_count,
-            "held": False,
-            "recovery_ready": True,
-            "causes": saved_cause_metadata,
-        }
-    return previous_status, {
-        "recovery_count": next_count,
-        "held": True,
-        "recovery_ready": all_recovered,
-        "causes": saved_cause_metadata,
     }

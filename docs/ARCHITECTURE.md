@@ -9,10 +9,10 @@ The first release is read-only. It does not connect a wallet, sign transactions,
 ## 2. System overview
 
 ```text
-  CoinGecko Onchain API (network=solana)       Pyth Hermes REST
-  prices, token info/mint & freeze flags,      price, confidence,
-  top pools, pool data, OHLCV, top holders,    publish_time
-  megafilter
+  CoinGecko Onchain API (network=solana)        Solana public RPC
+  prices, token info/mint & freeze flags,      read-only SPL / Token-2022
+  top pools, pool data, OHLCV, top holders,    mint verification and
+  megafilter                                   Collateral Stress balances
                \                                  /
                 \                                /
                  +------ Python 3.11 Collector -+
@@ -24,7 +24,7 @@ The first release is read-only. It does not connect a wallet, sign transactions,
                  +---------------+---------------+
                                  | DATABASE_URL_SESSION
                                  | IPv4 Shared Pooler :5432, SSL
-             Helius Solana RPC --+ (read-only verification,
+             Solana public RPC --+ (read-only verification,
              vault fallback and SPL accounts)     |
                                                    v
                                   Supabase PostgreSQL
@@ -40,9 +40,9 @@ The first release is read-only. It does not connect a wallet, sign transactions,
                       /              |                 \
              Dashboard Views      Alerts             Weekly Brief
         Overview heat grid    Telegram / Discord     generated Markdown
-        Asset Detail (1/3/5% labelled impact-depth estimates)
+        Asset Detail (1/2/5% labelled impact-depth estimates + protocol parameter guardrail card)
         Collateral Stress (-1/-3/-5/-10% reserve haircut scenarios)
-        Protocol Guardrails (economic logic decision support)
+        Protocol Parameters (Gauntlet / Chaos Labs aligned)
         Event Replays
         Methodology & Data Credits
 ```
@@ -51,11 +51,12 @@ The first release is read-only. It does not connect a wallet, sign transactions,
 
 | Provider | Primary responsibilities | Limits and interpretation |
 |---|---|---|
-| CoinGecko Onchain API | Primary Solana token/pool identity and market observations: price, token metadata and authority flags when available, top pools, pool data, OHLCV, holders, and megafilter discovery | Analyst plan credentials are server-side. Do not assume every endpoint or token supports every field. Cite `Data by CoinGecko API`. |
-| Pyth Hermes REST | Independent oracle price, confidence interval, and publish time | Check feed identity, age, confidence, and nullability. Current Hermes update endpoints require a Pyth API key; keep `PYTH_API_KEY` server-side. Feed metadata may be discoverable without a key, but a feed ID alone is not a live price. It verifies/diverges from DEX observations; it does not fabricate missing DEX data. |
-| Helius Solana RPC | Read-only fallback verification such as vault/token balances and public-address SPL token accounts | Apply strict response validation and RPC rate limits. No signing or transaction submission. Wallet lookups are ephemeral and must not be stored or logged. |
+| CoinGecko Onchain API | Primary Solana token/pool identity and market observations: price, token metadata and authority flags when available, top pools, pool data, OHLCV, holders, and exit-depth inputs | Analyst plan credentials are server-side. Do not assume every endpoint or token supports every field. Cite `Data by CoinGecko API`. |
+| Solana public RPC (`SOLANA_RPC_URL` override) | Read-only SPL / Token-2022 mint verification and public-address token-account balances for Collateral Stress | Apply strict response validation and RPC rate limits. No signing or transaction submission. Wallet/reserve lookups are ephemeral and must not be stored or logged. |
 
-The CoinGecko “top holders” and megafilter data are optional. Missing holder data is an unavailable optional signal, not zero concentration. Mint/freeze authority state is metadata and a contextual risk indicator; it is not itself a peg score signal unless a future version defines and documents that contract.
+The CoinGecko “top holders” and megafilter data are optional. Missing holder data is an unavailable optional pillar, not zero concentration. Mint/freeze authority state is metadata and a contextual risk indicator.
+
+Pyth is no longer called by the collector. The collector is CoinGecko-only and completes with `status = "succeeded"` using only `COINGECKO_API_KEY`.
 
 ## 3. Collector lifecycle and cadence
 
@@ -113,9 +114,8 @@ Use bounded connect/read timeouts and a small finite retry budget for idempotent
 
 | Failure | Required behavior |
 |---|---|
-| CoinGecko timeout, nulls, or provider error | Persist available source evidence only; keep missing DEX values null; mark core price/pool evidence `Unknown` if required or stale. Pyth may show independent context but cannot turn missing DEX data into Normal. |
-| Pyth timeout, 401/403 (including missing API key), stale feed, or null | Preserve DEX assessment if core DEX evidence is fresh; mark oracle signal unavailable and renormalize optional signal weights. Show oracle unavailable/stale. A feed ID is not a substitute for a successful latest-price response. |
-| Helius timeout or malformed response | Mark RPC verification/fallback unavailable. Do not replace missing balances with zero; use supported CoinGecko evidence where contractually appropriate. |
+| CoinGecko timeout, nulls, or provider error | Persist available source evidence only; keep missing DEX values null; mark core peg/exit-depth evidence `Unknown` if required or stale. |
+| Solana RPC timeout or malformed response | Mark RPC verification / Collateral Stress unavailable. Do not replace missing balances with zero; use supported CoinGecko evidence where contractually appropriate. |
 | Any single source returns partial values | Keep valid fields and null missing fields, with source-level freshness and provenance. Never discard an otherwise valid independent source wholesale. |
 | All core price and pool evidence missing/stale | Emit `Unknown`, not Normal; do not make an alert that asserts a measured depeg. |
 | Database unavailable | Surface run failure; do not silently hold stale snapshots as current or report success. |

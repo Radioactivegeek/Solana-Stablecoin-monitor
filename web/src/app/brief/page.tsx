@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { getWeeklyBrief, type BriefChange } from "@/lib/brief";
 import { logApiFailure } from "@/lib/api-response";
 import {
+  formatCount,
   formatDateTime,
   formatPercent,
   formatPrice,
@@ -91,6 +92,16 @@ export default async function WeeklyBriefPage() {
     return counts;
   }, {});
 
+  const distinctAlerts: typeof brief.alerts = [];
+  const seenAlerts = new Set<string>();
+  for (const alert of brief.alerts) {
+    const key = `${alert.symbol}|${alert.new_status}|${alert.trigger_reason}`;
+    if (seenAlerts.has(key)) continue;
+    seenAlerts.add(key);
+    distinctAlerts.push(alert);
+    if (distinctAlerts.length >= 5) break;
+  }
+
   return (
     <main className="workspace brief-page">
       <header className="page-heading brief-heading">
@@ -117,7 +128,7 @@ export default async function WeeklyBriefPage() {
           <Database size={17} aria-hidden="true" />
           <div>
             <span className="kpi-label">Generated from</span>
-            <strong>{brief.snapshot_count.toLocaleString("en-US")} asset snapshots · {brief.run_count} actual collector runs</strong>
+            <strong>{formatCount(brief.snapshot_count)} asset snapshots · {brief.run_count} actual collector runs</strong>
           </div>
         </div>
         <div className="brief-window panel">
@@ -154,7 +165,8 @@ export default async function WeeklyBriefPage() {
                   <th scope="col">DEX Price</th>
                   <th scope="col">vs. $1.00</th>
                   <th scope="col">Tracked Liquidity</th>
-                  <th scope="col">Stable-Pair Dominance</th>
+                  <th scope="col">Suggested Max LTV</th>
+                  <th scope="col">Supply Cap</th>
                   <th scope="col">Peg-Health Score</th>
                   <th scope="col">Status</th>
                   <th scope="col">Freshness</th>
@@ -169,7 +181,10 @@ export default async function WeeklyBriefPage() {
                       {asset.deviation_bps === null ? "—" : `${asset.deviation_bps >= 0 ? "+" : ""}${asset.deviation_bps.toFixed(2)} bps`}
                     </td>
                     <td className="tabular-nums">{formatUsd(asset.total_liquidity_usd)}</td>
-                    <td className="tabular-nums">{formatPercent(asset.dominance_pct)}</td>
+                    <td className="tabular-nums">
+                      {asset.suggested_max_ltv_pct === null ? "Pause" : `${asset.suggested_max_ltv_pct}%`}
+                    </td>
+                    <td className="tabular-nums">{formatUsd(asset.recommended_supply_cap_usd)}</td>
                     <td className="tabular-nums">{asset.score === null ? "—" : `${asset.score.toFixed(1)}/100`}</td>
                     <td><StatusBadge status={asset.status} /></td>
                     <td>
@@ -221,13 +236,12 @@ export default async function WeeklyBriefPage() {
           <div className="panel brief-change-panel">
             <ChangeList title="Largest DEX price shifts" changes={brief.price_changes} kind="price" />
             <ChangeList title="Largest liquidity shifts" changes={brief.liquidity_changes} kind="liquidity" />
-            <ChangeList title="Largest stable-pair dominance shifts" changes={brief.dominance_changes} kind="dominance" />
           </div>
           <section className="panel brief-alert-panel" aria-labelledby="brief-alert-heading">
-            <h3 id="brief-alert-heading">Triggered alerts</h3>
-            {brief.alerts.length ? (
+            <h3 id="brief-alert-heading">Recent distinct alerts</h3>
+            {distinctAlerts.length ? (
               <ol className="brief-alert-list">
-                {brief.alerts.map((alert, index) => (
+                {distinctAlerts.map((alert, index) => (
                   <li key={`${alert.symbol}-${alert.triggered_at}-${index}`}>
                     <div className="brief-alert-top">
                       <strong>{alert.symbol}</strong>
@@ -238,7 +252,9 @@ export default async function WeeklyBriefPage() {
                     <time dateTime={alert.triggered_at ?? undefined}>{formatDateTime(alert.triggered_at)}</time>
                   </li>
                 ))}
-                {brief.alert_count > brief.alerts.length ? <li>Showing the latest {brief.alerts.length} of {brief.alert_count} alerts.</li> : null}
+                {brief.alert_count > distinctAlerts.length ? (
+                  <li className="brief-muted">Showing {distinctAlerts.length} distinct recent alerts out of {brief.alert_count} total in window.</li>
+                ) : null}
               </ol>
             ) : (
               <div className="brief-empty-state">No alerts were recorded in the available reporting window.</div>
@@ -280,7 +296,7 @@ export default async function WeeklyBriefPage() {
               </div>
             ))}
             <p className="brief-muted">
-              Missing signal fields count as unavailable, not zero. Pool Skew measures scored stable-pool reserve evidence; the base `pools` schema does not record per-pool vault-resolution state, so unresolved vaults cannot be separated from provider/RPC nulls here.
+              Missing pillar fields count as unavailable, not zero. The six pillars are Peg Stability (25%), Exit Depth &amp; Slippage Curve (25%), Liquidity Health (20%), Sell Pressure (15%), Holder Risk (10%), and Cross-Pool Spread (5%).
             </p>
           </div>
         </div>
@@ -289,8 +305,9 @@ export default async function WeeklyBriefPage() {
       <section className="brief-disclaimer panel">
         <h2>Methodology & limits</h2>
         <p>
-          Methodology v1.1 uses a weighted 0–100 health score; Price Deviation and verified Stable-Pool Skew are required.
-          Missing optional signals are renormalized, while missing required evidence yields Unknown and a null score.
+          Methodology v2.0 uses a Gauntlet / Chaos Labs–aligned 0–100 health score; Peg Stability is required; missing or stale price evidence yields Unknown.
+          Missing optional pillars are renormalized, while missing required evidence yields Unknown and a null score.
+          Each asset carries a recommended max LTV, liquidation threshold, and supply cap scaled to its band (10× / 5× / 2× the 2% exit depth).
           Warning/Critical alerting uses two-reading persistence, hysteresis, and cooldowns.
         </p>
         <p>

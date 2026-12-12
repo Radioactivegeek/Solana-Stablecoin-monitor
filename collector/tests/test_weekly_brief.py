@@ -22,8 +22,9 @@ def test_weekly_brief_formats_all_assets_and_preserves_unavailable_values() -> N
         assert f"| {symbol} |" in markdown
     assert "| USDC | $1.000055 | +0.55 bps | $1,200,000.00 | 51.20% | 96.0/100 | Normal | Fresh · 1m 0s |" in markdown
     assert "| USDT | $1.000200 | +2.00 bps | — | — | — | Unknown | Stale · 2h 0m |" in markdown
-    assert "Pyth Oracle Health" in markdown
-    assert "Pool Skew availability" in markdown
+    assert "Peg Stability" in markdown
+    assert "Exit Depth & Slippage" in markdown
+    assert "The six pillars are" in markdown
     assert "Protocol & Issuer Guardrail Review" in markdown
     assert "Evidence unavailable" in markdown
     assert "stablecoin issuers, lending and borrowing protocols, vault curators, and depeg risk analysts" in markdown

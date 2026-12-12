@@ -17,11 +17,12 @@ from db import ROOT, open_connection
 ATTRIBUTION = "Data by CoinGecko API"
 EXPECTED_SYMBOLS = ("USDC", "USDT", "PYUSD", "USDS", "USDG", "USDe", "USD1")
 SIGNALS = (
-    ("price_deviation", "Price Deviation"),
-    ("pool_skew", "Stable-Pool Skew"),
-    ("liquidity_drop", "Liquidity Drop"),
-    ("oracle_health", "Pyth Oracle Health"),
-    ("holder_concentration", "Holder Concentration"),
+    ("peg_stability", "Peg Stability"),
+    ("exit_depth", "Exit Depth & Slippage"),
+    ("liquidity_health", "Liquidity Health"),
+    ("sell_pressure", "Sell Pressure"),
+    ("holder_risk", "Holder Risk"),
+    ("cross_pool_spread", "Cross-Pool Spread"),
 )
 WINDOW = timedelta(days=7)
 FRESH_SECONDS = 20 * 60
@@ -209,6 +210,7 @@ def fetch_brief_data(
                        status, captured_at, signal_scores_json
                 FROM asset_snapshots
                 WHERE stablecoin_id = s.id AND captured_at <= %s
+                  AND jsonb_exists(signal_scores_json, 'protocol_parameters')
                 ORDER BY captured_at DESC
                 LIMIT 1
             ) snap ON TRUE
@@ -228,6 +230,7 @@ def fetch_brief_data(
             WHERE s.symbol = ANY(%s)
               AND a.captured_at >= %s
               AND a.captured_at <= %s
+              AND jsonb_exists(a.signal_scores_json, 'protocol_parameters')
             ORDER BY s.symbol, a.captured_at
             """,
             (list(EXPECTED_SYMBOLS), window_start, now),
@@ -559,12 +562,12 @@ def build_weekly_brief(data: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "Signal availability is counted from stored `signal_scores_json` records; missing fields count as unavailable, never as zero or healthy. Pyth Oracle Health availability is the persisted oracle-signal observation. Pool Skew availability reflects the scored stable-pool reserve evidence.",
-            "The base Supabase `pools` schema does not persist per-pool vault-resolution state. This report therefore cannot distinguish an unresolved vault mapping from a provider/RPC null; both remain visible as unavailable Pool Skew rather than inferred reserves.",
+            "Signal availability is counted from stored `signal_scores_json` records; missing fields count as unavailable, never as zero or healthy. The six pillars are Peg Stability (25%), Exit Depth & Slippage Curve (25%), Liquidity Health (20%), Sell Pressure (15%), Holder Risk (10%), and Cross-Pool Spread (5%).",
+            "Historical and OHLCV-only captures do not contain 24h liquidity contraction or holder concentration; those pillars remain unavailable and their weights are renormalized rather than inferred.",
             "",
             "## Methodology & Disclaimer",
             "",
-            "The version 1.1 score is a weighted 0–100 health indicator. Price Deviation (35%) and verified Stable-Pool Skew (25%) are required; missing optional-signal weights are renormalized, and missing required evidence yields `Unknown` with a null score. Watch is shown in dashboard and brief status but does not trigger push alerts; Warning/Critical alerts require two consecutive readings and use recovery hysteresis. A 60-minute cooldown is checked against the asset's latest alert, with Warning-to-Critical escalation bypass.",
+            "The version 2.0 score is a Gauntlet/Chaos Labs-aligned 0–100 health indicator. Peg Stability is required; missing optional-pillar weights are renormalized, and missing or stale price evidence yields `Unknown` with a null score. Each asset also carries deterministic protocol parameters by risk band: 90/95 Normal, 80/90 Watch, 60/80 Warning, 30/60 Critical max LTV and liquidation threshold, with a supply cap sized to 10x, 5x, or 2x the 2% exit depth. Watch is shown in dashboard and brief status but does not trigger push alerts; Warning/Critical alerts require two consecutive readings and use recovery hysteresis. A 60-minute cooldown is checked against the asset's latest alert, with Warning-to-Critical escalation bypass.",
             "",
             "Read the full [methodology](/methodology). Guardrails describe potential economic/logic failure patterns for protocol risk review; they are not smart-contract audits or exploit detection. This monitor flags stress within the polling interval, is not insurance, and cannot move funds. Changes are calculated from stored observations; they are not forecasts or executable liquidity quotes.",
             "",

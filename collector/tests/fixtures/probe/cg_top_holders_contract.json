@@ -1,0 +1,15 @@
+{
+  "data": {
+    "id": "solana_MINT_USDC",
+    "type": "top_holder",
+    "attributes": {
+      "last_updated_at": "2026-12-12T15:53:01.921Z",
+      "holders": [
+        {"rank": 1, "address": "ADDRESS_REDACTED_1", "label": "Binance Hot Wallet", "amount": "1000", "percentage": "21.6438"},
+        {"rank": 2, "address": "ADDRESS_REDACTED_2", "label": null, "amount": "700", "percentage": "8.326"},
+        {"rank": 3, "address": "ADDRESS_REDACTED_3", "label": "Orca Whirlpool", "amount": "300", "percentage": "2.5792"},
+        {"rank": 4, "address": "ADDRESS_REDACTED_4", "label": null, "amount": "200", "percentage": "1.9194"}
+      ]
+    }
+  }
+}

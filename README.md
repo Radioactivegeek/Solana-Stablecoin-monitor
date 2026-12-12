@@ -1,6 +1,6 @@
 # Solana Stablecoin Peg-Health Monitor
 
-**A read-only Solana risk monitor for stablecoin issuers, lending/borrowing protocols, vault curators, and depeg analysts. It combines CoinGecko Onchain market data with verified pool reserves to flag observable peg and liquidity stress within the polling interval.**
+**A read-only Solana risk monitor for stablecoin issuers, lending/borrowing protocols, vault curators, and depeg analysts. It combines CoinGecko Onchain market, pool, exit-depth, and holder telemetry with read-only Solana mint verification to flag observable peg and liquidity stress within the polling interval.**
 
 Deployment and demo links will be added after the Vercel deployment is available.
 
@@ -18,23 +18,24 @@ Screenshots will be added after deployment and must not expose credentials or no
 | Lending/borrowing protocols, vault curators, and risk analysts | Compare stablecoin evidence, collateral marks, liquidity conditions, oracle coverage, and economic guardrail prompts. |
 | Peg/depeg scenario analysts | Inspect multi-signal status, replay episodes, evidence coverage, and explicit Unknown states rather than relying on a single price alert. |
 
-Combining DEX price, stable-pool reserve skew, liquidity change, oracle health, and holder concentration can distinguish market-price movement from reserve, oracle, and concentration conditions. A single price alert cannot show which supporting evidence is available or missing.
+A six-pillar institutional model — Peg Stability, Exit Depth & Slippage Curve, Liquidity Health, Sell Pressure, Holder Risk, and Cross-Pool Spread — distinguishes market-price movement from exit-depth, order-flow, and concentration conditions. A single price alert cannot show which supporting evidence is available or missing.
 
 This is an informational monitor for issuer, lending/borrowing, vault-curation, and depeg-risk review. It **flags** measured conditions within the polling interval; it is **not exploit detection, not insurance, cannot guarantee loss prevention, and cannot move funds**. Reserve scans are read-only and do not connect or sign with a wallet. Price-impact depth and depeg-haircut scenarios are estimates, not executable quotes or forecasts.
 
-## Economic Exploit-Logic & Protocol Guardrails
+## Institutional Pillar Guardrails (Gauntlet / Chaos Labs aligned)
 
-The deterministic guardrail classifier maps observed evidence to potential economic or logic-failure patterns and review prompts. It does not inspect smart-contract code and does not claim that an exploit or loss has occurred.
+The deterministic six-pillar engine maps CoinGecko-observed evidence to potential economic risk and concrete lending parameters. It does not inspect smart-contract code and does not claim that an exploit or loss has occurred.
 
-| Potential pattern | Example protocol / issuer review |
-|---|---|
-| **Oracle-Lag Borrow Arbitrage** | When fresh oracle age/spread is elevated, or stable-pool skew builds while the DEX price signal remains Normal, lending protocols can review minimum-of-DEX-and-oracle collateral marks or borrow-cap restrictions; issuers can review mint/redeem operations against the divergence. |
-| **Liquidation Exit-Liquidity Trap** | A comparable 24-hour liquidity decline or elevated stable-pool skew may warrant reviewing maximum LTV, supply/borrow caps, liquidation incentives, and issuer redemption capacity. |
-| **Canary-Pool Pre-Depeg Drain** | Designated-canary or sub-$100k reserve skew may warrant heightened monitoring and redemption-queue review. |
-| **Concentration & Authority Tail Risk** | A positive top-10 holder-share delta or registry metadata reporting active mint/freeze authorities may warrant vault isolation, concentration review, and authority-control review. |
-| **Normal Baseline** | A Normal overall status supports routine, institution-approved lending LTV and issuer mint/redeem operations; any Unknown guardrail vector remains unassessed. |
+| Pillar (weight) | Evidence | Recommended protocol action |
+|---|---|---|
+| **Peg Stability (25%)** | Reserve-weighted median DEX price plus 5m/15m/1h persistence of >50 bps breaches and recovery time. | Trim max LTV when deviation or persistence breaches Watch/Warning anchors. |
+| **Exit Depth & Slippage Curve (25%)** | Constant-product exit slippage at $1M / $10M / $50M and 2% executable depth across verified stable pools. | Supply cap scales 10× / 5× / 2× the 2% depth by band; frozen at $0 in Critical. |
+| **Liquidity Health (20%)** | 24h volume-to-liquidity turnover, 5m volume surge, and pool-count trend. | Reduce caps when turnover or a liquidity drain signals fragile depth. |
+| **Sell Pressure (15%)** | 5m sell share, unique-seller ratio, and coordinated-sell detection. | Isolate the market when sell pressure and a price drop coincide. |
+| **Holder Risk (10%)** | Non-exchange top-10 concentration, exchange/protocol share, and 24h churn. | Review governance controls during sudden accumulation. |
+| **Cross-Pool Spread (5%)** | Cross-pool price dispersion in bps with a single-pool glitch filter. | Treat a dispersion spike as a venue-level dislocation, not an asset depeg. |
 
-Stale or missing evidence remains **Unknown**, never clear. Authority states are registry metadata. These guardrails are decision support only—not smart-contract audits, exploit findings, or guarantees of loss prevention.
+Stale or missing core evidence remains **Unknown**, never clear. Authority states are registry metadata. These guardrails are decision support only—not smart-contract audits, exploit findings, or guarantees of loss prevention.
 
 ## How CoinGecko API is used
 
@@ -43,16 +44,17 @@ CoinGecko Onchain API on `network: solana` is the primary market-data layer. The
 | Data purpose | Endpoint or configuration | Runtime use |
 |---|---|---|
 | Static asset and pool registry | Reviewed `collector/config/registry.json`; no per-run endpoint | Tracked mints and pool associations are configuration, not discovered on each scheduled poll. |
-| Batch token prices | `GET /onchain/simple/networks/solana/token_price/{comma-separated-mints}` | Scheduled collector batches verified mints; responses are matched by exact mint address, not ticker name. |
+| Batch token attributes and top pools | `GET /onchain/networks/solana/tokens/multi/{comma-separated-mints}?include=top_pools` | Scheduled collector batches verified mints; responses are matched by exact mint address, not ticker name. |
 | Token information and authority flags | `GET /onchain/networks/solana/tokens/{mint}/info` | Scheduled collector reads supported metadata, including mint/freeze authority state where returned. Missing fields remain unavailable. |
-| Pool details, token-side price, liquidity, and volume | `GET /onchain/networks/solana/pools/{pool}?include=base_token,quote_token,dex` | Scheduled collector de-duplicates calls by tracked pool address and reads available token identity, USD liquidity, and 24-hour volume fields. |
-| Top-holder concentration | `GET /onchain/networks/solana/tokens/{mint}/top_holders` | Scheduled collector derives the top-10 share where supported. Holder addresses are stripped from retained payloads; missing evidence is not treated as zero concentration. |
+| Pool details, token-side price, liquidity, volume, and order flow | `GET /onchain/networks/solana/pools/multi/{comma-separated-pools}?include=base_token,quote_token,dex` | Scheduled collector batches tracked pool addresses and reads token identity, USD liquidity, 24h/5m volume, and 5m transactions; only verified stable-to-stable pools feed scoring. |
+| Minute OHLCV for peg persistence | `GET /onchain/networks/solana/pools/{top_stable_pool}/ohlcv/minute?aggregate=1&limit=60&currency=usd&token={base|quote}` | Scheduled collector scores 5m/15m/1h breach persistence and recovery time from observed candles. |
+| Top-holder concentration | `GET /onchain/networks/solana/tokens/{mint}/top_holders?holders=20` | Scheduled collector separates exchange/protocol labels from non-exchange wallets. Holder addresses are stripped from retained payloads; missing evidence is not treated as zero concentration. |
 | Top-pool discovery (not scheduled) | `GET /onchain/networks/solana/tokens/{mint}/pools` | Not called by the scheduled collector; the production pool set comes from the static registry. |
-| Historical replay candles (manual build only) | `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token={base|quote}` | Called only by the explicit replay-building task; hourly OHLCV is not fetched by scheduled collection or page views. OHLCV-only replays retain missing pool-skew, oracle, and holder signals as null and composite status as Unknown. |
+| Historical replay candles (manual build only) | `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token={base|quote}` | Called only by the explicit replay-building task; hourly OHLCV is not fetched by scheduled collection or page views. Historical episodes score peg deviation and verified-pool exit depth; order-flow, holder, and spread pillars are renormalized with an explicit caveat. |
 
 The tracked token and pool registry is a reviewed static configuration, not discovered on each collection run. In particular, the `top_pools` endpoint is not called by the scheduled production collector. A separately configured 15-minute `cron-job.org` schedule dispatches the GitHub Actions collector workflow; the workflow's `*/10` GitHub cron is a fallback. The external scheduler configuration is not versioned in this repository. Scheduled calls batch token-price requests, fetch token information and top holders for tracked assets, and de-duplicate pool-detail requests by pool address. Retries are bounded, timestamps and sanitized source metadata are stored, and actual `started_at`/`completed_at` values are authoritative because scheduler timing can drift. Dashboard APIs use a short 30-second shared cache where applicable. The live weekly brief reads persisted Supabase observations directly and is returned with `no-store` headers.
 
-Replay OHLCV collection is an explicit manual `collector/src/build_replays.py` operation, separate from the scheduled collector and browser/API requests. Pyth Hermes calls are enabled only when the server-side `PYTH_API_KEY` is configured; without it, the client logs the configuration gap and returns unavailable/null oracle observations. Do not interpret absence of that configuration as a zero spread or healthy oracle.
+Replay OHLCV collection is an explicit manual `collector/src/build_replays.py` operation, separate from the scheduled collector and browser/API requests. The collector is CoinGecko-only; it does not call Pyth or decode AMM vaults, and completes with `status = "succeeded"` using only `COINGECKO_API_KEY`. Do not interpret the absence of another feed as a zero spread or healthy signal.
 
 The CoinGecko megafilter is **not currently part of the production collection path**; monitored pool associations come from the verified project registry. All views and payloads presenting CoinGecko-derived data include the exact attribution **Data by CoinGecko API**.
 
@@ -60,18 +62,18 @@ The CoinGecko megafilter is **not currently part of the production collection pa
 
 The registry tracks seven verified Solana stablecoin targets: **USDC, USDT, PYUSD, USDS, USDG, USDe, and USD1**. Mint identity, decimals, and available authority metadata are validated before an asset or pool is used as scoring evidence.
 
-- **SPL Token and Token-2022:** Helius JSON-RPC is used for read-only token-account and mint verification across the legacy SPL Token program and Token-2022. This is important for assets such as PYUSD and USDG that may use Token-2022.
-- **Pool reserve verification:** The collector discovers pool-owned token vault accounts with `getTokenAccountsByOwner`, then reads account batches with `getMultipleAccounts`. Raw token amounts are converted using verified decimals and paired-token USD prices. Only verified stable-to-stable pools contribute to asset-level DEX price/liquidity aggregates and pool-skew evidence. Individual volatile-pair pool observations may be retained, but do not alter the stablecoin-level price or tracked stable-liquidity totals.
+- **SPL Token and Token-2022:** Solana JSON-RPC (defaulting to `https://api.mainnet-beta.solana.com`, overridable with `SOLANA_RPC_URL`) is used for read-only token-account and mint verification across the legacy SPL Token program and Token-2022. This is important for assets such as PYUSD and USDG that may use Token-2022.
+- **Stable-pool aggregation:** Only verified stable-to-stable pools contribute to liquidity-weighted DEX price, total verified stable liquidity, volume, and 1%/2%/5% exit-depth aggregates. Volatile pairs (for example MONERO/USDC or STELLAR/USDC) are excluded from the registry so they cannot pollute price or liquidity roll-ups.
 - **Collateral Stress:** A pasted Base58 protocol reserve/vault address is sent only in a POST body and read with `getTokenAccountsByOwner` across SPL Token and Token-2022. The lookup is rate-limited, no-store, read-only, and never written to Supabase or application logs. `/wallet-exposure` redirects to `/collateral-stress` for old links; no wallet connection, signing, or transaction submission exists.
 
-Helius and Pyth are supporting verification sources. They do not fill missing CoinGecko market observations with invented values.
+Solana RPC is a supporting verification layer only. It does not fill missing CoinGecko market observations with invented values.
 
 ## Architecture
 
 ```text
-CoinGecko Onchain API ──┐
-Pyth Hermes REST ────────┼──> Python 3.11 collector / replay / weekly brief
-Helius Solana RPC ───────┘                 │
+CoinGecko Onchain API ──> Python 3.11 collector / replay / weekly brief
+Solana public RPC ──────> read-only mint verification + Collateral Stress
+                                           │
                                            │ DATABASE_URL_SESSION
                                            │ IPv4 Session Pooler :5432, SSL
                                            v
@@ -95,17 +97,18 @@ The Python collector and Next.js app are independently runnable. Collector/migra
 
 ## Peg-health scoring overview
 
-Methodology **v1.1** computes a 0–100 health score (higher is healthier) over available observations, renormalizing optional signal weights when evidence is missing.
+Methodology **v2.0** computes a 0–100 health score (higher is healthier) over a Gauntlet / Chaos Labs–aligned six-pillar model, renormalizing optional pillar weights when evidence is missing.
 
-| Signal | Weight | Evidence |
+| Pillar | Weight | Evidence |
 |---|---:|---|
-| Price Deviation | 35% | Liquidity-weighted DEX price relative to `$1.00`. |
-| Pool Skew | 25% | Liquidity-weighted inventory imbalance in verified stable-to-stable pools, with per-pool baseline-relative z-scores where history is sufficient. |
-| Liquidity Drop | 15% | Comparable 24-hour change in tracked pool liquidity/reserves. |
-| Oracle Health | 15% | Fresh Pyth age and confirmed DEX/oracle spread. |
-| Holder Concentration | 10% | Change in top-10 holder share when current and comparable observations exist. |
+| Peg Stability | 25% | Reserve-weighted median DEX price vs `$1.00` plus 5m/15m/1h breach persistence and recovery time. |
+| Exit Depth & Slippage Curve | 25% | $1M / $10M / $50M constant-product exit slippage and 2% executable depth; supply cap scales with the band. |
+| Liquidity Health | 20% | 24h volume-to-liquidity turnover, 5m volume surge, and active pool-count trend. |
+| Sell Pressure | 15% | 5m sell share, unique-seller ratio, and coordinated-sell detection. |
+| Holder Risk | 10% | Non-exchange top-10 concentration, exchange/protocol share, and 24h churn. |
+| Cross-Pool Spread | 5% | Cross-pool price dispersion in bps with a single-pool glitch filter. |
 
-Price Deviation and eligible Pool Skew are core evidence. If either is missing or stale, the score is null and status is **Unknown**, never Normal. Only price deviation of at least 1.50% or a confirmed fresh DEX/Pyth spread of at least 1.00% unilaterally forces Critical. Solana CLMM skew uses liquidity weighting, a 24-observation/24-hour pool-specific baseline, bootstrap caps, and a `$100,000` minimum pool threshold for top-level scoring; smaller pools are canaries only. Alerts require two consecutive eligible readings, use recovery hysteresis, and apply per-severity cooldowns.
+Peg Stability is core evidence. If the price is missing or stale, the score is null and status is **Unknown**, never Normal. Each snapshot carries deterministic protocol parameters: suggested max LTV, liquidation threshold, and recommended supply cap (10× / 5× / 2× depth by band, frozen at `$0` during Critical). Healthy scores of 90+ bypass held hysteresis downgrades; future timestamps more than 60 seconds ahead are treated as stale. Alerts require two consecutive eligible readings, use recovery hysteresis, and apply per-severity cooldowns.
 
 For detailed formulas, inclusive thresholds, alert recovery rules, and data caveats, see [`docs/SCORING_METHODOLOGY.md`](docs/SCORING_METHODOLOGY.md).
 

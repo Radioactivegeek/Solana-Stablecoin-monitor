@@ -1,5 +1,6 @@
 "use client";
 
+import { formatUtcTick } from "@/lib/format";
 import {
   CartesianGrid,
   Line,
@@ -18,16 +19,6 @@ interface ChartPoint {
   status: string;
 }
 
-function tickTime(value: string) {
-  return new Date(value).toLocaleString("en-GB", {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function ChartTooltip({ active, payload, label }: {
   active?: boolean;
   payload?: Array<{ value: number | null; name: string }>;
@@ -36,7 +27,7 @@ function ChartTooltip({ active, payload, label }: {
   if (!active || !payload?.length) return null;
   return (
     <div className="chart-tooltip">
-      <p>{label ? tickTime(label) : "Observation"} UTC</p>
+      <p>{label ? formatUtcTick(label) : "Observation"} UTC</p>
       {payload.map((item) => (
         <div key={item.name} className="chart-tooltip-line">
           <span>{item.name}</span>
@@ -64,16 +55,16 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={points} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
-                <CartesianGrid stroke="var(--line-subtle)" strokeDasharray="3 5" vertical={false} />
-                <XAxis dataKey="captured_at" tickFormatter={tickTime} minTickGap={44} />
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} />
+                <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={44} />
                 <YAxis domain={["auto", "auto"]} width={78} tickFormatter={(value: number) => `$${value.toFixed(4)}`} />
                 <Tooltip content={<ChartTooltip />} />
                 <ReferenceLine y={1} stroke="var(--accent)" strokeDasharray="4 4" label={{ value: "$1.000", fill: "var(--accent)", fontSize: 11 }} />
-                <ReferenceLine y={0.997} stroke="var(--watch)" strokeDasharray="2 5" />
-                <ReferenceLine y={1.003} stroke="var(--watch)" strokeDasharray="2 5" />
+                <ReferenceLine y={0.997} stroke="var(--highlight)" strokeDasharray="2 5" />
+                <ReferenceLine y={1.003} stroke="var(--highlight)" strokeDasharray="2 5" />
                 <ReferenceLine y={0.9925} stroke="var(--warning)" strokeDasharray="3 5" />
                 <ReferenceLine y={1.0075} stroke="var(--warning)" strokeDasharray="3 5" />
-                <Line type="monotone" dataKey="dex_price_usd" name="Price" stroke="var(--chart-line)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls={false} />
+                <Line type="monotone" dataKey="dex_price_usd" name="Price" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -93,7 +84,7 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
                 <tbody>
                   {points.map((point, index) => (
                     <tr key={`${point.captured_at}-${index}`}>
-                      <td>{point.captured_at ? `${tickTime(point.captured_at)} UTC` : "Unavailable"}</td>
+                      <td>{point.captured_at ? `${formatUtcTick(point.captured_at)} UTC` : "Unavailable"}</td>
                       <td className="tabular-nums">{point.dex_price_usd === null ? "Unavailable" : `$${point.dex_price_usd.toFixed(6)}`}</td>
                       <td className="tabular-nums">{point.score === null ? "Unavailable" : `${point.score.toFixed(1)} / 100`}</td>
                       <td>{point.status}</td>
@@ -119,12 +110,12 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={points} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
-                <CartesianGrid stroke="var(--line-subtle)" strokeDasharray="3 5" vertical={false} />
-                <XAxis dataKey="captured_at" tickFormatter={tickTime} minTickGap={44} />
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} />
+                <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={44} />
                 <YAxis domain={[0, 100]} width={42} />
                 <Tooltip content={<ChartTooltip />} />
-                <ReferenceLine y={90} stroke="var(--line)" strokeDasharray="3 5" />
-                <ReferenceLine y={75} stroke="var(--line)" strokeDasharray="3 5" />
+                <ReferenceLine y={90} stroke="var(--border)" strokeDasharray="3 5" />
+                <ReferenceLine y={75} stroke="var(--border)" strokeDasharray="3 5" />
                 <Line type="monotone" dataKey="score" name="Score" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -144,7 +135,7 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
                 <tbody>
                   {points.map((point, index) => (
                     <tr key={`${point.captured_at}-${index}`}>
-                      <td>{point.captured_at ? `${tickTime(point.captured_at)} UTC` : "Unavailable"}</td>
+                      <td>{point.captured_at ? `${formatUtcTick(point.captured_at)} UTC` : "Unavailable"}</td>
                       <td className="tabular-nums">{point.score === null ? "Unavailable" : `${point.score.toFixed(1)} / 100`}</td>
                       <td>{point.status}</td>
                     </tr>

@@ -1,0 +1,69 @@
+{
+  "data": [
+    {
+      "id": "solana_MINT_USDC",
+      "type": "token",
+      "attributes": {
+        "address": "MINT_USDC",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "decimals": 6,
+        "coingecko_coin_id": "usd-coin",
+        "price_usd": "0.9982556857",
+        "fdv_usd": "8479247249.48541",
+        "market_cap_usd": "69665162219.7694",
+        "total_reserve_in_usd": "297125051.223083",
+        "volume_usd": {"h24": "369593530.626302"}
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [{"id": "solana_POOL_VOLATILE", "type": "pool"}]
+        }
+      }
+    },
+    {
+      "id": "solana_MINT_PYUSD",
+      "type": "token",
+      "attributes": {
+        "address": "MINT_PYUSD",
+        "name": "PayPal USD",
+        "symbol": "PYUSD",
+        "decimals": 6,
+        "coingecko_coin_id": "paypal-usd",
+        "price_usd": "0.9995736772",
+        "fdv_usd": null,
+        "market_cap_usd": null,
+        "total_reserve_in_usd": "20000000.0",
+        "volume_usd": {"h24": "1304316.7674"}
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [{"id": "solana_POOL_STABLE", "type": "pool"}]
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "solana_POOL_STABLE",
+      "type": "pool",
+      "attributes": {
+        "address": "POOL_STABLE",
+        "name": "PYUSD / USDC",
+        "reserve_in_usd": "15907421.1422",
+        "base_token_price_usd": "0.9995736772",
+        "quote_token_price_usd": "0.9993860172",
+        "price_change_percentage": {"m5": "-0.089"},
+        "volume_usd": {"m5": "35985.39", "h24": "1304316.76"},
+        "transactions": {
+          "m5": {"buys": 2, "sells": 2, "buyers": 2, "sellers": 1}
+        }
+      },
+      "relationships": {
+        "base_token": {"data": {"id": "solana_MINT_PYUSD", "type": "token"}},
+        "quote_token": {"data": {"id": "solana_MINT_USDC", "type": "token"}},
+        "dex": {"data": {"id": "orca", "type": "dex"}}
+      }
+    }
+  ]
+}

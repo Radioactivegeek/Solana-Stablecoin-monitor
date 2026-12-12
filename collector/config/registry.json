@@ -1,6 +1,7 @@
 {
   "assets": [
     {
+      "backing_type": "fiat",
       "coingecko_id": "usd-coin",
       "decimals": 6,
       "freeze_authority_active": true,
@@ -13,28 +14,6 @@
       "pool_reserves_returned_by_coingecko": false,
       "pools": [
         {
-          "base_symbol": "MONERO",
-          "dex_name": "Raydium (CLMM)",
-          "is_canary_pool": true,
-          "liquidity_usd": 5880967638.1542,
-          "pool_address": "6nZfZE76wXYCSnRwmpQs1Dvz9QqyYNEzffDRUccHKvQy",
-          "price_usd": 1.002249381421967,
-          "quote_symbol": "USDC",
-          "source": "coingecko_onchain",
-          "volume_24h_usd": 811026.916150208
-        },
-        {
-          "base_symbol": "STELLAR",
-          "dex_name": "Raydium (CLMM)",
-          "is_canary_pool": false,
-          "liquidity_usd": 1189012269.3232,
-          "pool_address": "87nZScxSU4ZDrWBpztvv3UaUnJzNxigHzAmFgBUXm5qh",
-          "price_usd": 1.0016318041517203,
-          "quote_symbol": "USDC",
-          "source": "coingecko_onchain",
-          "volume_24h_usd": 2359917.46173054
-        },
-        {
           "base_symbol": "USDT",
           "dex_name": "Byreal",
           "is_canary_pool": true,
@@ -43,24 +22,75 @@
           "price_usd": 0.9976497935,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 17557531.5535735
         },
         {
-          "base_symbol": "MONERO",
+          "base_symbol": "USDC",
           "dex_name": "Raydium (CLMM)",
           "is_canary_pool": false,
-          "liquidity_usd": 799054382.1977,
-          "pool_address": "27d39pGpojuUEVaV25YNdr2uJQymWyBDy1JSy9gs6a2L",
-          "price_usd": 0.9970806446026151,
+          "liquidity_usd": 1739551.2391,
+          "pool_address": "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU",
+          "price_usd": 0.9998358186397124,
+          "quote_symbol": "USDT",
+          "source": "coingecko_onchain",
+          "stable_pair": true,
+          "volume_24h_usd": 2780740.26144024
+        },
+        {
+          "base_symbol": "USDC",
+          "dex_name": "Orca",
+          "is_canary_pool": false,
+          "liquidity_usd": null,
+          "pool_address": "4fuUiYxTQ6QCrdSq9ouBYcTM7bqSwYTSyLueGZLTy4T4",
+          "price_usd": null,
+          "quote_symbol": "USDT",
+          "source": "coingecko_onchain",
+          "stable_pair": true,
+          "volume_24h_usd": null
+        },
+        {
+          "base_symbol": "PYUSD",
+          "dex_name": "Orca",
+          "is_canary_pool": false,
+          "liquidity_usd": 16845827.1467,
+          "pool_address": "9tXiuRRw7kbejLhZXtxDxYs2REe43uH2e7k1kocgdM9B",
+          "price_usd": 0.9994133037,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
-          "volume_24h_usd": 2589627.44887179
+          "stable_pair": true,
+          "volume_24h_usd": 2401461.11549803
+        },
+        {
+          "base_symbol": "USDG",
+          "dex_name": "Orca",
+          "is_canary_pool": false,
+          "liquidity_usd": 18621012.4269,
+          "pool_address": "9RqDTfwCx2SgxsvKpspQHc38HUo3B6hRd3oR9JR966Ps",
+          "price_usd": 0.999894441,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "stable_pair": true,
+          "volume_24h_usd": 1561253.55718142
+        },
+        {
+          "base_symbol": "USD1",
+          "dex_name": "Raydium (CLMM)",
+          "is_canary_pool": false,
+          "liquidity_usd": 9919429.145,
+          "pool_address": "BCDdHonby65iduz3Ev3c9v5XjNkzyu5e56KRFHpBM4T9",
+          "price_usd": 0.9967055802,
+          "quote_symbol": "USDC",
+          "source": "coingecko_onchain",
+          "stable_pair": true,
+          "volume_24h_usd": 2471148.75190064
         }
       ],
       "pyth_feed_id": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
       "symbol": "USDC"
     },
     {
+      "backing_type": "fiat",
       "coingecko_id": "tether",
       "decimals": 6,
       "freeze_authority_active": true,
@@ -81,6 +111,7 @@
           "price_usd": 0.9976497935,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 17557531.5535735
         },
         {
@@ -92,24 +123,27 @@
           "price_usd": 0.9998358186397124,
           "quote_symbol": "USDT",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 2780740.26144024
         },
         {
-          "base_symbol": "USDT",
-          "dex_name": "Jup Lend AMM",
+          "base_symbol": "USDC",
+          "dex_name": "Orca",
           "is_canary_pool": false,
-          "liquidity_usd": 3065055.1879,
-          "pool_address": "FfEJYz4hLLFe4KyNyKYCjvfhMfbtpLH3CXpcPe8nhmfy",
-          "price_usd": 0.9995717786,
-          "quote_symbol": "USDC",
+          "liquidity_usd": null,
+          "pool_address": "4fuUiYxTQ6QCrdSq9ouBYcTM7bqSwYTSyLueGZLTy4T4",
+          "price_usd": null,
+          "quote_symbol": "USDT",
           "source": "coingecko_onchain",
-          "volume_24h_usd": 872760.081110363
+          "stable_pair": true,
+          "volume_24h_usd": null
         }
       ],
       "pyth_feed_id": "2b89b9dc8fdf9f34709a5b106b472f0f39bb6ca9ce04b0fd7f2e971688e2e53b",
       "symbol": "USDT"
     },
     {
+      "backing_type": "fiat",
       "coingecko_id": "paypal-usd",
       "decimals": 6,
       "freeze_authority_active": true,
@@ -130,6 +164,7 @@
           "price_usd": 0.9994133037,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 2401461.11549803
         },
         {
@@ -141,6 +176,7 @@
           "price_usd": 0.98920477709255,
           "quote_symbol": "PYUSD",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 524465.233094208
         },
         {
@@ -152,6 +188,7 @@
           "price_usd": 0.9950191832,
           "quote_symbol": "USDT",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 26282.6519018835
         }
       ],
@@ -159,6 +196,7 @@
       "symbol": "PYUSD"
     },
     {
+      "backing_type": "fiat",
       "coingecko_id": "usds",
       "decimals": 6,
       "freeze_authority_active": true,
@@ -179,6 +217,7 @@
           "price_usd": 1.0017037503,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 113769.550526683
         },
         {
@@ -190,6 +229,7 @@
           "price_usd": 1.0042344396,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 28656.4258763432
         },
         {
@@ -201,6 +241,7 @@
           "price_usd": 1.0017803613,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 1167.3009783631
         }
       ],
@@ -208,6 +249,7 @@
       "symbol": "USDS"
     },
     {
+      "backing_type": "fiat",
       "coingecko_id": "global-dollar",
       "decimals": 6,
       "freeze_authority_active": true,
@@ -228,6 +270,7 @@
           "price_usd": 0.999894441,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 1561253.55718142
         },
         {
@@ -239,6 +282,7 @@
           "price_usd": 1.0024063243,
           "quote_symbol": "USDE",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 246868.016579317
         },
         {
@@ -250,6 +294,7 @@
           "price_usd": 1.0017743570747506,
           "quote_symbol": "USDG",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 158701.029176461
         }
       ],
@@ -257,6 +302,7 @@
       "symbol": "USDG"
     },
     {
+      "backing_type": "crypto",
       "coingecko_id": "ethena-usde",
       "decimals": 9,
       "freeze_authority_active": false,
@@ -277,6 +323,7 @@
           "price_usd": 0.9977225882,
           "quote_symbol": "PYUSD",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 524465.233094208
         },
         {
@@ -288,6 +335,7 @@
           "price_usd": 0.9981772631124042,
           "quote_symbol": "USDE",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 246873.96947097
         },
         {
@@ -299,6 +347,7 @@
           "price_usd": 1.0015216578,
           "quote_symbol": "USDG",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 158701.029176461
         }
       ],
@@ -306,6 +355,7 @@
       "symbol": "USDe"
     },
     {
+      "backing_type": "fiat",
       "coingecko_id": "usd1-wlfi",
       "decimals": 6,
       "freeze_authority_active": true,
@@ -326,6 +376,7 @@
           "price_usd": 0.9967055802,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 2471148.75190064
         },
         {
@@ -337,6 +388,7 @@
           "price_usd": 0.9967055802,
           "quote_symbol": "USDC",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 880184.544465735
         },
         {
@@ -348,6 +400,7 @@
           "price_usd": 1.0006876289,
           "quote_symbol": "USDT",
           "source": "coingecko_onchain",
+          "stable_pair": true,
           "volume_24h_usd": 4282.0101626098
         }
       ],
@@ -357,6 +410,16 @@
   ],
   "attribution": "Data by CoinGecko API",
   "generated_at": "2026-12-07T15:57:22.406169+00:00",
+  "methodology_version": "2.0",
   "network": "solana",
-  "source": "live_probe"
+  "source": "live_probe",
+  "stable_symbols": [
+    "PYUSD",
+    "USD1",
+    "USDC",
+    "USDE",
+    "USDG",
+    "USDS",
+    "USDT"
+  ]
 }

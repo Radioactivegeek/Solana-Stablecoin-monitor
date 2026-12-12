@@ -9,11 +9,12 @@ import {
 const ATTRIBUTION = "Data by CoinGecko API";
 const SYMBOLS = ["USDC", "USDT", "PYUSD", "USDS", "USDG", "USDe", "USD1"];
 const SIGNALS = [
-  ["price_deviation", "Price Deviation"],
-  ["pool_skew", "Stable-Pool Skew"],
-  ["liquidity_drop", "Liquidity Drop"],
-  ["oracle_health", "Pyth Oracle Health"],
-  ["holder_concentration", "Holder Concentration"],
+  ["peg_stability", "Peg Stability"],
+  ["exit_depth", "Exit Depth & Slippage"],
+  ["liquidity_health", "Liquidity Health"],
+  ["sell_pressure", "Sell Pressure"],
+  ["holder_risk", "Holder Risk"],
+  ["cross_pool_spread", "Cross-Pool Spread"],
 ] as const;
 const WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -77,6 +78,10 @@ export interface BriefAsset {
   age_seconds: number | null;
   captured_at: string | null;
   protocol_guardrail_label: string;
+  guardrail_action: string;
+  recommended_supply_cap_usd: number | null;
+  suggested_max_ltv_pct: number | null;
+  suggested_liquidation_threshold_pct: number | null;
 }
 
 export interface BriefChange {
@@ -168,7 +173,7 @@ function price(value: number | null): string {
 function money(value: number | null): string {
   return value === null
     ? "—"
-    : `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    : `$${value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 }
 
 function percent(value: number | null, digits = 2): string {
@@ -205,6 +210,22 @@ function protocolGuardrailLabel(value: AssetRow["signal_scores_json"]): string {
   if (!guidance || typeof guidance !== "object") return "Evidence unavailable";
   const label = (guidance as JsonRecord).summary_label;
   return typeof label === "string" && label ? label : "Evidence unavailable";
+}
+
+function protocolParameters(value: AssetRow["signal_scores_json"]): JsonRecord {
+  let document: unknown = value;
+  if (typeof document === "string") {
+    try {
+      document = JSON.parse(document) as unknown;
+    } catch {
+      return {};
+    }
+  }
+  if (!document || typeof document !== "object") return {};
+  const parameters = (document as JsonRecord).protocol_parameters;
+  return parameters && typeof parameters === "object"
+    ? (parameters as JsonRecord)
+    : {};
 }
 
 function healthStatus(value: string | null): HealthStatus {
@@ -294,6 +315,25 @@ function renderMarkdown(brief: Omit<WeeklyBrief, "markdown">): string {
       `- **${markdownCell(asset.symbol)} · ${markdownCell(asset.status)}:** ${markdownCell(asset.protocol_guardrail_label)}.`,
     ),
     "",
+    "## Suggested Protocol Parameters",
+    "",
+    "Deterministic Gauntlet/Chaos Labs-aligned guardrails. Supply cap scales 10× / 5× / 2× the 2% exit depth by band and is frozen at $0 during Critical.",
+    "",
+    "| Symbol | Status | Suggested Max LTV | Liquidation Threshold | Recommended Supply Cap | Guardrail |",
+    "|:--|:--|--:|--:|--:|:--|",
+    ...brief.assets.map((asset) =>
+      `| ${[
+        asset.symbol,
+        asset.status,
+        asset.suggested_max_ltv_pct === null ? "Pause" : `${asset.suggested_max_ltv_pct}%`,
+        asset.suggested_liquidation_threshold_pct === null
+          ? "—"
+          : `${asset.suggested_liquidation_threshold_pct}%`,
+        money(asset.recommended_supply_cap_usd),
+        asset.guardrail_action,
+      ].map(markdownCell).join(" | ")} |`,
+    ),
+    "",
     "## Notable Changes & Stress Events",
     "",
     `Changes compare the first and last available non-null observations within the requested trailing seven-day window (${timeLabel(brief.requested_window_start)} onward). Missing endpoints are omitted, not filled.`,
@@ -315,14 +355,6 @@ function renderMarkdown(brief: Omit<WeeklyBrief, "markdown">): string {
     }
   } else {
     lines.push("- Insufficient comparable non-null observations to calculate a liquidity shift.");
-  }
-  lines.push("", "### Largest stable-pair dominance shifts");
-  if (brief.dominance_changes.length) {
-    for (const row of brief.dominance_changes) {
-      lines.push(`- **${markdownCell(row.symbol)}:** ${percent(row.start)} → ${percent(row.end)} (${row.delta >= 0 ? "+" : ""}${row.delta.toFixed(2)} percentage points).`);
-    }
-  } else {
-    lines.push("- Insufficient comparable stable-pair observations to calculate a dominance shift.");
   }
   lines.push("", `### Triggered alerts (${brief.alert_count} total in window)`);
   if (brief.alerts.length) {
@@ -355,12 +387,12 @@ function renderMarkdown(brief: Omit<WeeklyBrief, "markdown">): string {
   }
   lines.push(
     "",
-    "Signal availability is counted from stored `signal_scores_json` records; missing fields count as unavailable, never as zero or healthy. Pyth Oracle Health availability is the persisted oracle-signal observation. Pool Skew availability reflects the scored stable-pool reserve evidence.",
-    "The base Supabase `pools` schema does not persist per-pool vault-resolution state. This report therefore cannot distinguish an unresolved vault mapping from a provider/RPC null; both remain visible as unavailable Pool Skew rather than inferred reserves.",
+    "Signal availability is counted from stored `signal_scores_json` records; missing fields count as unavailable, never as zero or healthy. The six pillars are Peg Stability (25%), Exit Depth & Slippage Curve (25%), Liquidity Health (20%), Sell Pressure (15%), Holder Risk (10%), and Cross-Pool Spread (5%).",
+    "Historical and OHLCV-only captures do not contain liquidity contraction or holder concentration; those pillars are renormalized rather than inferred.",
     "",
     "## Methodology & Disclaimer",
     "",
-    "The version 1.1 score is a weighted 0–100 health indicator. Price Deviation (35%) and verified Stable-Pool Skew (25%) are required; missing optional-signal weights are renormalized, and missing required evidence yields `Unknown` with a null score. Watch is shown in dashboard and brief status but does not trigger push alerts; Warning/Critical alerts require two consecutive readings and use recovery hysteresis. A 60-minute cooldown is checked against the asset's latest alert, with Warning-to-Critical escalation bypass.",
+    "The version 2.0 score is a Gauntlet/Chaos Labs-aligned 0–100 health indicator. Peg Stability is required; missing optional-pillar weights are renormalized, and missing or stale price evidence yields `Unknown` with a null score. Watch is shown in dashboard and brief status but does not trigger push alerts; Warning/Critical alerts require two consecutive readings and use recovery hysteresis. A 60-minute cooldown is checked against the asset's latest alert, with Warning-to-Critical escalation bypass.",
     "",
     "Read the full [methodology](/methodology). Guardrails describe potential economic/logic failure patterns for protocol risk review; they are not smart-contract audits or exploit findings. This monitor flags stress within the polling interval, is not insurance, and cannot move funds. Changes are calculated from stored observations; they are not forecasts or executable liquidity quotes.",
     "",
@@ -386,6 +418,7 @@ export async function getWeeklyBrief(): Promise<WeeklyBrief> {
         signal_scores_json
       FROM asset_snapshots
       WHERE stablecoin_id = s.id AND captured_at <= ${now}
+        AND jsonb_exists(signal_scores_json, 'protocol_parameters')
       ORDER BY captured_at DESC
       LIMIT 1
     ) snap ON TRUE
@@ -400,6 +433,7 @@ export async function getWeeklyBrief(): Promise<WeeklyBrief> {
     WHERE s.symbol = ANY(${SYMBOLS}::text[])
       AND a.captured_at >= ${requestedStart}
       AND a.captured_at <= ${now}
+      AND jsonb_exists(a.signal_scores_json, 'protocol_parameters')
     ORDER BY s.symbol, a.captured_at
   `;
   const runs = await db<RunRow[]>`
@@ -447,6 +481,10 @@ export async function getWeeklyBrief(): Promise<WeeklyBrief> {
         age_seconds: null,
         captured_at: null,
         protocol_guardrail_label: "Evidence unavailable",
+        guardrail_action: "Evidence unavailable",
+        recommended_supply_cap_usd: null,
+        suggested_max_ltv_pct: null,
+        suggested_liquidation_threshold_pct: null,
       };
     }
     const capturedAt = date(row.captured_at);
@@ -458,6 +496,16 @@ export async function getWeeklyBrief(): Promise<WeeklyBrief> {
     const observedStatus = healthStatus(row.status);
     const status = !active || stale ? "Unknown" : observedStatus;
     const observedPrice = number(row.dex_price_usd);
+    const parameters = protocolParameters(row.signal_scores_json);
+    const parameterNumber = (key: string): number | null => {
+      const value = parameters[key];
+      if (typeof value === "number" && Number.isFinite(value)) return value;
+      if (typeof value === "string") {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+      return null;
+    };
     return {
       symbol,
       name: row.name,
@@ -482,6 +530,15 @@ export async function getWeeklyBrief(): Promise<WeeklyBrief> {
       age_seconds: observed.snapshot_age_sec,
       captured_at: iso(row.captured_at),
       protocol_guardrail_label: protocolGuardrailLabel(row.signal_scores_json),
+      guardrail_action:
+        typeof parameters.guardrail_action === "string"
+          ? parameters.guardrail_action
+          : "Evidence unavailable",
+      recommended_supply_cap_usd: parameterNumber("recommended_supply_cap_usd"),
+      suggested_max_ltv_pct: parameterNumber("suggested_max_ltv_pct"),
+      suggested_liquidation_threshold_pct: parameterNumber(
+        "suggested_liquidation_threshold_pct",
+      ),
     };
   });
   const runTimes = runs

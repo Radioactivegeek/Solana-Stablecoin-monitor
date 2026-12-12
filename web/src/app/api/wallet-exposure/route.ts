@@ -162,6 +162,7 @@ async function getActiveAssets(): Promise<AssetRow[]> {
       SELECT peg_health_score, status, dex_price_usd, captured_at
       FROM asset_snapshots
       WHERE stablecoin_id = s.id
+        AND jsonb_exists(signal_scores_json, 'protocol_parameters')
       ORDER BY captured_at DESC
       LIMIT 1
     ) snap ON TRUE
@@ -171,7 +172,7 @@ async function getActiveAssets(): Promise<AssetRow[]> {
 }
 
 async function getWalletTokenAccounts(owner: string): Promise<RpcTokenAccount[]> {
-  const rpcUrl = process.env.SOLANA_RPC_URL;
+  const rpcUrl = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
   if (!rpcUrl) throw new Error("RPC_NOT_CONFIGURED");
 
   const accounts: RpcTokenAccount[] = [];
