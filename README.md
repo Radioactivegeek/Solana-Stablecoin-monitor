@@ -4,7 +4,7 @@ A real-time monitoring terminal that tracks the peg stability, exit liquidity, a
 
 ## Links
 
-- **Live Dashboard:** `solana-stablecoin-monitor-sigma.vercel.app`
+- **Live Dashboard:** [Solana_Stablecoin](solana-stablecoin-monitor-sigma.vercel.app)
 - **Demo Video:** `[Add walkthrough video URL]`
 
 > **Attribution:** Data by CoinGecko API.
