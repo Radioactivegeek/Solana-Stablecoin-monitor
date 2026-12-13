@@ -253,23 +253,57 @@ function holderIsExchange(label: string | null, address: string): boolean {
   return EXCHANGE_LABEL_PATTERNS.some((token) => lowered.includes(token));
 }
 
-async function solanaRpc(method: string, params: unknown[]): Promise<unknown> {
-  const rpcUrl = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
-  if (!rpcUrl) throw new Error("RPC_NOT_CONFIGURED");
+const PUBLIC_RPC_ENDPOINTS = [
+  "https://api.mainnet-beta.solana.com",
+  "https://rpc.ankr.com/solana",
+] as const;
 
-  const response = await fetch(rpcUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    signal: AbortSignal.timeout(12_000),
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error("RPC_HTTP_ERROR");
-  const payload: unknown = await response.json();
-  if (typeof payload !== "object" || payload === null || "error" in payload) {
-    throw new Error("RPC_INVALID_RESPONSE");
+class RpcUnavailableError extends Error {
+  constructor() {
+    super("RPC_UNAVAILABLE");
+    this.name = "RpcUnavailableError";
   }
-  return "result" in payload ? payload.result : null;
+}
+
+function rpcEndpointList(): string[] {
+  const configured = process.env.SOLANA_RPC_URL?.trim();
+  const endpoints = configured
+    ? [configured, ...PUBLIC_RPC_ENDPOINTS]
+    : [...PUBLIC_RPC_ENDPOINTS];
+  return Array.from(new Set(endpoints));
+}
+
+async function solanaRpc(method: string, params: unknown[]): Promise<unknown> {
+  const endpoints = rpcEndpointList();
+  if (endpoints.length === 0) throw new Error("RPC_NOT_CONFIGURED");
+
+  for (const rpcUrl of endpoints) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await fetch(rpcUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+          signal: AbortSignal.timeout(12_000),
+          cache: "no-store",
+        });
+        if (!response.ok) {
+          const retryable = response.status === 429 || response.status >= 500;
+          if (retryable && attempt === 0) continue;
+          break;
+        }
+        const payload: unknown = await response.json();
+        if (typeof payload !== "object" || payload === null || "error" in payload) {
+          break;
+        }
+        return "result" in payload ? payload.result : null;
+      } catch {
+        if (attempt === 0) continue;
+        break;
+      }
+    }
+  }
+  throw new RpcUnavailableError();
 }
 
 async function getActiveAssets(): Promise<AssetRow[]> {
@@ -617,6 +651,12 @@ export async function POST(request: Request): Promise<Response> {
     });
   } catch (error) {
     logApiFailure("/api/collateral-stress", error);
+    if (error instanceof RpcUnavailableError) {
+      return responseJson(
+        { error: "Solana RPC rate-limited; please retry in a few seconds." },
+        502,
+      );
+    }
     return responseJson(
       { error: "Collateral stress data is temporarily unavailable." },
       502,

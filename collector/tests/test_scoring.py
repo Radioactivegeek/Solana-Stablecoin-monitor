@@ -197,6 +197,16 @@ def test_coordinated_sell_caps_sell_pressure_pillar() -> None:
     assert result["signal_scores_json"]["signals"]["sell_pressure"]["score"] <= 45
 
 
+def test_low_trade_sell_pressure_stays_normal() -> None:
+    result = score_snapshot(
+        healthy_inputs(sells_m5=3, buys_m5=1), now=NOW, asset_meta={"symbol": "USDE"}
+    )
+    signal = result["signal_scores_json"]["signals"]["sell_pressure"]
+    # Observed ratio is still reported honestly, but the thin window never flags.
+    assert signal["raw"]["sell_pressure_ratio"] == pytest.approx(0.75)
+    assert signal["tier"] == "Normal"
+
+
 def test_holder_risk_thresholds_and_cross_pool_glitch_filter() -> None:
     concentrated = score_snapshot(
         healthy_inputs(non_exchange_top10_pct=60.0), now=NOW

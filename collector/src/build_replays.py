@@ -329,6 +329,7 @@ def run_replay(
     alerts: list[dict[str, Any]] = []
     previous_score: dict[str, Any] | None = None
     latest_alert_severity: str | None = None
+    last_emitted_status: str = "Normal"
     cooldown_until: datetime | None = None
 
     ordered = sorted(observations, key=lambda item: item["captured_at"])
@@ -384,7 +385,6 @@ def run_replay(
             now=captured_at,
         )
         parameters = signals.get("protocol_parameters", {})
-        previous_status = points[-1]["status"] if points else None
         # Escalate relative to the last emitted alert, not the previous candle, so
         # the two-reading persistence rule can still emit one transition event.
         if should_alert and _severity_rank(status) > _severity_rank(latest_alert_severity):
@@ -392,7 +392,7 @@ def run_replay(
                 {
                     "triggered_at": _iso(captured_at),
                     "status": status,
-                    "previous_status": previous_status,
+                    "previous_status": last_emitted_status,
                     "peg_health_score": scored["peg_health_score"],
                     "trigger_reason": _alert_reason(signals),
                     "consecutive_breaches": consecutive,
@@ -407,6 +407,7 @@ def run_replay(
                 }
             )
             latest_alert_severity = status
+            last_emitted_status = status
             cooldown_until = captured_at + ALERT_COOLDOWN
 
         points.append(

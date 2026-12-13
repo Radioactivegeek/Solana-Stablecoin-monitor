@@ -159,6 +159,7 @@ def test_live_replay_uses_production_persistence_and_cooldown_alert_rules() -> N
         NOW + timedelta(minutes=30)
     ).isoformat().replace("+00:00", "Z")
     assert replay["alerts"][0]["consecutive_breaches"] == 2
+    assert replay["alerts"][0]["previous_status"] == "Normal"
     assert replay["alerts"][0]["suggested_max_ltv_pct"] == 60
 
 

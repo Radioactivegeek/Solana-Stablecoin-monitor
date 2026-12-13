@@ -5,11 +5,16 @@ import {
   BarChart,
   CartesianGrid,
   ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { Card } from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { formatPercent } from "@/lib/format";
 
 export interface SlippagePoint {
@@ -17,27 +22,12 @@ export interface SlippagePoint {
   slippage_pct: number | null;
 }
 
-function SlippageTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: Array<{ value: number | null }>;
-  label?: string;
-}) {
-  if (!active || !payload?.length) return null;
-  const value = payload[0]?.value ?? null;
-  return (
-    <div className="chart-tooltip">
-      <p>{label} exit</p>
-      <div className="chart-tooltip-line">
-        <span>Estimated slippage</span>
-        <strong>{formatPercent(value, 2)}</strong>
-      </div>
-    </div>
-  );
-}
+const slippageConfig: ChartConfig = {
+  slippage_pct: {
+    label: "Estimated slippage",
+    color: "#2E5CB8",
+  },
+};
 
 export function AssetVisuals({
   slippage,
@@ -66,7 +56,7 @@ export function AssetVisuals({
 
   return (
     <div className="asset-visual-grid">
-      <section className="panel chart-panel" aria-labelledby="slippage-curve-heading">
+      <Card className="p-4 sm:p-5 gap-3 min-w-0" aria-labelledby="slippage-curve-heading">
         <div className="panel-heading">
           <div>
             <h2 id="slippage-curve-heading">Exit Slippage Curve</h2>
@@ -76,32 +66,50 @@ export function AssetVisuals({
         {values.length === 0 ? (
           <div className="chart-empty">Exit slippage is unavailable for this snapshot.</div>
         ) : (
-          <div className="chart-wrap asset-bar-chart">
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={slippage} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} />
-                <XAxis dataKey="label" />
-                <YAxis
-                  width={64}
-                  tickFormatter={(value: number) => `${value.toFixed(value < 1 ? 2 : 1)}%`}
-                />
-                <Tooltip content={<SlippageTooltip />} />
-                {showBonusLine ? (
-                  <ReferenceLine
-                    y={2}
-                    stroke="var(--highlight)"
-                    strokeDasharray="4 4"
-                    label={{ value: "2% liquidation bonus", fill: "var(--highlight)", fontSize: 10, position: "insideTopRight" }}
+          <ChartContainer config={slippageConfig} height={220}>
+            <BarChart data={slippage} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
+              <CartesianGrid stroke="#1E2433" strokeDasharray="3 5" vertical={false} />
+              <XAxis dataKey="label" />
+              <YAxis
+                width={64}
+                tickFormatter={(value: number) => `${value.toFixed(value < 1 ? 2 : 1)}%`}
+              />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    labelFormatter={(label) => `${label ?? ""} exit`}
+                    valueFormatter={(value) =>
+                      typeof value === "number" ? formatPercent(value, 2) : "—"
+                    }
                   />
-                ) : null}
-                <Bar dataKey="slippage_pct" fill="var(--accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+                }
+              />
+              {showBonusLine ? (
+                <ReferenceLine
+                  y={2}
+                  stroke="#F3A257"
+                  strokeDasharray="4 4"
+                  label={{
+                    value: "2% liquidation bonus",
+                    fill: "#F3A257",
+                    fontSize: 10,
+                    position: "insideTopRight",
+                  }}
+                />
+              ) : null}
+              <Bar
+                dataKey="slippage_pct"
+                name="Estimated slippage"
+                fill="#2E5CB8"
+                radius={[4, 4, 0, 0]}
+                isAnimationActive={false}
+              />
+            </BarChart>
+          </ChartContainer>
         )}
-      </section>
+      </Card>
 
-      <section className="panel flow-composition-panel" aria-labelledby="order-flow-heading">
+      <Card className="flow-composition-panel" aria-labelledby="order-flow-heading">
         <div className="panel-heading">
           <div>
             <h2 id="order-flow-heading">Order Flow &amp; Holder Mix</h2>
@@ -112,28 +120,22 @@ export function AssetVisuals({
         <div className="flow-block">
           <div className="flow-row-label">
             <span>5m Buy vs Sell</span>
-            <strong className="tabular-nums">
+            <strong className="font-mono tabular-nums">
               {buyShare === null || sellShare === null
                 ? "No trades"
                 : `${buyShare.toFixed(1)}% buy / ${sellShare.toFixed(1)}% sell`}
             </strong>
           </div>
           <div className="flow-split-bar" aria-hidden="true">
-            <span
-              className="flow-buy"
-              style={{ width: `${buyShare ?? 0}%` }}
-            />
-            <span
-              className="flow-sell"
-              style={{ width: `${sellShare ?? 0}%` }}
-            />
+            <span className="flow-buy" style={{ width: `${buyShare ?? 0}%` }} />
+            <span className="flow-sell" style={{ width: `${sellShare ?? 0}%` }} />
           </div>
         </div>
 
         <div className="flow-block">
           <div className="flow-row-label">
             <span>Non-Exchange vs Exchange</span>
-            <strong className="tabular-nums">
+            <strong className="font-mono tabular-nums">
               {nonExchange === null && exchange === null
                 ? "Unavailable"
                 : `${formatPercent(nonExchange, 2)} / ${formatPercent(exchange, 2)}`}
@@ -155,7 +157,7 @@ export function AssetVisuals({
           </div>
           <p className="flow-note">Non-exchange top-10 share vs exchange/protocol top-20 share.</p>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

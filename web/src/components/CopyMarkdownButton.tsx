@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function CopyMarkdownButton({ markdown }: { markdown: string }) {
   const [copied, setCopied] = useState(false);
@@ -21,10 +22,10 @@ export function CopyMarkdownButton({ markdown }: { markdown: string }) {
 
   return (
     <div className="brief-copy-control">
-      <button className="brief-copy-button" type="button" onClick={copyMarkdown}>
-        {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+      <Button type="button" onClick={copyMarkdown}>
+        {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
         {copied ? "Copied Markdown" : "Copy Markdown"}
-      </button>
+      </Button>
       <span className="brief-copy-feedback" aria-live="polite">
         {error ? "Clipboard unavailable; use the Markdown source below." : ""}
         {copied ? "Brief copied to clipboard." : ""}

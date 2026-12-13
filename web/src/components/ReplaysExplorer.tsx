@@ -8,13 +8,28 @@ import {
   ReferenceArea,
   ReferenceDot,
   ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { Clock3, Database } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { HealthStatus } from "@/lib/data";
 import { formatDateTime, formatPercent, formatShortDate, formatUsd, formatUtcTick } from "@/lib/format";
 
@@ -85,31 +100,15 @@ export interface ReplayDocument {
   attribution: string;
 }
 
+const replayChartConfig: ChartConfig = {
+  close_usd: {
+    label: "Close Price",
+    color: "#2E5CB8",
+  },
+};
+
 function formatShortWindow(start: string, end: string): string {
   return `${formatShortDate(start)}–${formatShortDate(end)}`;
-}
-
-function PriceTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: Array<{ value: number | null; name: string }>;
-  label?: string;
-}) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="chart-tooltip">
-      <p>{label ? `${formatUtcTick(label)} UTC` : "Observation"}</p>
-      {payload.map((item) => (
-        <div className="chart-tooltip-line" key={item.name}>
-          <span>{item.name}</span>
-          <strong>{item.value === null ? "Unavailable" : formatUsd(item.value, 6)}</strong>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 export function ReplaysExplorer({ initialDocument }: { initialDocument: ReplayDocument }) {
@@ -139,11 +138,11 @@ export function ReplaysExplorer({ initialDocument }: { initialDocument: ReplayDo
 
   const zoneBands = (
     [
-      { key: "watch", y1: 0.9975, y2: 1.0025, fill: "var(--highlight)", opacity: 0.08, label: null, labelPosition: "insideTopLeft" },
-      { key: "warning-lower", y1: 0.994, y2: 0.9975, fill: "var(--warning)", opacity: 0.1, label: "Warning", labelPosition: "insideTopLeft" },
-      { key: "warning-upper", y1: 1.0025, y2: 1.006, fill: "var(--warning)", opacity: 0.1, label: "Warning", labelPosition: "insideBottomLeft" },
-      { key: "critical-lower", y1: priceDomain[0], y2: 0.9875, fill: "var(--negative)", opacity: 0.1, label: "Critical", labelPosition: "insideTopLeft" },
-      { key: "critical-upper", y1: 1.0125, y2: priceDomain[1], fill: "var(--negative)", opacity: 0.1, label: "Critical", labelPosition: "insideBottomLeft" },
+      { key: "watch", y1: 0.9975, y2: 1.0025, fill: "#F3A257", opacity: 0.08, label: null, labelPosition: "insideTopLeft" },
+      { key: "warning-lower", y1: 0.994, y2: 0.9975, fill: "#BB7125", opacity: 0.1, label: "Warning", labelPosition: "insideTopLeft" },
+      { key: "warning-upper", y1: 1.0025, y2: 1.006, fill: "#BB7125", opacity: 0.1, label: "Warning", labelPosition: "insideBottomLeft" },
+      { key: "critical-lower", y1: priceDomain[0], y2: 0.9875, fill: "#F87171", opacity: 0.1, label: "Critical", labelPosition: "insideTopLeft" },
+      { key: "critical-upper", y1: 1.0125, y2: priceDomain[1], fill: "#F87171", opacity: 0.1, label: "Critical", labelPosition: "insideBottomLeft" },
     ] as const
   )
     .map((band) => ({
@@ -169,10 +168,10 @@ export function ReplaysExplorer({ initialDocument }: { initialDocument: ReplayDo
           y: point.close_usd,
           color:
             status === "Critical"
-              ? "var(--negative)"
+              ? "#F87171"
               : status === "Warning"
-                ? "var(--warning)"
-                : "var(--highlight)",
+                ? "#BB7125"
+                : "#F3A257",
         },
       ];
     });
@@ -220,73 +219,72 @@ export function ReplaysExplorer({ initialDocument }: { initialDocument: ReplayDo
 
   if (initialDocument.replays.length === 0) {
     return (
-      <div className="panel replay-empty">
+      <Card className="replay-empty">
         <Database size={19} aria-hidden="true" />
         <div>
           <strong>No replay episodes available</strong>
           <p>Historical cases appear here after attributable Solana observations are recorded.</p>
         </div>
-      </div>
+      </Card>
     );
   }
 
   return (
     <div className="replays-shell">
-      {/* Episode selector pills */}
       <div className="replay-pill-strip" role="tablist" aria-label="Historical replay episodes">
         {initialDocument.replays.map((replay) => {
           const isSelected = replay.id === selected?.id;
           return (
-            <button
+            <Button
               key={replay.id}
               type="button"
               role="tab"
               aria-selected={isSelected}
-              className={`replay-pill-button${isSelected ? " replay-pill-button-active" : ""}`}
+              variant={isSelected ? "default" : "outline"}
+              size="pill"
               onClick={() => setSelectedId(replay.id)}
+              className="gap-2"
             >
               <strong>{replay.asset_symbol}</strong>
-              <span>{formatShortWindow(replay.window_start, replay.window_end)}</span>
-              <span className="replay-pill-alerts tabular-nums">
+              <span className="opacity-80">{formatShortWindow(replay.window_start, replay.window_end)}</span>
+              <Badge variant="outline" className="px-1.5 py-0 font-mono text-[10px] border-current/25">
                 {replay.total_alerts_fired} alert{replay.total_alerts_fired === 1 ? "" : "s"}
-              </span>
-            </button>
+              </Badge>
+            </Button>
           );
         })}
       </div>
 
       {selected ? (
         <>
-          {/* 3 compact KPI cards */}
           <section className="replay-kpi-row" aria-label="Replay summary metrics">
-            <div className="kpi-panel">
+            <Card className="p-4 gap-1.5">
               <span className="kpi-label">Peak Deviation</span>
-              <strong className="kpi-value tabular-nums">
+              <strong className="kpi-value font-mono tabular-nums">
                 {formatPercent(selected.peak_peg_deviation_pct, 2)}
               </strong>
               <span className="kpi-footnote">{selected.asset_symbol} · {selected.dex_name ?? selected.source}</span>
-            </div>
-            <div className="kpi-panel">
+            </Card>
+            <Card className="p-4 gap-1.5">
               <span className="kpi-label">Lowest Score</span>
-              <strong className="kpi-value tabular-nums">
+              <strong className="kpi-value font-mono tabular-nums">
                 {selected.lowest_peg_health_score === null
                   ? "—"
                   : `${selected.lowest_peg_health_score.toFixed(1)}`}
                 {selected.lowest_peg_health_score !== null ? <small> / 100</small> : null}
               </strong>
               <span className="kpi-footnote">{selected.data_scope}</span>
-            </div>
-            <div className="kpi-panel">
+            </Card>
+            <Card className="p-4 gap-1.5">
               <span className="kpi-label">Alerts Fired</span>
-              <strong className="kpi-value tabular-nums">{selected.total_alerts_fired}</strong>
-              <span className="kpi-footnote">
+              <strong className="kpi-value font-mono tabular-nums">{selected.total_alerts_fired}</strong>
+              <span className="kpi-footnote font-mono">
                 {selected.coverage.observed_points}/{selected.coverage.expected_points} points ({selected.coverage.coverage_pct.toFixed(0)}% coverage)
               </span>
-            </div>
+            </Card>
           </section>
 
-          {/* Interactive Recharts price + threshold band area chart */}
-          <section className="panel chart-panel" aria-labelledby="replay-price-heading">
+          <Card className="p-4 sm:p-5 gap-3 min-w-0" aria-labelledby="replay-price-heading">
             <div className="panel-heading">
               <div>
                 <h2 id="replay-price-heading">
@@ -297,124 +295,137 @@ export function ReplaysExplorer({ initialDocument }: { initialDocument: ReplayDo
                 </p>
               </div>
             </div>
-            <div className="chart-wrap replay-main-chart-wrap">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={selected.points} margin={{ top: 14, right: 14, bottom: 4, left: 0 }}>
-                  <defs>
-                    <linearGradient id="replayAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2E5CB8" stopOpacity={0.34} />
-                      <stop offset="95%" stopColor="#2E5CB8" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} />
-                  <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={48} />
-                  <YAxis domain={priceDomain} width={76} tickFormatter={(value: number) => `$${value.toFixed(3)}`} />
-                  <Tooltip content={<PriceTooltip />} />
-                  {zoneBands.map((band) => (
-                    <ReferenceArea
-                      key={band.key}
-                      y1={band.y1}
-                      y2={band.y2}
-                      fill={band.fill}
-                      fillOpacity={band.opacity}
-                      stroke="none"
-                      ifOverflow="hidden"
-                      label={
-                        band.label && band.y2 - band.y1 >= domainSpan * 0.05
-                          ? { value: band.label, position: band.labelPosition, fill: band.fill, fontSize: 10 }
-                          : undefined
+            <ChartContainer config={replayChartConfig} height={290}>
+              <ComposedChart data={selected.points} margin={{ top: 14, right: 14, bottom: 4, left: 0 }}>
+                <defs>
+                  <linearGradient id="replayAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#2E5CB8" stopOpacity={0.34} />
+                    <stop offset="95%" stopColor="#2E5CB8" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="#1E2433" strokeDasharray="3 5" vertical={false} />
+                <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={48} />
+                <YAxis domain={priceDomain} width={76} tickFormatter={(value: number) => `$${value.toFixed(3)}`} />
+                <ChartTooltip
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={(label) =>
+                        label ? `${formatUtcTick(String(label))} UTC` : "Observation"
+                      }
+                      valueFormatter={(value) =>
+                        typeof value === "number" ? formatUsd(value, 6) : "Unavailable"
                       }
                     />
-                  ))}
-                  <ReferenceLine y={1} stroke="var(--accent)" strokeDasharray="4 4" label={{ value: "$1.000", fill: "var(--accent)", fontSize: 10 }} />
-                  {transitionDots.map((dot) => (
-                    <ReferenceDot
-                      key={dot.key}
-                      x={dot.x}
-                      y={dot.y}
-                      r={4}
-                      fill={dot.color}
-                      stroke="var(--panel)"
-                      strokeWidth={1.5}
-                      ifOverflow="hidden"
-                    />
-                  ))}
-                  <Area
-                    type="monotone"
-                    dataKey="close_usd"
-                    name="Close Price"
-                    stroke="var(--accent)"
-                    strokeWidth={2}
-                    fill="url(#replayAreaGradient)"
-                    dot={false}
-                    connectNulls={false}
+                  }
+                />
+                {zoneBands.map((band) => (
+                  <ReferenceArea
+                    key={band.key}
+                    y1={band.y1}
+                    y2={band.y2}
+                    fill={band.fill}
+                    fillOpacity={band.opacity}
+                    stroke="none"
+                    ifOverflow="hidden"
+                    label={
+                      band.label && band.y2 - band.y1 >= domainSpan * 0.05
+                        ? { value: band.label, position: band.labelPosition, fill: band.fill, fontSize: 10 }
+                        : undefined
+                    }
                   />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
+                ))}
+                <ReferenceLine y={1} stroke="#2E5CB8" strokeDasharray="4 4" label={{ value: "$1.000", fill: "#2E5CB8", fontSize: 10 }} />
+                {transitionDots.map((dot) => (
+                  <ReferenceDot
+                    key={dot.key}
+                    x={dot.x}
+                    y={dot.y}
+                    r={4}
+                    fill={dot.color}
+                    stroke="#12161F"
+                    strokeWidth={1.5}
+                    ifOverflow="hidden"
+                  />
+                ))}
+                <Area
+                  type="monotone"
+                  dataKey="close_usd"
+                  name="Close Price"
+                  stroke="#2E5CB8"
+                  strokeWidth={2}
+                  fill="url(#replayAreaGradient)"
+                  dot={false}
+                  connectNulls={false}
+                  isAnimationActive={false}
+                />
+              </ComposedChart>
+            </ChartContainer>
             <div className="chart-legend">
               <span><i className="legend-peg" />Peg $1.00</span>
               <span><i className="legend-watch" />Watch ±0.25%</span>
               <span><i className="legend-warning" />Warning ±0.60%</span>
               <span><i className="legend-critical" />Critical ±1.25%</span>
             </div>
-          </section>
+          </Card>
 
-          {/* Short 2-sentence Exploit-Logic Takeaway */}
           {takeaway ? (
-            <section className="panel replay-takeaway-box" aria-labelledby="replay-takeaway-heading">
+            <Card className="replay-takeaway-box" aria-labelledby="replay-takeaway-heading">
               <h3 id="replay-takeaway-heading">Exploit-Logic Takeaway · {takeaway.title}</h3>
               <p>
                 {takeaway.explanation} {takeaway.evidence_limit}
               </p>
-            </section>
+            </Card>
           ) : null}
 
-          {/* Compact Alert Table */}
           <section className="section-block" aria-labelledby="replay-alerts-heading">
             <div className="section-heading">
               <div>
                 <h2 id="replay-alerts-heading">Replayed Alert Triggers</h2>
                 <p>Transitions meeting two-reading persistence and cooldown rules.</p>
               </div>
-              <span className="section-side-note">{selected.alerts.length} fired</span>
+              <span className="section-side-note font-mono">{selected.alerts.length} fired</span>
             </div>
-            <div className="panel table-panel">
+            <Card className="overflow-hidden">
               {selected.alerts.length === 0 ? (
                 <div className="empty-state">
                   <Clock3 size={17} aria-hidden="true" />
                   <p>No Warning or Critical alert met persistence thresholds in this episode.</p>
                 </div>
               ) : (
-                <div className="table-scroll">
-                  <table className="data-table replay-alert-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Time UTC</th>
-                        <th scope="col">Transition</th>
-                        <th scope="col">Score</th>
-                        <th scope="col">Reason</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                <CardContent className="p-0">
+                  <Table className="replay-alert-table">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead>Time UTC</TableHead>
+                        <TableHead>Transition</TableHead>
+                        <TableHead>Score</TableHead>
+                        <TableHead>Reason</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {selected.alerts.map((alert) => (
-                        <tr key={`${alert.triggered_at}-${alert.status}`}>
-                          <td className="tabular-nums">{formatDateTime(alert.triggered_at)}</td>
-                          <td>{alert.previous_status ?? "—"} → <StatusBadge status={alert.status} /></td>
-                          <td className="tabular-nums">
+                        <TableRow key={`${alert.triggered_at}-${alert.status}`}>
+                          <TableCell className="font-mono tabular-nums">{formatDateTime(alert.triggered_at)}</TableCell>
+                          <TableCell>
+                            {alert.previous_status && alert.previous_status !== alert.status
+                              ? alert.previous_status
+                              : "Normal"}
+                            {" → "}
+                            <StatusBadge status={alert.status} />
+                          </TableCell>
+                          <TableCell className="font-mono tabular-nums">
                             {alert.peg_health_score === null ? "—" : `${alert.peg_health_score.toFixed(1)} / 100`}
-                          </td>
-                          <td>{alert.trigger_reason}</td>
-                        </tr>
+                          </TableCell>
+                          <TableCell>{alert.trigger_reason}</TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TableBody>
+                  </Table>
+                </CardContent>
               )}
-            </div>
+            </Card>
           </section>
 
-          {/* Simulated protocol parameter guardrails */}
           <section className="section-block" aria-labelledby="replay-parameters-heading">
             <div className="section-heading">
               <div>
@@ -422,76 +433,75 @@ export function ReplaysExplorer({ initialDocument }: { initialDocument: ReplayDo
                 <p>Lowest-score observation in this episode run through the v2.0 protocol parameter matrix.</p>
               </div>
             </div>
-            <div className="panel table-panel">
-              <div className="table-scroll">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Risk Tier</th>
-                      <th scope="col">Suggested Max LTV</th>
-                      <th scope="col">Liquidation Threshold</th>
-                      <th scope="col">Recommended Supply Cap</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><StatusBadge status={(worstPoint?.status ?? "Unknown") as HealthStatus} /></td>
-                      <td className="tabular-nums">
+            <Card className="overflow-hidden">
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Risk Tier</TableHead>
+                      <TableHead>Suggested Max LTV</TableHead>
+                      <TableHead>Liquidation Threshold</TableHead>
+                      <TableHead>Recommended Supply Cap</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell><StatusBadge status={(worstPoint?.status ?? "Unknown") as HealthStatus} /></TableCell>
+                      <TableCell className="font-mono tabular-nums">
                         {worstParameters.suggested_max_ltv_pct === null || worstParameters.suggested_max_ltv_pct === undefined
                           ? "Pause"
                           : `${worstParameters.suggested_max_ltv_pct}%`}
-                      </td>
-                      <td className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="font-mono tabular-nums">
                         {worstParameters.suggested_liquidation_threshold_pct === null || worstParameters.suggested_liquidation_threshold_pct === undefined
                           ? "—"
                           : `${worstParameters.suggested_liquidation_threshold_pct}%`}
-                      </td>
-                      <td className="tabular-nums">
+                      </TableCell>
+                      <TableCell className="font-mono tabular-nums">
                         {formatUsd((worstParameters.recommended_supply_cap_usd as number | null | undefined) ?? null, 0)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
           </section>
 
-          {/* Collapsed caveats & raw data note */}
-          <details className="panel replay-caveats-details">
-            <summary>Methodological caveats &amp; hourly observation table ({selected.points.length} rows)</summary>
-            <div className="replay-caveats-body">
-              <p>{selected.signal_coverage_note}</p>
-              <ul>
-                {selected.caveats.map((caveat) => (
-                  <li key={caveat}>{caveat}</li>
-                ))}
-              </ul>
-              <div className="table-scroll">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Captured UTC</th>
-                      <th scope="col">Close USD</th>
-                      <th scope="col">Score</th>
-                      <th scope="col">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+          <Card className="p-0">
+            <details className="replay-caveats-details">
+              <summary>Methodological caveats &amp; hourly observation table ({selected.points.length} rows)</summary>
+              <div className="replay-caveats-body">
+                <p>{selected.signal_coverage_note}</p>
+                <ul>
+                  {selected.caveats.map((caveat) => (
+                    <li key={caveat}>{caveat}</li>
+                  ))}
+                </ul>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Captured UTC</TableHead>
+                      <TableHead>Close USD</TableHead>
+                      <TableHead>Score</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {selected.points.map((point) => (
-                      <tr key={point.captured_at}>
-                        <td className="tabular-nums">{formatDateTime(point.captured_at)}</td>
-                        <td className="tabular-nums">{formatUsd(point.close_usd, 6)}</td>
-                        <td className="tabular-nums">
+                      <TableRow key={point.captured_at}>
+                        <TableCell className="font-mono tabular-nums">{formatDateTime(point.captured_at)}</TableCell>
+                        <TableCell className="font-mono tabular-nums">{formatUsd(point.close_usd, 6)}</TableCell>
+                        <TableCell className="font-mono tabular-nums">
                           {point.peg_health_score === null ? "—" : point.peg_health_score.toFixed(1)}
-                        </td>
-                        <td>{point.status}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell>{point.status}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
-            </div>
-          </details>
+            </details>
+          </Card>
         </>
       ) : null}
 

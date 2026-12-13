@@ -472,7 +472,15 @@ def _sell_pressure_pillar(
     sellers = int(inputs.get("sellers_m5") or 0)
     total = buys + sells
     available = snapshot_fresh
-    ratio = sells / total if total > 0 else 0.5
+    observed_ratio = sells / total if total > 0 else 0.5
+    # Low-trade-count windows are dominated by a couple of routine swaps; blend
+    # toward neutral so USDe-style thin 5m flow does not emit false sell flags.
+    low_sample = total < 10
+    ratio = (
+        0.5 + (observed_ratio - 0.5) * (total / 10.0)
+        if low_sample
+        else observed_ratio
+    )
     if ratio < 0.40:
         base = 100.0 - (0.40 - ratio) / 0.40 * 10.0
     elif ratio <= 0.60:
@@ -505,6 +513,10 @@ def _sell_pressure_pillar(
         "warning": ratio >= 0.65,
         "critical": ratio > 0.75 or coordinated,
     }
+    if low_sample and sells < 10:
+        # Thin windows never escalate; keep the tier Normal until enough sells
+        # are observed to make the imbalance meaningful.
+        flags = {"watch": False, "warning": False, "critical": False}
     tier = (
         _tier_from_flags(
             critical=flags["critical"],
@@ -516,7 +528,7 @@ def _sell_pressure_pillar(
     )
     return _pillar(
         raw={
-            "sell_pressure_ratio": _rounded(ratio, 6),
+            "sell_pressure_ratio": _rounded(observed_ratio, 6),
             "unique_seller_ratio": _rounded(unique_seller_ratio, 6),
             "buys_m5": buys,
             "sells_m5": sells,

@@ -9,15 +9,22 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-tabs": "^1.1.12",
+    "@radix-ui/react-tooltip": "^1.2.7",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -20,7 +20,7 @@ export function BottomUtilityNav() {
           <Link
             key={href}
             href={href}
-            className={`floating-utility-pill${active ? " floating-utility-pill-active" : ""}`}
+            className={`floating-utility-pill backdrop-blur-md${active ? " floating-utility-pill-active" : ""}`}
             aria-current={active ? "page" : undefined}
           >
             <Icon size={13} aria-hidden="true" />

@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { getMethodologyData } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 
@@ -34,10 +44,10 @@ const PILLAR_STEPS = [
 ];
 
 const BANDS = [
-  { tier: "Normal", score: "90–100", ltv: "90%", lt: "95%", cap: "10× depth" },
-  { tier: "Watch", score: "75–89", ltv: "80%", lt: "90%", cap: "5× depth" },
-  { tier: "Warning", score: "50–74", ltv: "60%", lt: "80%", cap: "2× depth" },
-  { tier: "Critical", score: "< 50", ltv: "30%", lt: "60%", cap: "$0.00" },
+  { tier: "Normal", variant: "normal" as const, score: "90–100", ltv: "90%", lt: "95%", cap: "10× depth" },
+  { tier: "Watch", variant: "watch" as const, score: "75–89", ltv: "80%", lt: "90%", cap: "5× depth" },
+  { tier: "Warning", variant: "warning" as const, score: "50–74", ltv: "60%", lt: "80%", cap: "2× depth" },
+  { tier: "Critical", variant: "critical" as const, score: "< 50", ltv: "30%", lt: "60%", cap: "$0.00" },
 ];
 
 export default async function MethodologyPage() {
@@ -71,16 +81,16 @@ export default async function MethodologyPage() {
             CoinGecko-only six-pillar institutional stablecoin risk model, aligned with Gauntlet and Chaos Labs lending frameworks.
           </p>
         </div>
-        <span className="version-pill">Methodology v2.0</span>
+        <Badge variant="outline" className="font-mono text-xs px-3 py-1">Methodology v2.0</Badge>
       </header>
 
       <section className="method-steps-grid" aria-label="3-step summary">
         {PILLAR_STEPS.map((item) => (
-          <article className="panel method-step-card" key={item.step}>
+          <Card className="method-step-card" key={item.step}>
             <span className="method-step-kicker">Step {item.step}</span>
             <h3>{item.title}</h3>
             <p>{item.body}</p>
-          </article>
+          </Card>
         ))}
       </section>
 
@@ -91,15 +101,15 @@ export default async function MethodologyPage() {
             <p>Normal 90–100 · Watch 75–89 · Warning 50–74 · Critical &lt; 50 · Unknown (stale &gt; 60m or missing price)</p>
           </div>
         </div>
-        <div className="panel compact-signal-list">
+        <Card className="compact-signal-list overflow-hidden">
           {pillars.map((pillar) => (
             <div className="compact-signal-row" key={pillar.id}>
               <span className="compact-signal-name">{pillar.label}</span>
-              <span className="signal-weight-pill tabular-nums">{pillar.weight}%</span>
+              <Badge variant="secondary" className="font-mono tabular-nums text-highlight w-fit">{pillar.weight}%</Badge>
               <span className="compact-signal-desc">{pillar.summary}</span>
             </div>
           ))}
-        </div>
+        </Card>
       </section>
 
       <section className="section-block" aria-labelledby="bands-heading">
@@ -109,32 +119,32 @@ export default async function MethodologyPage() {
             <p>Guardrails scale with the composite health score.</p>
           </div>
         </div>
-        <div className="panel table-panel">
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Band</th>
-                  <th scope="col">Score</th>
-                  <th scope="col">Max LTV</th>
-                  <th scope="col">Liquidation threshold</th>
-                  <th scope="col">Supply cap</th>
-                </tr>
-              </thead>
-              <tbody>
+        <Card className="overflow-hidden">
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Band</TableHead>
+                  <TableHead>Score</TableHead>
+                  <TableHead>Max LTV</TableHead>
+                  <TableHead>Liquidation threshold</TableHead>
+                  <TableHead>Supply cap</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {BANDS.map((band) => (
-                  <tr key={band.tier}>
-                    <th scope="row">{band.tier}</th>
-                    <td className="tabular-nums">{band.score}</td>
-                    <td className="tabular-nums">{band.ltv}</td>
-                    <td className="tabular-nums">{band.lt}</td>
-                    <td className="tabular-nums">{band.cap}</td>
-                  </tr>
+                  <TableRow key={band.tier}>
+                    <TableCell><Badge variant={band.variant}>{band.tier}</Badge></TableCell>
+                    <TableCell className="font-mono tabular-nums">{band.score}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{band.ltv}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{band.lt}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{band.cap}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </section>
 
       <section className="section-block" aria-labelledby="compact-runs-heading">
@@ -142,42 +152,53 @@ export default async function MethodologyPage() {
           <div>
             <h2 id="compact-runs-heading">Recent Collector Status</h2>
           </div>
-          <span className="section-side-note">Latest {runs.length} runs</span>
+          <span className="section-side-note font-mono">Latest {runs.length} runs</span>
         </div>
-        <div className="panel table-panel">
+        <Card className="overflow-hidden">
           {runs.length === 0 ? (
             <div className="empty-state">
               <p>Collector run history is unavailable.</p>
             </div>
           ) : (
-            <div className="table-scroll">
-              <table className="data-table run-table-compact">
-                <thead>
-                  <tr>
-                    <th scope="col">Time UTC</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Assets</th>
-                    <th scope="col">Summary</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <CardContent className="p-0">
+              <Table className="run-table-compact">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Time UTC</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Assets</TableHead>
+                    <TableHead>Summary</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {runs.map((run) => (
-                    <tr key={run.id}>
-                      <td className="tabular-nums">{formatDateTime(run.completed_at ?? run.started_at)}</td>
-                      <td>
-                        <span className={`run-status run-${run.status}`}>{run.status}</span>
-                      </td>
-                      <td className="tabular-nums">{run.assets_processed}</td>
-                      <td className="run-summary-cell" title={run.error_summary ?? undefined}>
+                    <TableRow key={run.id}>
+                      <TableCell className="font-mono tabular-nums">{formatDateTime(run.completed_at ?? run.started_at)}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            run.status === "succeeded"
+                              ? "normal"
+                              : run.status === "partial"
+                                ? "watch"
+                                : "critical"
+                          }
+                          className="capitalize"
+                        >
+                          {run.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-mono tabular-nums">{run.assets_processed}</TableCell>
+                      <TableCell className="run-summary-cell" title={run.error_summary ?? undefined}>
                         {summarizeRunNote(run)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </CardContent>
           )}
-        </div>
+        </Card>
       </section>
 
       <p className="attribution-line">

@@ -1,16 +1,30 @@
 "use client";
 
-import { formatUtcTick } from "@/lib/format";
 import {
   CartesianGrid,
   Line,
   LineChart,
   ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { Card } from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { formatUtcTick } from "@/lib/format";
 
 interface ChartPoint {
   captured_at: string | null;
@@ -19,30 +33,26 @@ interface ChartPoint {
   status: string;
 }
 
-function ChartTooltip({ active, payload, label }: {
-  active?: boolean;
-  payload?: Array<{ value: number | null; name: string }>;
-  label?: string;
-}) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="chart-tooltip">
-      <p>{label ? formatUtcTick(label) : "Observation"} UTC</p>
-      {payload.map((item) => (
-        <div key={item.name} className="chart-tooltip-line">
-          <span>{item.name}</span>
-          <strong>{item.value === null ? "Unavailable" : item.name === "Price" ? `$${item.value.toFixed(6)}` : item.value.toFixed(1)}</strong>
-        </div>
-      ))}
-    </div>
-  );
-}
+const priceChartConfig: ChartConfig = {
+  dex_price_usd: {
+    label: "Price",
+    color: "#2E5CB8",
+  },
+};
+
+const scoreChartConfig: ChartConfig = {
+  score: {
+    label: "Score",
+    color: "#2E5CB8",
+  },
+};
 
 export function PriceCharts({ history }: { history: ChartPoint[] }) {
   const points = history.filter((point) => point.captured_at !== null);
+
   return (
     <div className="chart-grid">
-      <section className="panel chart-panel" aria-labelledby="price-history-heading">
+      <Card className="p-4 sm:p-5 gap-3 min-w-0" aria-labelledby="price-history-heading">
         <div className="panel-heading">
           <div>
             <h2 id="price-history-heading">Price vs $1.00 peg</h2>
@@ -52,22 +62,50 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
         {points.length === 0 ? (
           <div className="chart-empty">Price history is unavailable for this period.</div>
         ) : (
-          <div className="chart-wrap">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={points} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} />
-                <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={44} />
-                <YAxis domain={["auto", "auto"]} width={78} tickFormatter={(value: number) => `$${value.toFixed(4)}`} />
-                <Tooltip content={<ChartTooltip />} />
-                <ReferenceLine y={1} stroke="var(--accent)" strokeDasharray="4 4" label={{ value: "$1.000", fill: "var(--accent)", fontSize: 11 }} />
-                <ReferenceLine y={0.997} stroke="var(--highlight)" strokeDasharray="2 5" />
-                <ReferenceLine y={1.003} stroke="var(--highlight)" strokeDasharray="2 5" />
-                <ReferenceLine y={0.9925} stroke="var(--warning)" strokeDasharray="3 5" />
-                <ReferenceLine y={1.0075} stroke="var(--warning)" strokeDasharray="3 5" />
-                <Line type="monotone" dataKey="dex_price_usd" name="Price" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <ChartContainer config={priceChartConfig} height={245}>
+            <LineChart data={points} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
+              <CartesianGrid stroke="#1E2433" strokeDasharray="3 5" vertical={false} />
+              <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={44} />
+              <YAxis
+                domain={["auto", "auto"]}
+                width={78}
+                tickFormatter={(value: number) => `$${value.toFixed(4)}`}
+              />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    labelFormatter={(label) =>
+                      label ? `${formatUtcTick(String(label))} UTC` : "Observation"
+                    }
+                    valueFormatter={(value) =>
+                      typeof value === "number" ? `$${value.toFixed(6)}` : "Unavailable"
+                    }
+                  />
+                }
+              />
+              <ReferenceLine
+                y={1}
+                stroke="#2E5CB8"
+                strokeDasharray="4 4"
+                label={{ value: "$1.000", fill: "#2E5CB8", fontSize: 11 }}
+              />
+              <ReferenceLine y={0.997} stroke="#F3A257" strokeDasharray="2 5" />
+              <ReferenceLine y={1.003} stroke="#F3A257" strokeDasharray="2 5" />
+              <ReferenceLine y={0.9925} stroke="#BB7125" strokeDasharray="3 5" />
+              <ReferenceLine y={1.0075} stroke="#BB7125" strokeDasharray="3 5" />
+              <Line
+                type="monotone"
+                dataKey="dex_price_usd"
+                name="Price"
+                stroke="#2E5CB8"
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4 }}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ChartContainer>
         )}
         <div className="chart-legend" aria-label="Reference lines">
           <span><i className="legend-peg" /> Peg</span>
@@ -77,27 +115,40 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
         {points.length > 0 ? (
           <details className="chart-data-details">
             <summary>View price history data table ({points.length} observations)</summary>
-            <div className="table-scroll">
-              <table className="data-table">
-                <caption>Observed DEX prices and recorded scores for this chart.</caption>
-                <thead><tr><th scope="col">Captured at · UTC</th><th scope="col">DEX price · USD</th><th scope="col">Score</th><th scope="col">Status</th></tr></thead>
-                <tbody>
+            <div className="max-h-[360px] overflow-auto">
+              <Table>
+                <TableCaption>Observed DEX prices and recorded scores for this chart.</TableCaption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Captured at · UTC</TableHead>
+                    <TableHead>DEX price · USD</TableHead>
+                    <TableHead>Score</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {points.map((point, index) => (
-                    <tr key={`${point.captured_at}-${index}`}>
-                      <td>{point.captured_at ? `${formatUtcTick(point.captured_at)} UTC` : "Unavailable"}</td>
-                      <td className="tabular-nums">{point.dex_price_usd === null ? "Unavailable" : `$${point.dex_price_usd.toFixed(6)}`}</td>
-                      <td className="tabular-nums">{point.score === null ? "Unavailable" : `${point.score.toFixed(1)} / 100`}</td>
-                      <td>{point.status}</td>
-                    </tr>
+                    <TableRow key={`${point.captured_at}-${index}`}>
+                      <TableCell className="font-mono tabular-nums">
+                        {point.captured_at ? `${formatUtcTick(point.captured_at)} UTC` : "Unavailable"}
+                      </TableCell>
+                      <TableCell className="font-mono tabular-nums">
+                        {point.dex_price_usd === null ? "Unavailable" : `$${point.dex_price_usd.toFixed(6)}`}
+                      </TableCell>
+                      <TableCell className="font-mono tabular-nums">
+                        {point.score === null ? "Unavailable" : `${point.score.toFixed(1)} / 100`}
+                      </TableCell>
+                      <TableCell>{point.status}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </details>
         ) : null}
-      </section>
+      </Card>
 
-      <section className="panel chart-panel" aria-labelledby="score-history-heading">
+      <Card className="p-4 sm:p-5 gap-3 min-w-0" aria-labelledby="score-history-heading">
         <div className="panel-heading">
           <div>
             <h2 id="score-history-heading">Peg-health score</h2>
@@ -107,19 +158,38 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
         {points.length === 0 ? (
           <div className="chart-empty">Score history is unavailable for this period.</div>
         ) : (
-          <div className="chart-wrap">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={points} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} />
-                <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={44} />
-                <YAxis domain={[0, 100]} width={42} />
-                <Tooltip content={<ChartTooltip />} />
-                <ReferenceLine y={90} stroke="var(--border)" strokeDasharray="3 5" />
-                <ReferenceLine y={75} stroke="var(--border)" strokeDasharray="3 5" />
-                <Line type="monotone" dataKey="score" name="Score" stroke="var(--accent)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <ChartContainer config={scoreChartConfig} height={245}>
+            <LineChart data={points} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
+              <CartesianGrid stroke="#1E2433" strokeDasharray="3 5" vertical={false} />
+              <XAxis dataKey="captured_at" tickFormatter={formatUtcTick} minTickGap={44} />
+              <YAxis domain={[0, 100]} width={42} />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    labelFormatter={(label) =>
+                      label ? `${formatUtcTick(String(label))} UTC` : "Observation"
+                    }
+                    valueFormatter={(value) =>
+                      typeof value === "number" ? value.toFixed(1) : "Unavailable"
+                    }
+                  />
+                }
+              />
+              <ReferenceLine y={90} stroke="#1E2433" strokeDasharray="3 5" />
+              <ReferenceLine y={75} stroke="#1E2433" strokeDasharray="3 5" />
+              <Line
+                type="monotone"
+                dataKey="score"
+                name="Score"
+                stroke="#2E5CB8"
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4 }}
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ChartContainer>
         )}
         <div className="chart-legend">
           <span><i className="legend-peg" /> 0–100 health score</span>
@@ -128,24 +198,34 @@ export function PriceCharts({ history }: { history: ChartPoint[] }) {
         {points.length > 0 ? (
           <details className="chart-data-details">
             <summary>View score history data table ({points.length} observations)</summary>
-            <div className="table-scroll">
-              <table className="data-table">
-                <caption>Recorded peg-health scores and statuses for this chart.</caption>
-                <thead><tr><th scope="col">Captured at · UTC</th><th scope="col">Score</th><th scope="col">Status</th></tr></thead>
-                <tbody>
+            <div className="max-h-[360px] overflow-auto">
+              <Table>
+                <TableCaption>Recorded peg-health scores and statuses for this chart.</TableCaption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Captured at · UTC</TableHead>
+                    <TableHead>Score</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {points.map((point, index) => (
-                    <tr key={`${point.captured_at}-${index}`}>
-                      <td>{point.captured_at ? `${formatUtcTick(point.captured_at)} UTC` : "Unavailable"}</td>
-                      <td className="tabular-nums">{point.score === null ? "Unavailable" : `${point.score.toFixed(1)} / 100`}</td>
-                      <td>{point.status}</td>
-                    </tr>
+                    <TableRow key={`${point.captured_at}-${index}`}>
+                      <TableCell className="font-mono tabular-nums">
+                        {point.captured_at ? `${formatUtcTick(point.captured_at)} UTC` : "Unavailable"}
+                      </TableCell>
+                      <TableCell className="font-mono tabular-nums">
+                        {point.score === null ? "Unavailable" : `${point.score.toFixed(1)} / 100`}
+                      </TableCell>
+                      <TableCell>{point.status}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </details>
         ) : null}
-      </section>
+      </Card>
     </div>
   );
 }

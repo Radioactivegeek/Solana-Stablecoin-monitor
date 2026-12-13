@@ -305,6 +305,15 @@ export async function getOverviewData() {
   });
 
   const summary = summaryRows[0];
+  // Only surface alerts whose asset is *currently* Warning/Critical so a stale
+  // historical alert never contradicts an all-normal/watch dashboard banner.
+  const currentStatusBySymbol = new Map(assets.map((asset) => [asset.symbol, asset.status]));
+  const activeAlerts = alertRows
+    .map(mapAlert)
+    .filter((alert) => {
+      const status = currentStatusBySymbol.get(alert.symbol);
+      return status === "Warning" || status === "Critical";
+    });
   return {
     generated_at: new Date(now).toISOString(),
     data_as_of: assets.reduce<string | null>((latest, asset) => {
@@ -329,7 +338,7 @@ export async function getOverviewData() {
           alerts_24h: Number(summary.alerts_24h),
         }
       : null,
-    recent_alerts: alertRows.map(mapAlert),
+    recent_alerts: activeAlerts,
     attribution: "Data by CoinGecko API",
   };
 }

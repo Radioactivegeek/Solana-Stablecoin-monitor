@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AlertTriangle, Clock3, Database, FileText } from "lucide-react";
 import { CopyMarkdownButton } from "@/components/CopyMarkdownButton";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { getWeeklyBrief, type BriefChange } from "@/lib/brief";
 import { logApiFailure } from "@/lib/api-response";
 import {
@@ -49,8 +59,8 @@ function ChangeList({
             return (
               <li key={`${kind}-${change.symbol}`}>
                 <strong>{change.symbol}</strong>
-                <span className="tabular-nums">{start} → {end}</span>
-                <span className="brief-change-delta tabular-nums">{delta}</span>
+                <span className="font-mono tabular-nums">{start} → {end}</span>
+                <span className="brief-change-delta font-mono tabular-nums">{delta}</span>
               </li>
             );
           })}
@@ -76,13 +86,13 @@ export default async function WeeklyBriefPage() {
             <h1>Weekly Protocol Risk Brief</h1>
           </div>
         </header>
-        <section className="panel brief-error" role="status">
+        <Card className="brief-error" role="status">
           <AlertTriangle size={18} aria-hidden="true" />
           <div>
             <strong>Live brief unavailable</strong>
             <p>Supabase could not provide the latest report. No cached or fabricated values are shown.</p>
           </div>
-        </section>
+        </Card>
       </main>
     );
   }
@@ -117,34 +127,34 @@ export default async function WeeklyBriefPage() {
       </header>
 
       <section className="brief-summary-row" aria-label="Brief collection window">
-        <div className="brief-window panel">
+        <Card className="brief-window">
           <Clock3 size={17} aria-hidden="true" />
           <div>
             <span className="kpi-label">Available collection window</span>
-            <strong>{formatDateTime(brief.window_start)} — {formatDateTime(brief.window_end)}</strong>
+            <strong className="font-mono tabular-nums">{formatDateTime(brief.window_start)} — {formatDateTime(brief.window_end)}</strong>
           </div>
-        </div>
-        <div className="brief-window panel">
+        </Card>
+        <Card className="brief-window">
           <Database size={17} aria-hidden="true" />
           <div>
             <span className="kpi-label">Generated from</span>
-            <strong>{formatCount(brief.snapshot_count)} asset snapshots · {brief.run_count} actual collector runs</strong>
+            <strong className="font-mono tabular-nums">{formatCount(brief.snapshot_count)} asset snapshots · {brief.run_count} actual collector runs</strong>
           </div>
-        </div>
-        <div className="brief-window panel">
+        </Card>
+        <Card className="brief-window">
           <FileText size={17} aria-hidden="true" />
           <div>
             <span className="kpi-label">Latest generation</span>
-            <strong>{formatDateTime(brief.generated_at)}</strong>
+            <strong className="font-mono tabular-nums">{formatDateTime(brief.generated_at)}</strong>
           </div>
-        </div>
+        </Card>
       </section>
 
       <section className="brief-status-strip" aria-label="Current status summary">
         {(["Critical", "Warning", "Watch", "Unknown", "Normal"] as const).map((status) => (
           <div className="brief-status-count" key={status}>
             <StatusBadge status={status} />
-            <strong className="tabular-nums">{statusCounts[status] ?? 0}</strong>
+            <strong className="font-mono tabular-nums">{statusCounts[status] ?? 0}</strong>
           </div>
         ))}
       </section>
@@ -156,59 +166,59 @@ export default async function WeeklyBriefPage() {
             <p>Latest stored observation per registry entry. Stale values are labelled and score/status are forced to Unknown.</p>
           </div>
         </div>
-        <div className="panel table-panel">
-          <div className="table-scroll">
-            <table className="data-table brief-table">
-              <thead>
-                <tr>
-                  <th scope="col">Symbol</th>
-                  <th scope="col">DEX Price</th>
-                  <th scope="col">vs. $1.00</th>
-                  <th scope="col">Tracked Liquidity</th>
-                  <th scope="col">Suggested Max LTV</th>
-                  <th scope="col">Supply Cap</th>
-                  <th scope="col">Peg-Health Score</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Freshness</th>
-                </tr>
-              </thead>
-              <tbody>
+        <Card className="overflow-hidden">
+          <CardContent className="p-0">
+            <Table className="brief-table">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Symbol</TableHead>
+                  <TableHead>DEX Price</TableHead>
+                  <TableHead>vs. $1.00</TableHead>
+                  <TableHead>Tracked Liquidity</TableHead>
+                  <TableHead>Suggested Max LTV</TableHead>
+                  <TableHead>Supply Cap</TableHead>
+                  <TableHead>Peg-Health Score</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Freshness</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {brief.assets.map((asset) => (
-                  <tr key={asset.symbol}>
-                    <th scope="row">{asset.symbol}</th>
-                    <td className="tabular-nums">{formatPrice(asset.dex_price_usd)}</td>
-                    <td className="tabular-nums">
+                  <TableRow key={asset.symbol}>
+                    <TableCell className="font-semibold text-foreground">{asset.symbol}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{formatPrice(asset.dex_price_usd)}</TableCell>
+                    <TableCell className="font-mono tabular-nums">
                       {asset.deviation_bps === null ? "—" : `${asset.deviation_bps >= 0 ? "+" : ""}${asset.deviation_bps.toFixed(2)} bps`}
-                    </td>
-                    <td className="tabular-nums">{formatUsd(asset.total_liquidity_usd)}</td>
-                    <td className="tabular-nums">
+                    </TableCell>
+                    <TableCell className="font-mono tabular-nums">{formatUsd(asset.total_liquidity_usd)}</TableCell>
+                    <TableCell className="font-mono tabular-nums">
                       {asset.suggested_max_ltv_pct === null ? "Pause" : `${asset.suggested_max_ltv_pct}%`}
-                    </td>
-                    <td className="tabular-nums">{formatUsd(asset.recommended_supply_cap_usd)}</td>
-                    <td className="tabular-nums">{asset.score === null ? "—" : `${asset.score.toFixed(1)}/100`}</td>
-                    <td><StatusBadge status={asset.status} /></td>
-                    <td>
+                    </TableCell>
+                    <TableCell className="font-mono tabular-nums">{formatUsd(asset.recommended_supply_cap_usd)}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{asset.score === null ? "—" : `${asset.score.toFixed(1)}/100`}</TableCell>
+                    <TableCell><StatusBadge status={asset.status} /></TableCell>
+                    <TableCell>
                       <span className={`brief-freshness brief-freshness-${asset.freshness}`}>
                         {asset.freshness_label}
                         {asset.age_seconds === null ? "" : ` · ${Math.floor(asset.age_seconds / 60)}m old`}
                       </span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </section>
 
       <section className="section-block" aria-labelledby="brief-guardrails-heading">
         <div className="section-heading">
           <div>
-            <h2 id="brief-guardrails-heading">Protocol & issuer guardrail review</h2>
+            <h2 id="brief-guardrails-heading">Protocol &amp; issuer guardrail review</h2>
             <p>Potential economic failure patterns and parameter review prompts; missing evidence remains unscored.</p>
           </div>
         </div>
-        <div className="panel brief-guardrail-panel">
+        <Card className="brief-guardrail-panel">
           <ul className="brief-guardrail-list">
             {brief.assets.map((asset) => (
               <li key={asset.symbol}>
@@ -221,23 +231,23 @@ export default async function WeeklyBriefPage() {
           <p className="brief-muted">
             Decision-support guardrails are not smart-contract audits, exploit findings, or guarantees of loss prevention.
           </p>
-        </div>
+        </Card>
       </section>
 
       <section className="section-block" aria-labelledby="brief-changes-heading">
         <div className="section-heading">
           <div>
-            <h2 id="brief-changes-heading">Notable changes & stress events</h2>
+            <h2 id="brief-changes-heading">Notable changes &amp; stress events</h2>
             <p>First-to-last comparison of observed non-null values in the requested trailing seven-day window; no gaps are filled.</p>
           </div>
-          <span className="section-side-note">{brief.alert_count} recorded alert{brief.alert_count === 1 ? "" : "s"}</span>
+          <span className="section-side-note font-mono">{brief.alert_count} recorded alert{brief.alert_count === 1 ? "" : "s"}</span>
         </div>
         <div className="brief-change-grid">
-          <div className="panel brief-change-panel">
+          <Card className="brief-change-panel">
             <ChangeList title="Largest DEX price shifts" changes={brief.price_changes} kind="price" />
             <ChangeList title="Largest liquidity shifts" changes={brief.liquidity_changes} kind="liquidity" />
-          </div>
-          <section className="panel brief-alert-panel" aria-labelledby="brief-alert-heading">
+          </Card>
+          <Card className="brief-alert-panel" aria-labelledby="brief-alert-heading">
             <h3 id="brief-alert-heading">Recent distinct alerts</h3>
             {distinctAlerts.length ? (
               <ol className="brief-alert-list">
@@ -259,21 +269,21 @@ export default async function WeeklyBriefPage() {
             ) : (
               <div className="brief-empty-state">No alerts were recorded in the available reporting window.</div>
             )}
-          </section>
+          </Card>
         </div>
       </section>
 
       <section className="section-block" aria-labelledby="brief-coverage-heading">
         <div className="section-heading">
           <div>
-            <h2 id="brief-coverage-heading">Collector uptime & data coverage</h2>
+            <h2 id="brief-coverage-heading">Collector uptime &amp; data coverage</h2>
             <p>Actual timestamps and stored signal availability; cron schedule times are not treated as observed runs.</p>
           </div>
         </div>
         <div className="brief-coverage-grid">
-          <div className="panel brief-uptime-panel">
+          <Card className="brief-uptime-panel">
             <h3>Collector runs in window</h3>
-            <strong className="brief-run-total tabular-nums">{brief.run_count}</strong>
+            <strong className="brief-run-total font-mono tabular-nums">{brief.run_count}</strong>
             <dl>
               <div><dt>Succeeded</dt><dd>{brief.run_status_counts.succeeded ?? 0}</dd></div>
               <div><dt>Partial</dt><dd>{brief.run_status_counts.partial ?? 0}</dd></div>
@@ -285,25 +295,25 @@ export default async function WeeklyBriefPage() {
                 ? "Not enough actual run timestamps to calculate cadence."
                 : `Observed cadence: mean ${brief.average_cadence_minutes.toFixed(1)}m · median ${brief.median_cadence_minutes.toFixed(1)}m`}
             </p>
-          </div>
-          <div className="panel brief-signal-panel">
+          </Card>
+          <Card className="brief-signal-panel">
             <h3>Signal availability in stored snapshots</h3>
             {brief.signal_coverage.map((signal) => (
               <div className="brief-signal-row" key={signal.key}>
                 <span>{signal.label}</span>
-                <strong className="tabular-nums">{signal.available}/{signal.observed}</strong>
+                <strong className="font-mono tabular-nums">{signal.available}/{signal.observed}</strong>
                 <span>{signal.observed ? `${((signal.available / signal.observed) * 100).toFixed(0)}% available` : "No observations"}</span>
               </div>
             ))}
             <p className="brief-muted">
               Missing pillar fields count as unavailable, not zero. The six pillars are Peg Stability (25%), Exit Depth &amp; Slippage Curve (25%), Liquidity Health (20%), Sell Pressure (15%), Holder Risk (10%), and Cross-Pool Spread (5%).
             </p>
-          </div>
+          </Card>
         </div>
       </section>
 
-      <section className="brief-disclaimer panel">
-        <h2>Methodology & limits</h2>
+      <Card className="brief-disclaimer">
+        <h2>Methodology &amp; limits</h2>
         <p>
           Methodology v2.0 uses a Gauntlet / Chaos Labs–aligned 0–100 health score; Peg Stability is required; missing or stale price evidence yields Unknown.
           Missing optional pillars are renormalized, while missing required evidence yields Unknown and a null score.
@@ -315,16 +325,18 @@ export default async function WeeklyBriefPage() {
           Price/liquidity changes are observations, not forecasts or executable quotes.
         </p>
         <p className="attribution-line">
-          <a href="/methodology">Full methodology and data credits</a>
+          <Link href="/methodology">Full methodology and data credits</Link>
           <span>·</span>
           Data by CoinGecko API
         </p>
-      </section>
+      </Card>
 
-      <details className="panel brief-markdown-details">
-        <summary>View generated Markdown source</summary>
-        <pre>{brief.markdown}</pre>
-      </details>
+      <Card className="mt-4 p-0">
+        <details className="brief-markdown-details mt-0">
+          <summary>View generated Markdown source</summary>
+          <pre>{brief.markdown}</pre>
+        </details>
+      </Card>
     </main>
   );
 }

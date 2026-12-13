@@ -15,7 +15,7 @@ function decodeCredential(value: string): string {
 
 function getDatabaseUrl(): string {
   if (!process.env.DATABASE_URL) {
-    config({ path: resolve(process.cwd(), "..", ".env"), override: false });
+    config({ path: resolve(process.cwd(), "..", ".env"), override: false, quiet: true });
   }
 
   const rawUrl = process.env.DATABASE_URL;
