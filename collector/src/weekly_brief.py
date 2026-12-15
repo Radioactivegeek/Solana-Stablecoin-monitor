@@ -395,7 +395,7 @@ def build_weekly_brief(data: dict[str, Any]) -> str:
         observed_window_days = max(0, (end_dt - start_dt).total_seconds() / 86_400)
 
     lines = [
-        "# Weekly Solana Stablecoin Protocol Risk Brief",
+        "# Stablescene — Weekly Stablecoin Risk Brief",
         "",
         "For stablecoin issuers, lending and borrowing protocols, vault curators, and depeg risk analysts.",
         "",

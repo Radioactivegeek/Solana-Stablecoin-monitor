@@ -1,4 +1,4 @@
-# Solana Stablecoin Risk Monitor
+# Stablescene
 
 A real-time monitoring terminal that tracks the peg stability, exit liquidity, and market health of 7 major Solana USD stablecoins (`USDC`, `USDT`, `PYUSD`, `USDS`, `USDG`, `USDe`, `USD1`) every 15 minutes. It turns live DEX and holder data into clear lending guardrails—Max LTV, Liquidation Threshold, and Safe Supply Cap—so teams can spot risk before thin liquidity creates bad debt.
 

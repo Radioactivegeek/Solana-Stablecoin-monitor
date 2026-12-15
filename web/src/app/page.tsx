@@ -60,9 +60,11 @@ export default async function OverviewPage() {
       <main className="workspace">
         <header className="page-heading">
           <div>
-            <h1>Solana Stablecoin Risk Monitor</h1>
-            <p className="page-description">
-              Live six-pillar peg stability, exit-depth, liquidity, order-flow, holder, and cross-pool guardrails for Solana lending protocols and stablecoin issuers.
+            <span className="hero-eyebrow">SOLANA RISK &amp; LIQUIDITY TERMINAL</span>
+            <h1 style={{ color: "#3B82F6" }}>Stablescene</h1>
+            <p className="hero-subtitle">
+              <span className="hero-subtitle-lead">Live six-pillar peg stability, exit-depth, liquidity, and flow guardrails</span>{" "}
+              <span className="hero-subtitle-muted">for Solana lending protocols and stablecoin issuers.</span>
             </p>
           </div>
         </header>
@@ -127,9 +129,11 @@ export default async function OverviewPage() {
     <main className="workspace">
       <header className="page-heading">
         <div>
-          <h1>Solana Stablecoin Risk Monitor</h1>
-          <p className="page-description">
-            Live six-pillar peg stability, exit-depth, liquidity, order-flow, holder, and cross-pool guardrails for Solana lending protocols and stablecoin issuers.
+          <span className="hero-eyebrow">SOLANA RISK &amp; LIQUIDITY TERMINAL</span>
+          <h1 style={{ color: "#3B82F6" }}>Stablescene</h1>
+          <p className="hero-subtitle">
+            <span className="hero-subtitle-lead">Live six-pillar peg stability, exit-depth, liquidity, and flow guardrails</span>{" "}
+            <span className="hero-subtitle-muted">for Solana lending protocols and stablecoin issuers.</span>
           </p>
         </div>
       </header>

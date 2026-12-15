@@ -267,7 +267,7 @@ export function OverviewInteractive({
               href={`/assets/${encodeURIComponent(asset.symbol)}`}
               className="group block outline-none"
             >
-              <Card className="h-full p-4 gap-3.5 transition-colors hover:border-primary/70 hover:bg-secondary/70 group-focus-visible:ring-2 group-focus-visible:ring-ring">
+              <Card className="bento-frame bento-frame-ticks h-full p-4 gap-3.5 transition-colors hover:bg-secondary/40 group-focus-visible:ring-2 group-focus-visible:ring-ring">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -340,7 +340,7 @@ export function OverviewInteractive({
               ))}
             </TabsList>
 
-            <Card className="p-4 sm:p-5 gap-4">
+            <Card className="bento-frame p-4 sm:p-5 gap-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <Card className="bg-muted/80 p-3.5 gap-1">
                   <span className="text-[11px] font-medium text-muted-foreground">
@@ -530,7 +530,7 @@ export function OverviewInteractive({
           </div>
         </div>
 
-        <Card className="overflow-hidden">
+        <Card className="bento-frame overflow-hidden">
           <CardContent className="p-0">
             <Table className="min-w-[920px]">
               <TableHeader>

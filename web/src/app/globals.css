@@ -2,23 +2,23 @@
 
 :root {
   color-scheme: dark;
-  --background: #0B0E14;
+  --background: #0A0B0E;
   --foreground: #C9D1D9;
-  --card: #12161F;
+  --card: #111318;
   --card-foreground: #C9D1D9;
-  --popover: #12161F;
+  --popover: #111318;
   --popover-foreground: #C9D1D9;
-  --primary: #2E5CB8;
+  --primary: #3B82F6;
   --primary-foreground: #F8FAFC;
-  --secondary: #171C28;
+  --secondary: #151821;
   --secondary-foreground: #C9D1D9;
-  --muted: #090C11;
-  --muted-foreground: #6E7681;
-  --accent: #1E2433;
+  --muted: #0D0F13;
+  --muted-foreground: #8B949E;
+  --accent: #1A1E27;
   --accent-foreground: #F3A257;
-  --border: #1E2433;
-  --input: #1E2433;
-  --ring: #2E5CB8;
+  --border: #1E222B;
+  --input: #1E222B;
+  --ring: #3B82F6;
 
   --highlight: #F3A257;
   --positive: #34D399;
@@ -144,9 +144,9 @@ code,
   min-height: 64px;
   padding: 0 4.2vw;
   gap: 28px;
-  background: color-mix(in srgb, var(--background) 85%, transparent);
+  background: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-bottom: 1px solid var(--border);
 }
 
 .brand-lockup {
@@ -230,6 +230,50 @@ code,
 
 .mobile-nav {
   display: none;
+}
+
+.topbar-utility {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.utility-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.utility-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 6px;
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 520;
+  white-space: nowrap;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.utility-link:hover,
+.utility-link:focus-visible {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+.utility-link-active {
+  color: var(--primary);
+}
+
+.utility-divider {
+  width: 1px;
+  height: 22px;
+  flex: 0 0 auto;
+  background: var(--border);
 }
 
 .app-content {
@@ -338,10 +382,10 @@ h3 {
 
 .kpi-panel,
 .panel {
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--card);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .kpi-panel {
@@ -4733,5 +4777,100 @@ h3 {
   .account-profile-stats {
     align-items: flex-start;
     text-align: left;
+  }
+}
+
+/* Architectural bento terminal */
+.bento-frame {
+  position: relative;
+  background: #111318;
+  border: 1px solid #1E222B;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 160ms ease-out;
+}
+
+.bento-frame:hover {
+  border-color: #2E3545;
+}
+
+.bento-frame-ticks::before,
+.bento-frame-ticks::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bento-frame-ticks::before {
+  top: 5px;
+  left: 5px;
+  border-top: 1px solid #2E3545;
+  border-left: 1px solid #2E3545;
+}
+
+.bento-frame-ticks::after {
+  right: 5px;
+  bottom: 5px;
+  border-right: 1px solid #2E3545;
+  border-bottom: 1px solid #2E3545;
+}
+
+.hatch-divider {
+  height: 6px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.03) 0,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero-subtitle {
+  margin: 10px 0 0;
+  max-width: 78ch;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.hero-subtitle-lead {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.hero-subtitle-muted {
+  color: #8B949E;
+}
+
+@media (max-width: 860px) {
+  .topbar-utility {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .utility-divider {
+    display: none;
   }
 }

@@ -266,7 +266,7 @@ function renderMarkdown(brief: Omit<WeeklyBrief, "markdown">): string {
     statuses.set(asset.status, (statuses.get(asset.status) ?? 0) + 1);
   }
   const lines = [
-    "# Weekly Solana Stablecoin Treasury Brief",
+    "# Stablescene — Weekly Stablecoin Risk Brief",
     "",
     `**Generated:** ${timeLabel(brief.generated_at)}`,
     "",

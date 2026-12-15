@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
-import { Waves } from "lucide-react";
-import { BottomUtilityNav } from "@/components/BottomUtilityNav";
 import { LastUpdated } from "@/components/LastUpdated";
 import { MarketTicker } from "@/components/MarketTicker";
 import { SiteNavigation } from "@/components/SiteNavigation";
@@ -21,10 +19,13 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Solana Peg-Health Monitor",
-    template: "%s · Solana Peg-Health Monitor",
+    default: "Stablescene",
+    template: "%s · Stablescene",
   },
-  description: "Institutional Solana stablecoin peg, exit-depth, and protocol guardrail terminal.",
+  description: "Solana Stablecoin Risk & Liquidity Monitor",
+  icons: {
+    icon: "/logo.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,18 +35,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TooltipProvider>
           <div className="app-shell">
             <header className="topbar">
-              <Link className="brand-lockup" href="/" aria-label="Solana Peg-Health Monitor home">
-                <span className="brand-mark">
-                  <Waves size={18} strokeWidth={2.2} aria-hidden="true" />
-                </span>
-                <span className="brand-name">Solana Peg-Health Monitor</span>
+              <Link
+                className="brand-lockup"
+                href="/"
+                aria-label="Stablescene"
+                title="Stablescene"
+                style={{ width: "auto", padding: 0, border: "none", background: "transparent" }}
+              >
+                <img
+                  src="/logo.svg"
+                  alt="Stablescene"
+                  className="block transition-opacity hover:opacity-90"
+                  style={{ height: "32px", width: "auto", maxWidth: "none" }}
+                />
               </Link>
               <SiteNavigation />
               <LastUpdated />
             </header>
+            <div className="hatch-divider" aria-hidden="true" />
             <MarketTicker />
             <div className="app-content">{children}</div>
-            <BottomUtilityNav />
             <footer className="site-footer">
               <div className="footer-credit">
                 <strong>
